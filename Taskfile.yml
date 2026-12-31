@@ -1,0 +1,23 @@
+version: '3'
+
+tasks:
+  default:
+    desc: Lance l'application en local
+    cmds:
+      - task: dev
+
+  install:
+    desc: Installe les dépendances si elles ont changé
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci
+
+  dev:
+    desc: Lance l'application en local (options de Vite après --)
+    deps: [install]
+    cmds:
+      - npm run dev -- {{.CLI_ARGS}}

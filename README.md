@@ -67,6 +67,7 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 | `src/Fiches.jsx`       | livret, affiche et cartes, lisibles sans savoir lire          |
 | `src/pas.js`           | étapes de 2 ou 3 rails, une couleur par forme de rail         |
 | `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur        |
+| `src/retour.js`        | bouton Retour du téléphone et du navigateur                   |
 | `src/installation.js`  | installation sur l'appareil                                   |
 | `src/sw.js`            | fonctionnement hors connexion                                 |
 | `site/`                | pages publiques, images de partage, plan du site              |
