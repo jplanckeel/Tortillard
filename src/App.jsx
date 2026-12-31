@@ -2,10 +2,12 @@ import { Component } from 'react';
 import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.js';
 import { SPECIALES } from '../shared/extensions.js';
 import { arrivee, depart, icon } from '../shared/geometry.js';
+import { ecouterInstallation, installable, installer } from './installation.js';
 import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
 import { longueur, rame } from './modeles.js';
 import { MAX_TRAINS, quiTient } from './trafic.js';
+import { circuitDemande } from './lien.js';
 import View from './View.jsx';
 
 const AIDE = {
@@ -26,9 +28,12 @@ export default class App extends Component {
     this.state = {
       screen: 'splash',
       i: 0,
+      ...circuitDemande(),
       ...charger(),
       print: null,
       galerie: false,
+      inst: installable(),
+      aideInst: null,
       W: 390,
       H: 844,
       step: 0,
@@ -50,6 +55,7 @@ export default class App extends Component {
     this.sc.garage = this.enPiste();
     this.sc.load(CIRCUITS[this.state.i]);
     this.sc.onload = () => this.aim();
+    this.finInst = ecouterInstallation(() => this.setState({ inst: installable() }));
     this.size();
     this.aim();
     Object.assign(this.sc.cam, this.sc.to);
@@ -74,6 +80,7 @@ export default class App extends Component {
     cancelAnimationFrame(this.raf);
     this.ro && this.ro.disconnect();
     clearTimeout(this.tm);
+    this.finInst();
   }
   componentDidUpdate(_, a) {
     const b = this.state;
@@ -264,14 +271,15 @@ export default class App extends Component {
       W = s.W,
       H = s.H,
       wd = W >= 740,
+      bi = s.inst ? 64 : 0, // place du bouton « Installer »
       spK =
         W >= 1000
           ? Math.min((H - 40) / 560, (W * 0.56) / 390)
           : wd
-            ? Math.min(W / 390, (H - 250) / 545)
-            : W / 390,
+            ? Math.min(W / 390, (H - 250 - bi) / 545)
+            : Math.min(W / 390, (H - 200 - bi) / 545),
       spX = W >= 1000 ? W * 0.03 : (W - 390 * spK) / 2,
-      spY = W >= 1000 ? (H - 600 * spK) / 2 : wd ? 0 : Math.min(0, (H - 844) * 0.4),
+      spY = W >= 1000 ? (H - 600 * spK) / 2 : 0,
       fst = { ...st };
     FOUND.forEach(([k]) => {
       fst[k] = (fst[k] || 0) + 1;
@@ -522,6 +530,8 @@ export default class App extends Component {
         fermer: () => this.setState({ galerie: false }),
       },
       openGalerie: () => this.setState({ galerie: true }),
+      installer: s.inst && (() => installer().then((aide) => this.setState({ aideInst: aide }))),
+      aideInst: s.aideInst && { quoi: s.aideInst, fermer: () => this.setState({ aideInst: null }) },
       printAll: () => this.setState({ print: { depart: null } }),
       printOne: () => this.setState({ print: { depart: c.id } }),
       place: `Circuit de ${c.espace.l} × ${c.espace.p} cm. Prévois ${c.espace.jeu.map((q) => (Math.ceil(q / 10) / 10).toFixed(1).replace('.', ',')).join(' × ')} m pour jouer autour.`,

@@ -26,6 +26,21 @@ docker compose up -d --build
 
 L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le serveur lui-même, à placer derrière un reverse proxy qui gère le HTTPS.
 
+## Installer sur un téléphone ou une tablette
+
+L'application s'installe depuis son lien, sans magasin d'applications, puis s'ouvre en plein écran, même sans connexion. Le bouton « Installer sur cet appareil » est sur l'écran d'accueil et dans « Mon bac ».
+
+- Android : le bouton ouvre la fenêtre d'installation du navigateur, ou explique où la trouver.
+- iPhone et iPad : Apple n'autorise pas l'installation par un bouton, il affiche donc les étapes à suivre dans Safari. L'application installée ne reprend pas le bac enregistré dans Safari.
+
+Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexion et l'installation ne marchent pas. Quand une nouvelle version est en ligne, elle s'affiche à l'ouverture suivante avec du réseau.
+
+## Référencement
+
+Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
+
+L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
+
 ## Organisation du code
 
 | Fichier                | Contenu                                                     |
@@ -44,6 +59,9 @@ L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le ser
 | `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                     |
 | `src/Impression.jsx`   | fiches A4 et petits feuillets à imprimer                    |
 | `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur      |
+| `src/installation.js`  | installation sur l'appareil                                 |
+| `src/sw.js`            | fonctionnement hors connexion                               |
+| `site/`                | pages publiques, images de partage, plan du site            |
 | `catalogue/`           | catalogue des rails et coffrets, avec les sources           |
 
 Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.js`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
