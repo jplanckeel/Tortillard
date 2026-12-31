@@ -267,6 +267,7 @@ export function build(c) {
   });
   c.path = dense;
   c.len = s;
+  c.tours = laps.length;
   // Accessoires : [nom, rang du rail dans la suite, côté]. Ils ne changent pas le tracé.
   c.acc = (c.acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i] }));
   const all = [].concat(...ps.map((p) => [].concat(...p.lines)), ...c.acc.map(coins)),

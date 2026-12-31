@@ -1,6 +1,8 @@
 // Scène en relief dessinée sur un canvas 2D.
 import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.js';
 import { berge, circ, mix, repere, rr } from '../shared/geometry.js';
+import { facettes, longueur, rame } from './modeles.js';
+import { avancer, placer, position, quiTient } from './trafic.js';
 
 export class Scene {
   constructor(cv) {
@@ -9,8 +11,8 @@ export class Scene {
     this.x = cv.getContext('2d');
     this.cam = { pitch: 40, s: 0.3, cx: 0, cy: 0, x: 195, y: 420 };
     this.to = { ...this.cam };
-    this.dist = 420;
-    this.v = 0;
+    this.trains = [];
+    this.garage = [];
     this.speed = 1;
     this.smoke = [];
     this.conf = [];
@@ -78,7 +80,7 @@ export class Scene {
     this.c = c;
     this.t0 = performance.now();
     this.out = 0;
-    this.dist = c.sides.some((v) => v.de != null && v.vers != null) ? c.len / 2 - 300 : 420;
+    this.atteler();
     this.smoke = [];
     if (inst || this.rm.matches) this.t0 -= 9999;
   }
@@ -117,19 +119,28 @@ export class Scene {
     Object.assign(this.to, { x, y, s, pitch, yaw, cx: c.cx, cy: c.cy });
   }
   at(d) {
-    const p = this.c.path,
-      L = this.c.len;
-    d = ((d % L) + L) % L;
-    let a = 0,
-      b = p.length - 1;
-    while (b - a > 1) {
-      const m = (a + b) >> 1;
-      p[m][3] <= d ? (a = m) : (b = m);
-    }
-    const u = p[a],
-      v = p[b],
-      t = Math.min(1, (d - u[3]) / (v[3] - u[3] || 1));
-    return [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t, u[2] + (v[2] - u[2]) * t];
+    return position(this.c, d);
+  }
+  // Prépare les trains choisis, ou une locomotive aux couleurs du circuit si la collection est vide.
+  atteler(garage = this.garage) {
+    this.garage = garage;
+    if (!this.c) return;
+    const c = this.c,
+      l = garage.length
+        ? garage
+        : [{ id: 'c', f: 'vapeur', c1: c.loco, c2: c.loco === RED ? YEL : RED, w: 2 }];
+    this.trains = placer(
+      c,
+      quiTient(
+        c,
+        l.map((t) => {
+          const voitures = rame(t);
+          return { id: t.id, f: t.f, voitures, long: longueur(voitures) };
+        }),
+      ),
+      c.tours > 1 ? c.len / c.tours - 300 : 420,
+    );
+    this.smoke = [];
   }
   piece(p, dz, al, hot, now) {
     const x = this.x,
@@ -255,20 +266,6 @@ export class Scene {
     x.fill();
     x.globalAlpha = 1;
   }
-  // Voitures du train : celui choisi dans la collection, sinon les couleurs du circuit. [forme, couleur, seconde couleur]
-  wagons(c) {
-    const t = this.train;
-    if (!t)
-      return [
-        [0, c.loco],
-        [1, c.loco === YEL ? RED : YEL],
-        [2, c.loco === BLUE ? RED : BLUE],
-      ];
-    const n = Array.from({ length: Math.min(4, t.w) });
-    return t.f === 'tram'
-      ? [[3, t.c1, t.c2], ...n.map(() => [3, t.c1, t.c2])]
-      : [[0, t.c1], ...n.map((_, i) => [1 + (i % 2), i % 2 ? t.c1 : t.c2, i % 2 ? t.c2 : t.c1])];
-  }
   tower([X, Y, w, h, c]) {
     const sq = (k) => [
       [X - k, Y - k],
@@ -288,60 +285,33 @@ export class Scene {
       },
     };
   }
-  car(d, kind, col, col2) {
-    const a = this.at(d - 24),
-      b = this.at(d + 24),
+  voiture(t, v) {
+    const e = v.l * 0.27,
+      a = this.at(t.d - v.o - e),
+      b = this.at(t.d - v.o + e),
       h = Math.atan2(b[1] - a[1], b[0] - a[0]),
       C = Math.cos(h),
       S = Math.sin(h),
       m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
-      z = (a[2] + b[2]) / 2 + 14,
-      sl = (b[2] - a[2]) / 48;
-    const w = (pts) => pts.map(([x, y]) => [m[0] + x * C - y * S, m[1] + x * S + y * C, z + x * sl]),
-      dp = this.P(m)[2];
-    const E = (pts, h0, h1, c, t = mix(c, '#ffffff', 0.22)) => this.ext(w(pts), h0, h1, c, t);
+      z = (a[2] + b[2]) / 2 + 13,
+      sl = (b[2] - a[2]) / (2 * e),
+      W = (u, w, k) => [m[0] + u * C - w * S, m[1] + u * S + w * C, z + u * sl + k];
     return {
-      d: dp,
+      d: this.P(m)[2],
       hi: z > 50,
+      cheminee: () => W(26, 0, 60),
       f: () => {
-        E(rr(-44, 44, 13, 4), 2, 11, INK);
-        if (kind) {
-          E(rr(-38, 38, 17, 7), 11, 26, col);
-          if (kind === 1) {
-            const q = [
-              [-20, col2 || (YEL === col ? RED : YEL)],
-              [6, '#8FD3FF'],
-            ]
-              .map(([x, c]) => [x, c, this.P(w([[x, 0]])[0])[2]])
-              .sort((p, r) => r[2] - p[2]);
-            q.forEach(([x, c]) => E(rr(x - 11, x + 13, 12, 3), 26, 50, c));
-          } else {
-            E(rr(-32, 32, 14, 5), 26, 48, kind === 3 ? '#BFE6FF' : '#FFFFFF');
-            E(rr(-38, 38, 18, 7), 48, 55, kind === 3 ? col2 : col);
-          }
-        } else {
-          E(rr(-38, 40, 17, 8), 11, 32, col);
-          const cab = () => {
-              E(rr(-36, -6, 15, 4), 32, 58, col);
-              E(rr(-40, -2, 19, 6), 58, 65, INK, '#54306A');
-            },
-            boil = () => {
-              E(rr(-4, 36, 12, 9), 32, 45, col);
-              E(circ(22, 0, 6), 45, 62, INK);
-              E(circ(22, 0, 8.5), 62, 68, YEL);
-            };
-          this.P(w([[-20, 0]])[0])[2] > this.P(w([[20, 0]])[0])[2] ? (cab(), boil()) : (boil(), cab());
-          const nose = this.P(w([[41, 0]])[0], 22),
-            mid = this.P(w([[0, 0]])[0], 22);
-          if (nose[1] > mid[1] - 2) {
-            this.x.fillStyle = YEL;
-            this.x.beginPath();
-            this.x.arc(nose[0], nose[1], 5 * this.k.s, 0, 7);
-            this.x.fill();
-          }
-        }
+        const x = this.x;
+        x.lineWidth = 0.6;
+        facettes(v, W, (q) => this.P(q)).forEach((q) => {
+          x.fillStyle = x.strokeStyle = q.c;
+          x.beginPath();
+          q.s.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+          x.closePath();
+          x.fill();
+          x.stroke();
+        });
       },
-      top: () => w([[22, 0]])[0],
     };
   }
   tree([X, Y], i) {
@@ -691,8 +661,9 @@ export class Scene {
       this.onload && this.onload();
     }
     const e = this.rm.matches ? 1 : 1 - Math.exp(-dt * 5.5);
-    const loc = this.at(this.dist);
-    if (this.fol) {
+    const suivi = this.trains[(this.fol || 1) - 1] || this.trains[0];
+    if (this.fol && suivi) {
+      const loc = this.at(suivi.d - suivi.long / 2);
       t.cx = loc[0];
       t.cy = loc[1];
     }
@@ -873,21 +844,30 @@ export class Scene {
             items,
             p.t.startsWith('PN') &&
               built &&
-              [0, 120, 240].some((o) => {
-                const q = this.at(this.dist + 60 - o);
-                return Math.hypot(q[0] - p.lines[0][0][0], q[1] - p.lines[0][0][1]) < 230;
-              }),
+              this.trains.some((t) =>
+                [-120, -40, t.long / 2, t.long].some((o) => {
+                  const q = this.at(t.d - o);
+                  return Math.hypot(q[0] - p.lines[0][0][0], q[1] - p.lines[0][0][1]) < 170;
+                }),
+              ),
           );
       });
       (c.towers || []).forEach((q) => items.push(this.tower(q)));
       if (!this.out) c.acc.forEach((a) => (step == null || a.st <= step) && this.accessoire(a, items));
     }
     if (built) {
-      this.v += ((this.rm.matches && !this.user ? 0 : this.speed) - this.v) * Math.min(1, dt * 1.6);
-      this.dist += this.v * 190 * dt;
-    } else this.v = 0;
-    const cars = [];
-    if (built) this.wagons(c).forEach(([k, a, b], i) => cars.push(this.car(this.dist - i * 94, k, a, b)));
+      avancer(c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
+    } else this.trains.forEach((t) => (t.v = 0));
+    const cars = [],
+      fumee = [];
+    if (built)
+      this.trains.forEach((t, i) =>
+        t.voitures.forEach((v, j) => {
+          const q = this.voiture(t, v);
+          cars.push(q);
+          if (!j && (t.f === 'vapeur' || t.f === 'diesel' || (!i && this.puff > 0))) fumee.push([t, q]);
+        }),
+      );
     items.push(...cars.filter((q) => !q.hi));
     items
       .sort((a, b) => b.d - a.d)
@@ -904,13 +884,17 @@ export class Scene {
       .filter((q) => q.hi)
       .sort((a, b) => b.d - a.d)
       .forEach((q) => q.f());
-    if (built && !this.rm.matches && this.v > 0.15) {
-      this.sm = (this.sm || 0) + dt * this.v;
-      if (this.sm > 0.16 || this.puff > 0) {
+    if (built && !this.rm.matches) {
+      this.sm = (this.sm || 0) + dt;
+      if (this.sm > 0.17 || this.puff > 0) {
         this.sm = 0;
+        fumee.forEach(([t, q]) => {
+          if (t.v < 25 && !(this.puff > 0)) return;
+          const p = q.cheminee(),
+            r = t.f === 'vapeur' || this.puff > 0 ? 8 : 4;
+          this.smoke.push([p[0] + Math.random() * 6, p[1], p[2], r + Math.random() * 5, 0]);
+        });
         this.puff = Math.max(0, (this.puff || 0) - 1);
-        const q = cars[0].top();
-        this.smoke.push([q[0] + Math.random() * 6, q[1], q[2] + 72, 9 + Math.random() * 6, 0]);
       }
     }
     x.fillStyle = '#fff';

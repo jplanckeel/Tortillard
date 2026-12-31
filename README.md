@@ -37,6 +37,8 @@ L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le ser
 | `src/App.jsx`        | état de l'application et actions                            |
 | `src/View.jsx`       | écrans principaux                                           |
 | `src/Occasion.jsx`   | ajout de pièces achetées d'occasion                         |
+| `src/modeles.js`     | modèles de trains, dessinés d'après les vrais jouets        |
+| `src/trafic.js`      | circulation de plusieurs trains sans collision              |
 | `src/Trains.jsx`     | collection de trains                                        |
 | `src/Galerie.jsx`    | tous les circuits, filtrés selon le bac                     |
 | `src/Impression.jsx` | fiches A4 et petits feuillets à imprimer                    |
@@ -49,7 +51,7 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 ## État actuel
 
-Ce qui marche : les 35 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, le train animé, les missions et l'impression.
+Ce qui marche : les 35 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
 
 Le bac et la collection sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 

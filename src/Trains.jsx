@@ -1,89 +1,66 @@
-import { useRef, useState } from 'react';
-import { BLUE, INK, MARQUES, PINK, POW, RED, YEL } from '../shared/data.js';
+import { useMemo, useRef, useState } from 'react';
+import { BLUE, MARQUES, PINK, POW, RED, YEL } from '../shared/data.js';
 import { nouvelId } from './memoire.js';
+import { FORMES, portrait } from './modeles.js';
 import Feuille, { Choix, Compteur } from './Feuille.jsx';
 
 const COULEURS = [
   [RED, 'rouge'],
   [YEL, 'jaune'],
-  ['#4CCB83', 'vert'],
+  ['#2FA050', 'vert'],
+  ['#F47B20', 'orange'],
   [BLUE, 'bleu'],
   ['#8FD3FF', 'bleu ciel'],
   [PINK, 'rose'],
   ['#746C84', 'gris'],
   ['#FFFFFF', 'blanc'],
 ];
-const Roues = ({ x }) =>
-  [x + 13, x + 47].map((c) => (
-    <g key={c}>
-      <circle cx={c} cy="58" r="8" fill={INK} />
-      <circle cx={c} cy="58" r="3" fill="#F0C48C" />
-    </g>
-  ));
-// Portrait de profil, dessiné d'après la forme, les couleurs et le nombre de wagons.
+// Le même modèle que sur les circuits, vu de trois quarts.
 export function Portrait({ t }) {
-  const n = Math.min(4, t.w),
-    L = 74 + n * 68;
+  const p = useMemo(() => portrait(t), [t]),
+    w = Math.max(p.w, t.w ? 230 : 0);
   return (
     <svg
-      viewBox={`-6 0 ${Math.max(L, 210) + 6} 72`}
+      viewBox={[p.x - (w - p.w) / 2 - 2, p.y - 2, w + 4, p.h + 4].map((q) => q.toFixed(1)).join(' ')}
       role="img"
-      aria-label={t.n}
+      aria-label={t.n || 'Mon train'}
       preserveAspectRatio="xMidYMax meet"
     >
-      <g
-        transform={`translate(${(Math.max(L, 210) - L) / 2})`}
-        stroke={INK}
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      >
-        {Array.from({ length: n }, (_, i) => {
-          const x = 72 + i * 68,
-            c = i % 2 ? t.c1 : t.c2,
-            d = i % 2 ? t.c2 : t.c1;
+      {p.faces.map((f, i) => (
+        <polygon
+          key={i}
+          points={f.s.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}
+          fill={f.c}
+          stroke={f.c}
+          strokeWidth="0.4"
+        />
+      ))}
+    </svg>
+  );
+}
+// Choix des trains pendant qu'ils roulent.
+export function Aiguilleur({ v }) {
+  if (!v.liste.length) return null;
+  return (
+    <div className="aig">
+      <div className="sc" role="group" aria-label={`Trains sur le circuit, ${v.max} au maximum`}>
+        {v.liste.map((t) => {
+          const on = v.piste.includes(t.id);
           return (
-            <g key={i}>
-              <path d={`M${x - 10} 50h12`} strokeWidth="4" />
-              {t.f === 'tram' ? (
-                <>
-                  <rect x={x} y="16" width="60" height="40" rx="6" fill={t.c1} />
-                  <rect x={x} y="12" width="60" height="9" rx="4" fill={t.c2} />
-                  {[6, 24, 42].map((w) => (
-                    <rect key={w} x={x + w} y="26" width="12" height="13" rx="2" fill="#BFE6FF" />
-                  ))}
-                </>
-              ) : (
-                <>
-                  <rect x={x + 6} y="22" width="22" height="22" rx="3" fill={d} />
-                  <rect x={x + 32} y="22" width="22" height="22" rx="3" fill="#8FD3FF" />
-                  <rect x={x} y="40" width="60" height="16" rx="5" fill={c} />
-                </>
-              )}
-              <Roues x={x} />
-            </g>
+            <button
+              key={t.id}
+              aria-pressed={on}
+              disabled={!on && v.plein}
+              aria-label={t.n}
+              onClick={() => v.rouler(t.id)}
+            >
+              <Portrait t={{ ...t, w: 0 }} />
+            </button>
           );
         })}
-        {t.f === 'tram' ? (
-          <>
-            <path d="M18 14H56a6 6 0 0 1 6 6V56H4V34Q6 16 18 14Z" fill={t.c1} />
-            <path d="M16 12H56a6 6 0 0 1 6 6v3H11Z" fill={t.c2} />
-            <path d="M12 27H26V40H8Z" fill="#BFE6FF" />
-            <rect x="32" y="27" width="22" height="13" rx="2" fill="#BFE6FF" />
-          </>
-        ) : (
-          <>
-            <rect x="12" y="12" width="9" height="18" fill={INK} />
-            <rect x="9" y="8" width="15" height="7" rx="2" fill={t.c2} />
-            <rect x="4" y="28" width="40" height="28" rx="9" fill={t.c1} />
-            <rect x="36" y="16" width="26" height="40" rx="3" fill={t.c1} />
-            <rect x="32" y="10" width="34" height="8" rx="4" fill={INK} />
-            <rect x="42" y="24" width="14" height="12" rx="2" fill="#BFE6FF" />
-            <circle cx="6" cy="40" r="4" fill={YEL} />
-          </>
-        )}
-        <Roues x={0} />
-      </g>
-    </svg>
+      </div>
+      {v.trop && <small>{v.trop}</small>}
+    </div>
   );
 }
 // Réduit la photo avant de l'enregistrer : la mémoire du navigateur est petite.
@@ -100,20 +77,23 @@ async function reduire(fichier) {
   return c.toDataURL('image/jpeg', 0.75);
 }
 function Couleurs({ titre, v, set }) {
+  const [depart] = useState(v);
   return (
     <fieldset className="chx">
       <legend>{titre}</legend>
-      {COULEURS.map(([c, n]) => (
-        <button
-          key={c}
-          type="button"
-          className="pastille"
-          aria-label={n}
-          aria-pressed={v === c}
-          style={{ backgroundColor: c }}
-          onClick={() => set(c)}
-        />
-      ))}
+      {[...(COULEURS.some(([c]) => c === depart) ? [] : [[depart, 'couleur d’origine']]), ...COULEURS].map(
+        ([c, n]) => (
+          <button
+            key={c}
+            type="button"
+            className="pastille"
+            aria-label={n}
+            aria-pressed={v === c}
+            style={{ backgroundColor: c }}
+            onClick={() => set(c)}
+          />
+        ),
+      )}
     </fieldset>
   );
 }
@@ -158,15 +138,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
           placeholder="Le petit rapide"
         />
       </label>
-      <Choix
-        titre="Forme"
-        options={[
-          ['vapeur', 'Locomotive'],
-          ['tram', 'Tramway ou train rapide'],
-        ]}
-        v={t.f}
-        set={(v) => maj({ f: v })}
-      />
+      <Choix titre="Modèle" options={Object.entries(FORMES)} v={t.f} set={(v) => maj({ f: v })} />
       <Couleurs titre="Couleur principale" v={t.c1} set={(v) => maj({ c1: v })} />
       <Couleurs titre="Seconde couleur" v={t.c2} set={(v) => maj({ c2: v })} />
       <div className="ligne">
@@ -246,19 +218,29 @@ export default function Trains({ v }) {
       <h2>Mes trains</h2>
       <p>
         {q ? `${q} ${q > 1 ? 'trains' : 'train'} au dépôt. ` : 'Le dépôt est vide. '}
-        {q ? 'Choisis celui qui roulera sur les circuits.' : 'Ajoute ton premier train.'}
+        {q ? `Choisis ceux qui roulent ensemble, ${v.trains.max} au maximum.` : 'Ajoute ton premier train.'}
       </p>
+      {piste.length > 0 && (
+        <button className="gros tr-v" onClick={v.trains.voir}>
+          {piste.length > 1 ? `Voir rouler les ${piste.length} trains` : 'Voir rouler le train'}
+        </button>
+      )}
       <div className="tr-g">
         {liste.map((t) => (
-          <article key={t.id} className={piste === t.id ? 'on' : ''}>
+          <article key={t.id} className={piste.includes(t.id) ? 'on' : ''}>
             <div className="vitrine">{t.photo ? <img src={t.photo} alt={t.n} /> : <Portrait t={t} />}</div>
             <h3>{t.n}</h3>
             <span>
               {[t.b, POW[t.pow], t.w ? t.w + (t.w > 1 ? ' wagons' : ' wagon') : 'sans wagon'].join(', ')}
             </span>
             <div className="duo">
-              <button className="roule" aria-pressed={piste === t.id} onClick={() => v.trains.rouler(t.id)}>
-                {piste === t.id ? 'Sur les rails' : 'Faire rouler'}
+              <button
+                className="roule"
+                aria-pressed={piste.includes(t.id)}
+                disabled={!piste.includes(t.id) && v.trains.plein}
+                onClick={() => v.trains.rouler(t.id)}
+              >
+                {piste.includes(t.id) ? 'Sur les rails' : 'Faire rouler'}
               </button>
               <button className="leger" aria-label={'Modifier : ' + t.n} onClick={() => setForm(t)}>
                 Modifier
