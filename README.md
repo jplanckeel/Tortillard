@@ -30,13 +30,7 @@ L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le ser
 
 Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
 
-Avant la mise en ligne, indiquer l'adresse du site dans un fichier `.env` à côté de `compose.yaml` :
-
-```sh
-SITE_URL=https://exemple.fr
-```
-
-Sans elle, le site fonctionne mais n'a ni `sitemap.xml`, ni adresse canonique, ni image de partage.
+L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
 
 ## Organisation du code
 
