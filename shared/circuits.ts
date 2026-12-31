@@ -1,4 +1,4 @@
-// Les 35 circuits ajoutés aux 10 premiers. L'écriture des rails est expliquée dans voie.ts.
+// Les 50 circuits ajoutés aux 10 premiers. L'écriture des rails est expliquée dans voie.ts.
 // `acc` : [accessoire, rang du rail dans la suite à partir de 0, côté (1 gauche, -1 droite)].
 // `eau` : rang du rail sous lequel coule le ruisseau.
 import type { CircuitSource, Mission, Voie } from './types.ts';
@@ -109,6 +109,47 @@ export const SUITE = [
       ['ET', 13, -1],
     ],
     eau: 0,
+  }),
+  // B2 (deux tenons) et C2 (deux trous) relient deux rails dont les bouts sont pareils.
+  // Extensions : rails particuliers BRIO, LUPILU et LILLABO, ponts décorés et bâtiments.
+  circuit('sablier', 'Le\nSablier', 4, 'jaune', 'XT< D 5g A1 A2 C2 xt> D 5r A1 A2 B2'),
+  circuit('tresse', 'La\nTresse', 5, 'rose', 'XT< A G A XT> D 5r A1 A2 C2 xt< A G A xt> D 5r A1 A2 B2'),
+  circuit('raccourci', 'Le Grand\nRaccourci', 4, 'vert', 'T< 2G A1 2G T< 2G A1 2G', {
+    sides: [{ de: 0, vers: 1, seq: 'A B2 A1' }],
+  }),
+  circuit('rotonde', 'La\nRotonde', 4, 'mauve', 'T> D 4G D*PO D 4G', {
+    sides: [{ de: 0, seq: 'A*RO' }],
+  }),
+  circuit('ile', 'L’Île\nau trésor', 4, 'ciel', 'YB< D4 2A A2 YC< 4G D4 2A A1 D4 4G', {
+    sides: [{ de: 0, vers: 0, seq: 'G 2R G' }],
+  }),
+  circuit('quais', 'Les Deux\nQuais', 5, 'corail', deux('YB< D4*GB> D YC< 4G'), {
+    sides: [
+      { de: 0, vers: 0, seq: 'dg dr A dr dg' },
+      { de: 1, vers: 1, seq: 'dg dr A dr dg' },
+    ],
+  }),
+  circuit('chenille', 'La\nChenille', 3, 'vert', deux('dg 2dr dg 4G')),
+  circuit('suspendu', 'Le Pont\nsuspendu', 4, 'bleu', 'N+ D^*PS D^*PS N- 4G A G 2R G A 4G', { eau: 1 }),
+  circuit('vertige', 'Le Virage\ndu vertige', 4, 'nuit', 'N+ G^ G^*PC D^ 2G^ N- 2G D 2G'),
+  circuit(
+    'paris',
+    'Un Dimanche\nà Paris',
+    3,
+    'rose',
+    'N+ D^*PA N- 2G r 2g G D*RV> A A1*TE> A D*RV> G 2g r 2G',
+    {
+      eau: 1,
+    },
+  ),
+  circuit('dinos', 'La Vallée des\ndinosaures', 3, 'corail', 'N+ A^*PX N- 4G A*VO> g 2r g A1*DN 4G'),
+  circuit('marchandises', 'Le Quai des\nmarchandises', 5, 'jaune', 'L1> A A1 M1> 4G D*EN A1 D*GR 4G', {
+    sides: [{ de: 0, vers: 0, seq: 'g D*QC> g' }],
+  }),
+  circuit('ferry', 'L’Escale\ndu ferry', 3, 'ciel', 'D*PW G r 2G A*BA> 2g D*FE G r 2G A 2g', { eau: 0 }),
+  circuit('espace', 'La Base\nspatiale', 3, 'nuit', 'D*SS 2G r 2g G D*FU> 2G r 2g G'),
+  circuit('aeroport', 'L’Aéroport\ndu salon', 5, 'bleu', 'L< D D*RV> M< 4G A D*PK> D*AV A 4G', {
+    sides: [{ de: 0, vers: 0, seq: 'R A R' }],
   }),
   // Très grands : de 30 à 50 rails, souvent plusieurs coffrets.
   circuit(
@@ -343,6 +384,84 @@ export const MISSIONS_SUITE: Record<string, Mission[]> = {
     ['Par ici !', 'Montre du doigt la voie que le train va prendre.'],
     ['Chaque chose à sa voie', 'Une couleur de wagon par voie. Range-les toutes.'],
     ['Le grand horaire', 'Écris l’heure de départ de trois trains et fais-les partir à temps.'],
+  ],
+  sablier: [
+    ['Le sable coule', 'Suis le train du doigt : il part d’un côté et revient de l’autre.'],
+    ['Une minute pile', 'Lance le train et ferme les yeux. Dis « stop » quand il a fait trois tours.'],
+    ['Pas en même temps', 'Deux trains, un seul passage au milieu. Lequel ralentit ?'],
+  ],
+  tresse: [
+    ['La coiffeuse', 'Dis « croisé ! » chaque fois que le train passe sur une double courbe.'],
+    ['Le ruban', 'Le train livre un ruban à chaque bout de la tresse, puis revient au milieu.'],
+    ['Combien de fois ?', 'Combien de croisements en un tour ? Compte, puis vérifie avec le doigt.'],
+  ],
+  raccourci: [
+    ['Par le milieu', 'Pose un doudou au milieu du circuit et va le chercher en train.'],
+    [
+      'Lequel est le plus court ?',
+      'Un joueur fait le grand tour, l’autre prend le raccourci. Qui arrive en premier ?',
+    ],
+    ['Le bon virage', 'Devine de quel côté le train tourne en sortant du raccourci, puis essaie.'],
+  ],
+  rotonde: [
+    ['Bonne nuit, le train', 'Pousse la locomotive jusqu’au dépôt et ferme la porte tout doucement.'],
+    ['Le bon garage', 'Donne une place à chaque train. Le chef dit lequel doit rentrer.'],
+    ['Marche arrière', 'Fais entrer tout le train au dépôt en reculant, sans perdre un wagon.'],
+  ],
+  ile: [
+    ['Le coffre', 'Cache un trésor entre les deux voies. Le train s’arrête pour le prendre.'],
+    ['Les pirates', 'Un joueur garde l’île. L’autre passe par la voie qu’il ne regarde pas.'],
+    ['La carte au trésor', 'Dessine l’île et ses deux voies, puis marque d’une croix ta cachette.'],
+  ],
+  quais: [
+    ['Bonjour, au revoir', 'Dis bonjour au premier quai et au revoir au second.'],
+    ['Quai un ou quai deux ?', 'Le chef annonce un quai. Le conducteur prend la bonne voie.'],
+    ['La correspondance', 'Deux trains arrivent ensemble. Échange leurs passagers avant le départ.'],
+  ],
+  chenille: [
+    ['Elle ondule', 'Bouge comme une chenille quand le train passe dans les petits virages.'],
+    ['La feuille à croquer', 'Dépose une feuille à chaque creux. La chenille les mange une par une.'],
+    ['Demi ou entière ?', 'Trouve combien de demi-courbes font la même chose qu’une grande courbe.'],
+  ],
+  suspendu: [
+    ['Tout là-haut', 'Dis « coucou » aux bateaux quand le train passe sur le pont.'],
+    ['Le vent souffle', 'Souffle sur le train pendant la traversée. Il doit rester sur le pont.'],
+    ['Le poids du train', 'Ajoute un cube à chaque passage. Le pont tient-il avec dix cubes ?'],
+  ],
+  vertige: [
+    ['Tiens-toi bien', 'Donne la main à un doudou pendant le virage en hauteur.'],
+    ['Le photographe', 'Trouve le meilleur endroit pour voir le train de face dans le virage.'],
+    ['Au ralenti', 'Fais passer un wagon chargé là-haut sans toucher les barrières.'],
+  ],
+  paris: [
+    ['La grande tour', 'Montre la tour du doigt chaque fois que le train passe devant.'],
+    ['Le bateau-mouche', 'Fais passer un bateau sous le pont en même temps que le train dessus.'],
+    ['Le guide', 'Invente trois choses à raconter aux voyageurs pendant le tour.'],
+  ],
+  dinos: [
+    ['Grrr !', 'Fais le cri du dinosaure quand le train arrive près de lui.'],
+    ['Le volcan se réveille', 'Sauve trois animaux en train avant la fin du compte à rebours.'],
+    ['Le pont s’écroule', 'Le pont est fermé. Trouve comment faire traverser les passagers.'],
+  ],
+  marchandises: [
+    ['Charge et roule', 'Pose un cube sur le wagon au quai, puis dépose-le près de la grue.'],
+    ['La commande', 'Le client veut deux cubes rouges et un bleu. Prépare son train.'],
+    ['Livraison à l’heure', 'Charge au quai pendant que l’autre train passe. Personne ne doit attendre.'],
+  ],
+  ferry: [
+    ['Tut tut !', 'Imite la corne du bateau quand le train passe le pont.'],
+    ['Embarquement', 'Le train amène les voyageurs au ferry. Fais-les monter un par un.'],
+    ['La marée', 'Le ferry part dans cinq tours. Combien de voyageurs peux-tu lui amener ?'],
+  ],
+  espace: [
+    ['Décollage !', 'Compte cinq, quatre, trois, deux, un, puis fais décoller la fusée.'],
+    ['Le ravitaillement', 'Apporte de l’eau, à manger et un doudou aux astronautes.'],
+    ['Sans un mot', 'Dans l’espace, on n’entend rien. Guide le conducteur seulement par gestes.'],
+  ],
+  aeroport: [
+    ['L’avion s’envole', 'Écarte les bras comme un avion quand le train passe devant lui.'],
+    ['Les valises', 'Gare la voiture au parking, puis amène les valises à l’avion en train.'],
+    ['La navette', 'Un train attend sur la voie du milieu. Fais-le partir juste après le premier.'],
   ],
   traversee: [
     ['Pont ou tunnel ?', 'Dis « pont » ou « tunnel » avant que le train y arrive.'],

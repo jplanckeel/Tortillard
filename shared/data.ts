@@ -71,8 +71,16 @@ export const LEN: Quantites = {
     PL: 665,
     D4: 240,
     A3: 72,
+    T: 216,
+    XT: 158,
+    YB: 146,
+    YC: 146,
+    B2: 54,
+    C2: 54,
   },
-  RAY: Quantites = { E: 202, E1: 110 };
+  RAY: Quantites = { E: 202, E1: 110, EC: 200 };
+// Angle d'une courbe, en degrés.
+export const angle = (t: Code) => (t === 'EC' ? 22.5 : 45);
 // Cotes LUPILU : longueurs Lidl, rayons relevés sur photo (catalogue). P et PN n'existent que dans le coffret Chantier. GA est la gare LUPILU 23 pièces : son quai porte un rail (215 estimé sur photo).
 export const LU: Quantites = {
     A: 150,

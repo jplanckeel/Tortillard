@@ -62,6 +62,8 @@ docker compose up -d --build                                # http://127.0.0.1:8
 - `side` est une voie secondaire de l'aiguillage `L` à l'aiguillage `M` ; `sides` en liste plusieurs (`de` et `vers` sont les rangs des aiguillages). Avec un seul des deux, c'est un cul-de-sac.
 - `lu: 1` prend les cotes LUPILU (`LU`) à la place des cotes BRIO (`LEN`, `RAY`). Les circuits `lu` doivent être faisables avec les coffrets Chantier et Gare, et un test fixe leur nombre à quatre.
 - `H` est le croisement, `h` le second passage dessus : il n'est pas compté comme pièce.
+- Rails particuliers posables (`TRAVERSEES` dans `geometry.ts`) : `XT` puis `xt` (double courbe, deux passages), `T` (départ et arrivée à la fois), `YB`/`YC` (branches LILLABO), `dg`/`dr` (demi-courbe). `XT` et `T` demandent souvent un adaptateur `B2` ou `C2` pour que tenons et trous se suivent. L'atelier et « Inventer » ne les posent pas encore.
+- `D*RO` pose un bâtiment contre un rail, `D*RO>` à droite de la voie.
 - Le code reconnaît les pièces à leur lettre : `t[0]` `L` ou `M` pour un aiguillage (plus `O1` et `P1`), `t[1] === '1'` pour la petite courbe. Choisir le code d'une nouvelle pièce en conséquence.
 - Ajouter un circuit : une ligne dans `SUITE` et trois missions (une par tranche d'âge) dans `MISSIONS_SUITE` (`shared/circuits.ts`), puis `npm test`. Sa page publique est créée au build. La boucle doit se refermer à 20 mm près ; `build` répartit l'écart sur les joints.
 

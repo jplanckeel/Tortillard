@@ -71,6 +71,10 @@ const AIDE: Record<Code, string> = {
   PX: 'Pose les poteaux sur le rail en hauteur',
   BU: 'La voie s’arrête ici',
   VI: 'Le train passe sur les arches',
+  XT: 'Deux voies vont se frôler et se croiser ici',
+  T: 'Une voie part tout droit sur le côté',
+  B2: 'Un petit rail avec un tenon à chaque bout',
+  C2: 'Un petit rail avec un trou à chaque bout',
   PL: 'Le pont et ses deux rampes, déjà assemblés',
 };
 
@@ -447,6 +451,7 @@ export default class App extends Component<object, Etat> {
       ...icon(k),
       k,
       speciale: !!SPECIALES[k],
+      sert: CIRCUITS.some((c) => c.need[k]),
       n: NAMES[k][1],
       q: st[k] || 0,
       lm: 'Retirer : ' + NAMES[k][0],

@@ -21,7 +21,7 @@ const voies = (...v: TraceVoie[]) => ({ voies: v });
 const dessin = (pa: string, pb: string) => ({ pa, pb });
 const DISQUE = 'M100 6A54 54 0 1 1 99.9 6Z';
 
-// Rails et ponts qu'aucun circuit de l'application n'utilise pour l'instant.
+// Rails, ponts et bâtiments qui ne sont pas dans les coffrets courants. geometry.ts sait poser T, XT, YB, YC, EC, D4, A3, B2 et C2.
 // code : [singulier, pluriel, tracé ou dessin, taille à la règle si elle ne se déduit pas du tracé].
 // Tracé : une liste par voie, avec un départ facultatif [x, y, cap en degrés]. Cotes en mm, voir catalogue/.
 // Un code ne commence jamais par L ou M : ces lettres désignent les aiguillages des circuits.

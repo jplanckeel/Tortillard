@@ -964,11 +964,11 @@ function Bac({ v }: Props) {
               </Fragment>
             ))}
         </div>
-        {v.stock.some((p) => p.speciale && p.q) && (
+        {v.stock.some((p) => p.speciale && !p.sert && p.q) && (
           <p className="aide" style={{ marginTop: '14px' }}>
             Pas encore utilisé dans nos circuits :{' '}
             {v.stock
-              .filter((p) => p.speciale && p.q)
+              .filter((p) => p.speciale && !p.sert && p.q)
               .map((p) => p.n.toLowerCase())
               .join(', ')}
             .
