@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { createServer } from 'vite';
+import { manquantes, mentions } from './mentions.js';
 
 // Adresse publique sans barre finale. Vide tant que le nom de domaine n'est pas choisi.
 export function adresse(v = process.env.SITE_URL) {
@@ -33,6 +34,8 @@ export default function site() {
     async closeBundle() {
       if (echec) return;
       const url = adresse(),
+        legal = mentions(),
+        trous = manquantes(legal),
         ecrire = async (chemin, contenu) => {
           const f = join(sortie, chemin);
           await mkdir(dirname(f), { recursive: true });
@@ -57,7 +60,7 @@ export default function site() {
         const { pages } = await serveur.ssrLoadModule('/site/pages.jsx'),
           { affiche } = await serveur.ssrLoadModule('/site/image.js'),
           { Resvg } = await import('@resvg/resvg-js'),
-          p = pages({ site: url, css });
+          p = pages({ site: url, css, mentions: legal });
         for (const [chemin, html] of Object.entries(p.indexees)) await ecrire(chemin + 'index.html', html);
         await ecrire('404.html', p.perdue);
         for (const [chemin, c] of p.images) await ecrire(chemin, new Resvg(affiche(c)).render().asPng());
@@ -81,7 +84,10 @@ export default function site() {
               ['/', ...Object.keys(p.indexees)].map((c) => `<url><loc>${url}${c}</loc></url>\n`).join('') +
               '</urlset>\n',
           );
-        else this.warn('SITE_URL absent : pas de sitemap.xml, ni adresse canonique, ni image de partage.');
+        if (trous.length)
+          this.warn(`Mentions légales incomplètes, à remplir avant la mise en ligne : ${trous.join(', ')}.`);
+        if (!url)
+          this.warn('SITE_URL absent : pas de sitemap.xml, ni adresse canonique, ni image de partage.');
       } finally {
         await serveur.close();
       }

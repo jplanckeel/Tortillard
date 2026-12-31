@@ -15,9 +15,11 @@ import {
   slug,
   voisins,
 } from './contenu.js';
+import { CHAMPS } from './mentions.js';
 
 const AGES = ['2-3 ans', '4-5 ans', '6 ans et plus'];
 const GUIDE = '/guides/rails-compatibles/';
+const MENTIONS = '/mentions-legales/';
 const min = (k, n) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
 
 const Json = ({ d }) => (
@@ -96,9 +98,10 @@ function Page({
         <main>{children}</main>
         <footer className="bas">
           <p>
-            {NOM} est un site indépendant. BRIO, LILLABO, LUPILU et WOOD N PLAY appartiennent à leurs
-            propriétaires.
+            {NOM} est un site indépendant, sans lien avec BRIO, IKEA ni Lidl. BRIO, LILLABO, LUPILU et WOOD N
+            PLAY appartiennent à leurs propriétaires.
           </p>
+          <a href={MENTIONS}>Mentions légales et vie privée</a>
         </footer>
       </body>
     </html>
@@ -371,6 +374,84 @@ function Guide(p) {
     </Page>
   );
 }
+function Mentions({ mentions: m, ...p }) {
+  const val = (k) => m[k] || <mark>À compléter : {CHAMPS[k]}</mark>,
+    contact = m.CONTACT ? <a href={`mailto:${m.CONTACT}`}>{m.CONTACT}</a> : val('CONTACT'),
+    jours = +m.JOURNAUX_JOURS;
+  return (
+    <Page
+      {...p}
+      url={MENTIONS}
+      titre={`Mentions légales et vie privée | ${NOM}`}
+      description={`Qui édite et héberge ${NOM}, ce qui reste sur ton appareil et les marques citées.`}
+      img={image(CIRCUITS[0])}
+      fil={[['Mentions légales', MENTIONS]]}
+    >
+      <h1>Mentions légales et vie privée</h1>
+      <p className="chapo">
+        {NOM} est gratuit, sans compte et sans publicité. Ton bac reste enregistré sur ton appareil.
+      </p>
+      <h2>Qui édite ce site ?</h2>
+      <p>
+        {NOM} est édité par un particulier, à titre non professionnel. Comme le permet l’article 1-1 de la loi
+        n° 2004-575 du 21 juin 2004, son identité n’est pas publiée ici : il l’a communiquée à l’hébergeur.
+      </p>
+      <p>Contact : {contact}</p>
+      <h2>Qui héberge ce site ?</h2>
+      <p>
+        {val('HEBERGEUR_NOM')}
+        <br />
+        {val('HEBERGEUR_ADRESSE')}
+        <br />
+        Téléphone : {val('HEBERGEUR_TEL')}
+      </p>
+      <h2>Les marques citées</h2>
+      <p>
+        {NOM} n’est ni affilié à BRIO, IKEA ou Lidl, ni approuvé ou financé par eux. Il n’a pas non plus de
+        lien avec les vendeurs des autres jouets cités. BRIO, LILLABO (IKEA), LUPILU (Lidl) et WOOD N PLAY
+        appartiennent à leurs propriétaires. Leurs noms servent seulement à dire quels rails et quels coffrets
+        vont dans un circuit.
+      </p>
+      <h2>Ce qui reste sur ton appareil</h2>
+      <p>
+        Ton bac, tes trains avec leurs photos et les circuits que tu construis ou inventes sont enregistrés
+        dans le navigateur de ton appareil. {NOM} ne les envoie pas au serveur. Un circuit que tu as construit
+        ne quitte ton appareil que si tu le partages toi-même, et le partage ne contient ni ton bac ni tes
+        trains. L’application y garde aussi une copie de ses propres fichiers, pour marcher sans connexion.
+      </p>
+      <p>
+        Cet enregistrement sert seulement à faire marcher l’application. Il n’y a ni cookie, ni mesure
+        d’audience, ni publicité, donc pas de bandeau à accepter. Pour tout effacer, supprime les données de
+        ce site dans les réglages de ton navigateur.
+      </p>
+      <h2>Ce que le serveur reçoit</h2>
+      <p>
+        Pour envoyer une page, le serveur reçoit l’adresse IP de ton appareil, comme sur tout site.{' '}
+        {!m.JOURNAUX_JOURS ? (
+          <>Conservation : {val('JOURNAUX_JOURS')}.</>
+        ) : jours ? (
+          <>
+            Il la garde au plus {jours} jour{jours > 1 && 's'} dans un journal technique, avec la page
+            demandée et l’heure, pour repérer les pannes et les attaques. C’est l’intérêt légitime de
+            l’éditeur, et seuls lui et l’hébergeur peuvent y accéder.
+          </>
+        ) : (
+          <>L’éditeur ne la garde dans aucun journal.</>
+        )}
+      </p>
+      <p>
+        Tu peux demander à voir, corriger ou effacer les données qui te concernent, ou t’opposer à leur usage,
+        en écrivant à l’adresse de contact. Si la réponse ne te convient pas, tu peux adresser une plainte à
+        la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.
+      </p>
+      <h2>Les circuits et les cotes</h2>
+      <p>
+        Les circuits sont vérifiés par calcul, pas tous montés en vrai, et certaines cotes sont estimées. Une
+        erreur à signaler ? Écris à l’adresse de contact.
+      </p>
+    </Page>
+  );
+}
 function Perdue(p) {
   return (
     <Page {...p} noindex titre={`Page introuvable | ${NOM}`} description="Cette page n’existe pas.">
@@ -426,7 +507,7 @@ const TeteAccueil = ({ site }) => (
   </>
 );
 
-export function pages({ site, css }) {
+export function pages({ site, css, mentions }) {
   const p = { site, css },
     html = (e) => '<!doctype html>' + renderToStaticMarkup(e),
     indexees = {
@@ -434,6 +515,7 @@ export function pages({ site, css }) {
       ...Object.fromEntries(CIRCUITS.map((c) => [chemin(c), html(<Circuit c={c} {...p} />)])),
       '/coffrets/': html(<Coffrets {...p} />),
       [GUIDE]: html(<Guide {...p} />),
+      [MENTIONS]: html(<Mentions mentions={mentions} {...p} />),
     };
   return {
     indexees,

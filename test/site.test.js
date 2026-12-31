@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CIRCUITS, SETS } from '../shared/data.js';
 import { chemin, coffretsPour, faisables, slug } from '../site/contenu.js';
+import { manquantes, mentions } from '../site/mentions.js';
 import { adresse } from '../site/plugin.js';
 import { circuitDemande } from '../src/lien.js';
 
@@ -27,4 +28,17 @@ test('l’adresse du site est contrôlée', () => {
   assert.equal(adresse(''), '');
   assert.throws(() => adresse('https://exemple.fr/app'));
   assert.throws(() => adresse('exemple.fr'));
+});
+test('les mentions légales signalent ce qui manque', () => {
+  const plein = {
+    HEBERGEUR_NOM: 'Hébergeur',
+    HEBERGEUR_ADRESSE: '1 rue du Rail',
+    HEBERGEUR_TEL: '01',
+    CONTACT: 'bonjour@exemple.fr',
+    JOURNAUX_JOURS: '0',
+  };
+  assert.deepEqual(manquantes(mentions(plein)), []);
+  assert.deepEqual(manquantes(mentions({ ...plein, CONTACT: ' ' })), ['CONTACT']);
+  assert.throws(() => mentions({ CONTACT: 'exemple.fr' }));
+  assert.throws(() => mentions({ JOURNAUX_JOURS: 'un an' }));
 });
