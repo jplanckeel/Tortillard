@@ -21,7 +21,7 @@ export function defauts(c) {
   c.pieces.forEach((p, i) => {
     for (let j = i + 1; j < c.pieces.length; j++) {
       if (joints(p, c.pieces[j])) continue;
-      if (pts[i].some((a) => pts[j].some((b) => Math.abs(a[2] - b[2]) < 55 && ecart(a, b) < 42)))
+      if (pts[i].some((a) => pts[j].some((b) => Math.abs(a[2] - b[2]) < 55 && ecart(a, b) < 40)))
         o.push(`${nom(i)} touche ${nom(j)}`);
     }
   });

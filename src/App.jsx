@@ -1,9 +1,21 @@
 import { Component } from 'react';
-import { CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from '../shared/data.js';
-import { icon } from '../shared/geometry.js';
+import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from '../shared/data.js';
+import { arrivee, depart, icon } from '../shared/geometry.js';
 import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
 import View from './View.jsx';
+
+const AIDE = {
+  TU: 'Pose le tunnel par-dessus ce rail',
+  GR: 'Pose la grue au-dessus de la voie',
+  GB: 'Pose la gare au bord de la voie',
+  SI: 'Pose le signal au bord de la voie',
+  ET: 'Pose l’étable au bord de la voie',
+  CA: 'Pose la caserne au bord de la voie',
+  BU: 'La voie s’arrête ici',
+  VI: 'Le train passe sur les arches',
+  PL: 'Le pont et ses deux rampes, déjà assemblés',
+};
 
 export default class App extends Component {
   constructor(p) {
@@ -13,6 +25,7 @@ export default class App extends Component {
       i: 0,
       ...charger(),
       print: null,
+      galerie: false,
       W: 390,
       H: 844,
       step: 0,
@@ -176,6 +189,7 @@ export default class App extends Component {
   }
   lack(c, st) {
     return Object.keys(c.need)
+      .filter((k) => !ACC.includes(k))
       .map((k) => [k, c.need[k] - (st[k] || 0)])
       .filter((q) => q[1] > 0);
   }
@@ -235,7 +249,7 @@ export default class App extends Component {
       v: on ? 'visible' : 'hidden',
       d: on ? '0s' : '.7s',
     });
-    const tot = Object.values(st).reduce((a, b) => a + b, 0),
+    const tot = Object.keys(st).reduce((a, k) => a + (ACC.includes(k) ? 0 : st[k]), 0),
       ok = CIRCUITS.filter((q) => !this.lack(q, st).length).length,
       S = c.steps[Math.min(s.step, c.steps.length - 1)],
       nav = ['home', 'trains', 'bac'].includes(scr),
@@ -281,9 +295,11 @@ export default class App extends Component {
           ? 'Il manque ' + lk.reduce((a, q) => a + q[1], 0) + ' pièces'
           : lk.length
             ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
-            : 'Tu as toutes les pièces',
+            : Object.keys(c.need).some((k) => ACC.includes(k) && c.need[k] > (st[k] || 0))
+              ? 'Tu as tous les rails'
+              : 'Tu as toutes les pièces',
       meta: c.pieces.length + ' rails, ' + c.espace.l + ' × ' + c.espace.p + ' cm, ' + c.age,
-      dots: CIRCUITS.map((_, k) => ({ w: k === s.i ? 28 : 8, o: k === s.i ? 1 : 0.35 })),
+      rang: `Circuit ${s.i + 1} sur ${CIRCUITS.length}`,
       diceR: s.dice * 180,
       rootH: '100dvh',
       spK,
@@ -332,12 +348,13 @@ export default class App extends Component {
       tabM: () => this.setState({ tab: 'm' }),
       need: Object.keys(c.need).map((k, i) => {
         const q = c.need[k],
-          h = st[k] || 0;
+          h = st[k] || 0,
+          option = ACC.includes(k);
         return {
           ...icon(k),
           n: NAMES[k][q > 1 ? 1 : 0],
-          t: h >= q ? '× ' + q : h + ' sur ' + q,
-          bg: h >= q ? '#F5EFF8' : '#FFD5CC',
+          t: h >= q ? '× ' + q : k === 'PI' ? q + ', ou des cubes' : option ? 'En option' : h + ' sur ' + q,
+          bg: h >= q ? '#F5EFF8' : option ? '#FFF0B8' : '#FFD5CC',
           fg: INK,
           dl: i * 0.05,
           house: false,
@@ -369,7 +386,8 @@ export default class App extends Component {
         q: '× ' + S.n,
         n: NAMES[S.t][S.n > 1 ? 1 : 0],
         h:
-          S.t === 'N'
+          AIDE[S.t] ||
+          (S.t === 'N'
             ? 'Le train va grimper ou descendre'
             : RAY[S.t]
               ? S.s > 0
@@ -377,13 +395,13 @@ export default class App extends Component {
                 : 'On tourne à droite'
               : S.t === 'H'
                 ? 'Deux voies vont se croiser ici'
-                : S.t[0] === 'L'
+                : depart(S.t)
                   ? 'La voie se sépare en deux'
-                  : S.t[0] === 'M'
+                  : arrivee(S.t)
                     ? 'Les deux voies se rejoignent'
                     : S.t === 'GA'
                       ? 'Le bâtiment vers l’intérieur du circuit'
-                      : 'Tout droit',
+                      : 'Tout droit'),
       },
       stepBack: () => (s.step ? this.go({ step: s.step - 1 }) : this.go({ screen: 'detail' })),
       nextLabel: s.step < c.steps.length - 1 ? "C'est posé" : 'Le train démarre !',
@@ -416,13 +434,15 @@ export default class App extends Component {
       feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
       sets: SETS.map((t) => {
         const on = !!s.sets[t.id],
-          q = Object.values(t.p).reduce((a, b) => a + b, 0);
+          q = Object.keys(t.p).reduce((a, k) => a + (ACC.includes(k) ? 0 : t.p[k]), 0);
         return {
           n: t.n,
           sub:
             t.id === 'gar'
               ? 'Quai avec 1 rail intégré, train jaune'
-              : q + ' rails' + (t.estime ? ' estimés sur photo, à corriger plus bas' : ''),
+              : q +
+                (q > 1 ? ' rails' : ' pièce') +
+                (t.estime ? (t.estime[0] === ',' ? '' : ' ') + t.estime : ''),
           on,
           bg: on ? '#FFC2E2' : '#F5EFF8',
           tr: on ? INK : '#A996B4',
@@ -488,6 +508,16 @@ export default class App extends Component {
         possibles: CIRCUITS.filter((q) => !this.lack(q, st).length).map((q) => q.id),
         fermer: () => this.setState({ print: null }),
       },
+      galerie: s.galerie && {
+        actuel: s.i,
+        manque: CIRCUITS.map((q) => this.lack(q, st).reduce((a, k) => a + k[1], 0)),
+        choisir: (i) => {
+          this.setState({ galerie: false });
+          this.jump(i);
+        },
+        fermer: () => this.setState({ galerie: false }),
+      },
+      openGalerie: () => this.setState({ galerie: true }),
       printAll: () => this.setState({ print: { depart: null } }),
       printOne: () => this.setState({ print: { depart: c.id } }),
       place: `Circuit de ${c.espace.l} × ${c.espace.p} cm. Prévois ${c.espace.jeu.map((q) => (Math.ceil(q / 10) / 10).toFixed(1).replace('.', ',')).join(' × ')} m pour jouer autour.`,

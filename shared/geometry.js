@@ -267,15 +267,15 @@ export function build(c) {
   });
   c.path = dense;
   c.len = s;
-  const all = [].concat(...ps.map((p) => [].concat(...p.lines))),
+  // Accessoires : [nom, rang du rail dans la suite, côté]. Ils ne changent pas le tracé.
+  c.acc = (c.acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i] }));
+  const all = [].concat(...ps.map((p) => [].concat(...p.lines)), ...c.acc.map(coins)),
     xs = all.map((q) => q[0]),
     ys = all.map((q) => q[1]);
   c.cx = (Math.min(...xs) + Math.max(...xs)) / 2;
   c.cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   c.all = all;
   c.rad = Math.max(...all.map((q) => Math.hypot(q[0] - c.cx, q[1] - c.cy)));
-  // Accessoires : [nom, rang du rail dans la suite, côté]. Ils ne changent pas le tracé.
-  c.acc = (c.acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i] }));
   // Une pile sous chaque joint en hauteur. Le viaduc et le pont levant ont les leurs.
   c.piles = [];
   ps.forEach((p) => {
@@ -301,6 +301,11 @@ export function build(c) {
   let np = 0;
   ps.forEach((p) => {
     if (p.t === 'P') p.k = np++;
+  });
+  // Chaque rail connaît ses piles, pour les faire apparaître avec lui.
+  ps.forEach((p) => {
+    const l = p.lines[0];
+    p.piles = c.piles.map((_, k) => k).filter((k) => [l[0], l.at(-1)].some((q) => pres(q, c.piles[k])));
   });
   c.need = {};
   ps.forEach((p) => {
