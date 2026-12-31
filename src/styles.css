@@ -297,6 +297,13 @@ a:hover {
   background-color: #fff !important;
   color: #2a1036 !important;
 }
+.ht .saison {
+  display: inline-grid;
+  width: 46px;
+  height: 46px;
+  margin: 0 0 0 8px;
+  vertical-align: middle;
+}
 .esp {
   margin: 4px 0 0;
   font-size: 14px;
