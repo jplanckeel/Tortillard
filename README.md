@@ -80,6 +80,8 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
 | `src/ordre.js`         | ordre de peinture : ce qui passe devant ou derrière           |
 | `src/trafic.js`        | circulation de plusieurs trains sans collision                |
+| `src/Telecommande.jsx` | télécommande des trains, sur l'écran de jeu                   |
+| `src/sons.js`          | klaxons et petites musiques, joués par le navigateur          |
 | `src/Trains.jsx`       | collection de trains                                          |
 | `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                       |
 | `src/Impression.jsx`   | choix des circuits et du format à imprimer                    |
@@ -98,7 +100,7 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 ## État actuel
 
-Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
+Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
 
 À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
 

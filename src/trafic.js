@@ -49,6 +49,7 @@ export function placer(c, trains, d = 420) {
     n = trains.length;
   trains.forEach((t, i) => {
     t.v = 0;
+    t.dir = t.sens = t.sens || 1;
     for (let k = 0; k < T; k += 30) {
       t.d = d + (i * T) / n + k;
       const m = corps(c, t);
@@ -57,34 +58,40 @@ export function placer(c, trains, d = 420) {
   });
   return trains;
 }
+// Point situé `k` mm devant le bout qui mène : le nez en marche avant, la queue en marche arrière.
+const mene = (c, t, k) => position(c, t.dir < 0 ? t.d - t.long - k : t.d + k);
+// `t.sens` : 1 avant, 0 arrêt, -1 arrière. Un train s'arrête avant de changer de sens (`t.dir`).
 export function avancer(c, trains, vitesse, dt) {
-  if (trains.length < 2) {
-    trains.forEach((t) => {
-      t.v += (vitesse - t.v) * Math.min(1, dt * 1.6);
-      t.d += t.v * dt;
-    });
-    return;
-  }
-  const devant = trains.map((t) => {
-      const o = [];
-      for (let k = 10; k <= VUE; k += 20) o.push([...position(c, t.d + k), k]);
-      return o.map((q, i) => {
-        const r = o[i + 1] || q,
-          p = o[i + 1] ? q : o[i - 1],
-          l = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1;
-        return [...q, (r[0] - p[0]) / l, (r[1] - p[1]) / l];
-      });
-    }),
-    occ = trains.map((t) => corps(c, t));
+  trains.forEach((t) => {
+    t.dir = t.dir || 1;
+    t.sens = t.sens ?? 1;
+    if (t.sens && t.sens !== t.dir && !t.v) t.dir = t.sens;
+  });
+  const seul = trains.length < 2,
+    devant = seul
+      ? []
+      : trains.map((t) => {
+          const o = [];
+          for (let k = 10; k <= VUE; k += 20) o.push([...mene(c, t, k), k]);
+          return o.map((q, i) => {
+            const r = o[i + 1] || q,
+              p = o[i + 1] ? q : o[i - 1],
+              l = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1;
+            return [...q, (r[0] - p[0]) / l, (r[1] - p[1]) / l];
+          });
+        }),
+    occ = seul ? [] : trains.map((t) => corps(c, t));
   let bouge = false;
   const vises = trains.map((t, i) => {
+    if (t.sens !== t.dir) return 0;
     let libre = VUE;
-    trains.forEach((_, j) => {
+    trains.forEach((a, j) => {
       if (j === i) return;
       const h = devant[i].find((q) => occ[j].some((p) => touche(p, q, PROCHE)));
       if (h) libre = Math.min(libre, h[3]);
-      // Priorité au premier de la liste là où les voies se coupent, sauf si l'on est déjà engagé.
-      if (j < i && !(t.passe > 0)) {
+      // Priorité au premier de la liste là où les voies se coupent, sauf si l'on est déjà engagé
+      // ou si l'autre reste à l'arrêt.
+      if (j < i && !(t.passe > 0) && a.sens && !(a.arret > 2)) {
         const x = devant[i].find(
           (q) =>
             q[3] >= ARRET - 8 &&
@@ -93,8 +100,8 @@ export function avancer(c, trains, vitesse, dt) {
         if (x) libre = Math.min(libre, x[3]);
       }
     });
-    const max = vitesse * (ALLURE[t.f] || 1),
-      v = Math.max(0, Math.min(max, (libre - ARRET) * 2.4));
+    const max = vitesse * (seul ? 1 : ALLURE[t.f] || 1),
+      v = seul ? max : Math.max(0, Math.min(max, (libre - ARRET) * 2.4));
     if (v > 3 || !max) bouge = true;
     return v;
   });
@@ -103,9 +110,13 @@ export function avancer(c, trains, vitesse, dt) {
   trains.forEach((t, i) => {
     t.passe = Math.max(0, (t.passe || 0) - dt);
     if (trains.bloque > 1.5 && i === Math.floor(trains.bloque / 1.5) % trains.length) t.passe = 2.5;
-    const g = vises[i] < t.v ? 14 : 1.6;
+    const g = vises[i] < t.v ? (t.sens === t.dir && !seul ? 14 : 5) : 1.6;
     t.v += (vises[i] - t.v) * Math.min(1, dt * g);
     if (t.v < 0.5) t.v = 0;
-    t.d += t.v * dt;
+    t.arret = t.v || !vitesse ? 0 : (t.arret || 0) + dt;
+    t.d += t.dir * t.v * dt;
   });
 }
+// Vrai quand deux trains de sens opposés se bloquent la route.
+export const nezANez = (trains) =>
+  trains.some((t) => t.sens > 0 && t.arret > 2) && trains.some((t) => t.sens < 0 && t.arret > 2);

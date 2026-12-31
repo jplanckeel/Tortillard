@@ -8,7 +8,8 @@ import Installation, { BoutonInstaller } from './Installation.jsx';
 import Invention from './Invention.jsx';
 import Liens from './Liens.jsx';
 import Occasion from './Occasion.jsx';
-import Trains, { Aiguilleur } from './Trains.jsx';
+import Telecommande from './Telecommande.jsx';
+import Trains from './Trains.jsx';
 
 const DESSINS_SAISON = {
   printemps:
@@ -785,6 +786,7 @@ function Jeu({ v }) {
       </div>
       <div className="cd jeu sc" style={{ transform: v.play.t }}>
         <div
+          className="mis"
           style={{
             display: 'flex',
             gap: '12px',
@@ -800,44 +802,10 @@ function Jeu({ v }) {
             <span style={{ fontWeight: '500' }}>{v.mText}</span>
           </span>
         </div>
-        <Aiguilleur v={v.trains} />
-        <label
-          htmlFor="tt-speed"
-          style={{ display: 'block', marginTop: '12px', fontSize: '15px', fontWeight: '700' }}
-        >
-          Vitesse
-        </label>
-        <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
-        <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-          <button
-            onClick={v.follow}
-            aria-pressed={v.following}
-            style={{
-              flex: '1',
-              height: '60px',
-              borderRadius: '30px',
-              backgroundColor: v.foBg,
-              color: v.foFg,
-              fontSize: '16px',
-              fontWeight: '700',
-            }}
-          >
-            {v.foLabel}
-          </button>
-          <button
-            onClick={v.whistle}
-            style={{
-              flex: '1.200',
-              height: '60px',
-              borderRadius: '30px',
-              backgroundColor: 'var(--jaune)',
-              fontSize: '19px',
-              fontWeight: '800',
-              boxShadow: '0 5px 0 var(--encre)',
-            }}
-          >
-            Tchou tchou !
-          </button>
+        <Telecommande v={v.trains} />
+        <div className="vit">
+          <label htmlFor="tt-speed">Vitesse</label>
+          <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
         </div>
       </div>
     </section>
@@ -1217,7 +1185,7 @@ export default function View({ v }) {
         position: 'relative',
         width: '100%',
         height: v.rootH,
-        overflow: 'hidden',
+        overflow: 'clip',
         backgroundColor: v.c.bg,
         color: v.c.fg,
         fontFamily: "Figtree, 'Segoe UI', sans-serif",
