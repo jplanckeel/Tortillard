@@ -1,6 +1,10 @@
 services:
   tortillard:
-    build: .
+    build:
+      context: .
+      args:
+        # Adresse publique. Pour un essai ailleurs, la changer dans un fichier .env à côté de celui-ci.
+        SITE_URL: ${SITE_URL:-https://tortillard.app}
     image: tortillard
     restart: unless-stopped
     ports:

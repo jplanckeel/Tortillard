@@ -68,7 +68,7 @@ const sens = (s, p, c) => {
   if (s.t === 'N') return l[l.length - 1][2] > l[0][2] ? ', on monte' : ', on descend';
   return p.hi ? ', sur le pont' : '';
 };
-function Etapes({ c }) {
+export function Etapes({ c }) {
   let k = 1;
   return (
     <ol className="etapes">
@@ -86,7 +86,7 @@ function Etapes({ c }) {
     </ol>
   );
 }
-const Pieces = ({ c }) => (
+export const Pieces = ({ c }) => (
   <ul className="pieces">
     {Object.entries(c.need).map(([k, n]) => (
       <li key={k}>
