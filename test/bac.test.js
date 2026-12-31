@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUITS, NAMES, SETS, TRAINS, mesure } from '../shared/data.js';
+import { ACC, CIRCUITS, NAMES, SETS, TRAINS, mesure } from '../shared/data.js';
 import { espace } from '../shared/geometry.js';
 import { DEFAUT, charger, enregistrer } from '../src/memoire.js';
 
@@ -40,11 +40,13 @@ test('une mémoire vide, abîmée ou refusée ne bloque pas l’application', ()
 });
 test('le coffret Ville suffit pour La Grande Ville', () => {
   const p = SETS.find((s) => s.id === 'vil').p;
-  for (const [k, n] of Object.entries(CIRCUITS.find((c) => c.id === 'ville').need)) assert.ok(p[k] >= n, k);
+  for (const [k, n] of Object.entries(CIRCUITS.find((c) => c.id === 'ville').need))
+    if (!ACC.includes(k)) assert.ok(p[k] >= n, k);
 });
 test('les coffrets ne contiennent que des pièces connues et mesurables', () => {
   for (const s of SETS) for (const k of Object.keys(s.p)) assert.ok(NAMES[k], k);
-  for (const k of Object.keys(NAMES)) assert.match(mesure(k), /^\d+(,\d)? cm/, k);
+  for (const k of Object.keys(NAMES))
+    assert.match(mesure(k), ACC.includes(k) ? /^Accessoire/ : /^\d+(,\d)? cm/, k);
   assert.equal(new Set(TRAINS.map((t) => t.id)).size, TRAINS.length);
 });
 test('la place à prévoir contient le circuit', () => {
@@ -59,7 +61,7 @@ test('la place à prévoir contient le circuit', () => {
   };
   assert.deepEqual(espace([droit]), { l: 25, p: 5, jeu: [125, 105] });
   for (const c of CIRCUITS) {
-    assert.ok(c.espace.l >= c.espace.p && c.espace.l <= 150, c.flat);
+    assert.ok(c.espace.l >= c.espace.p && c.espace.l <= (c.grand ? 240 : 150), c.flat);
     // La surface ne peut pas être plus petite que la diagonale du tracé ne l'exige.
     assert.ok(Math.hypot(c.espace.l, c.espace.p) * 10 >= c.rad, c.flat);
   }

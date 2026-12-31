@@ -26,6 +26,15 @@ docker compose up -d --build
 
 L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le serveur lui-même, à placer derrière un reverse proxy qui gère le HTTPS.
 
+## Installer sur un téléphone ou une tablette
+
+L'application s'installe depuis son lien, sans magasin d'applications, puis s'ouvre en plein écran, même sans connexion. Le bouton « Installer sur cet appareil » est sur l'écran d'accueil et dans « Mon bac ».
+
+- Android : le bouton ouvre la fenêtre d'installation du navigateur, ou explique où la trouver.
+- iPhone et iPad : Apple n'autorise pas l'installation par un bouton, il affiche donc les étapes à suivre dans Safari. L'application installée ne reprend pas le bac enregistré dans Safari.
+
+Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexion et l'installation ne marchent pas. Quand une nouvelle version est en ligne, elle s'affiche à l'ouverture suivante avec du réseau.
+
 ## Référencement
 
 Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
@@ -34,39 +43,47 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 
 ## Organisation du code
 
-| Fichier              | Contenu                                                     |
-| -------------------- | ----------------------------------------------------------- |
-| `shared/data.js`     | rails, circuits, missions, coffrets et collection de départ |
-| `shared/geometry.js` | pose des rails, fermeture des boucles, place à prévoir      |
-| `src/scene.js`       | scène en relief et train, dessinés sur un canvas            |
-| `src/App.jsx`        | état de l'application et actions                            |
-| `src/View.jsx`       | écrans principaux                                           |
-| `src/Occasion.jsx`   | ajout de pièces achetées d'occasion                         |
-| `src/modeles.js`     | modèles de trains, dessinés d'après les vrais jouets        |
-| `src/trafic.js`      | circulation de plusieurs trains sans collision              |
-| `src/Trains.jsx`     | collection de trains                                        |
-| `src/Impression.jsx` | fiches A4 et petits feuillets à imprimer                    |
-| `src/memoire.js`     | enregistrement du bac et des trains dans le navigateur      |
-| `site/`              | pages publiques, images de partage, plan du site            |
-| `catalogue/`         | catalogue des rails et coffrets, avec les sources           |
+| Fichier               | Contenu                                                     |
+| --------------------- | ----------------------------------------------------------- |
+| `shared/data.js`      | rails, circuits, missions, coffrets et collection de départ |
+| `shared/circuits.js`  | 35 circuits et leurs missions, écrits avec `shared/voie.js` |
+| `shared/geometry.js`  | pose des rails, fermeture des boucles, place à prévoir      |
+| `src/scene.js`        | scène en relief et train, dessinés sur un canvas            |
+| `src/App.jsx`         | état de l'application et actions                            |
+| `src/View.jsx`        | écrans principaux                                           |
+| `src/Occasion.jsx`    | ajout de pièces achetées d'occasion                         |
+| `src/modeles.js`      | modèles de trains, dessinés d'après les vrais jouets        |
+| `src/trafic.js`       | circulation de plusieurs trains sans collision              |
+| `src/Trains.jsx`      | collection de trains                                        |
+| `src/Galerie.jsx`     | tous les circuits, filtrés selon le bac                     |
+| `src/Impression.jsx`  | fiches A4 et petits feuillets à imprimer                    |
+| `src/memoire.js`      | enregistrement du bac et des trains dans le navigateur      |
+| `src/installation.js` | installation sur l'appareil                                 |
+| `src/sw.js`           | fonctionnement hors connexion                               |
+| `site/`               | pages publiques, images de partage, plan du site            |
+| `catalogue/`          | catalogue des rails et coffrets, avec les sources           |
 
-Pour ajouter un circuit, il suffit d'une entrée dans `CIRCUITS` et de trois missions dans `MISSIONS`. `npm test` dit s'il se referme.
+Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.js`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
+
+Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, piles) ne changent pas le tracé : un circuit reste possible sans eux.
 
 ## État actuel
 
-Ce qui marche : les 10 circuits avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
+Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
 
 Le bac et la collection sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
 Ce qui est encore simulé :
 
 - la photo du bac affiche toujours le même exemple et ne change pas le bac ;
-- « Au hasard » pioche dans les 10 circuits au lieu d'en inventer.
+- « Au hasard » pioche dans les 45 circuits au lieu d'en inventer.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 
 L'application ne lit pas encore `catalogue/`, ses cotes sont dans `shared/data.js`.
 
 Le détail des rails du coffret WOOD N PLAY 100 pièces n'est pas publié : les 25 rails indiqués sont estimés sur photo.
+
+La longueur du pont levant BRIO (665 mm, rampes comprises) et du viaduc (360 mm) vient de fiches de revendeurs, les genres d'aiguillages du coffret Rails deluxe sont supposés.
 
 Les longueurs du quai de la gare LUPILU (215 mm), des rails en plastique du coffret Chantier (107 mm) et de son passage à niveau (150 mm) sont estimées sur photo.

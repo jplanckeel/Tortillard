@@ -1,6 +1,6 @@
 // Scène en relief dessinée sur un canvas 2D.
-import { INK, PINK, RAD, RED, YEL } from '../shared/data.js';
-import { circ, mix, rr } from '../shared/geometry.js';
+import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.js';
+import { berge, circ, mix, repere, rr } from '../shared/geometry.js';
 import { facettes, longueur, rame } from './modeles.js';
 import { avancer, placer, position, quiTient } from './trafic.js';
 
@@ -138,7 +138,7 @@ export class Scene {
           return { id: t.id, f: t.f, voitures, long: longueur(voitures) };
         }),
       ),
-      c.side ? c.len / 2 - 300 : 420,
+      c.tours > 1 ? c.len / c.tours - 300 : 420,
     );
     this.smoke = [];
   }
@@ -465,6 +465,20 @@ export class Scene {
         [34, -34],
       ].forEach(([u, v]) => box(u - 5, u + 5, v - 5, v + 5, 9, t, c));
     if (p.t === 'GA') return out.push(this.gare(W));
+    if (p.t === 'BU') {
+      box(4, 18, -19, 19, 14, 40, RED);
+      return box(3, 19, -20, 20, 40, 48, '#FFFFFF', 1);
+    }
+    if (p.t === 'VI') {
+      for (let i = 0; i < 5; i++) box(-180 + i * 84, -156 + i * 84, -26, 26, 0, 72, '#8C869A');
+      return;
+    }
+    if (p.t === 'PL') {
+      const e = 116;
+      [-e, e].forEach((u) => [-34, 34].forEach((v) => box(u - 9, u + 9, v - 8, v + 8, 0, 190, RED)));
+      [-e, e].forEach((u) => box(u - 11, u + 11, -44, 44, 190, 204, YEL, 300));
+      return;
+    }
     if (p.t.startsWith('PN')) {
       [
         [-46, 36],
@@ -535,7 +549,57 @@ export class Scene {
       box(-44, 44, -42, 42, 116, 122, '#EFC189', 400);
     }
   }
-  tunnel([X, Y]) {
+  // Accessoires posés sur un rail ou à côté. `v` compte vers le côté choisi.
+  accessoire(a, out) {
+    const R = repere(a.sur),
+      W = (u, v) => R(u, v * a.s);
+    if (a.t === 'TU') return out.push(this.tunnel(R));
+    const box = (u0, u1, v0, v1, h0, h1, c, bias = 0, k = 1) => {
+        const q = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)],
+          pts = a.s > 0 ? q : q.reverse(),
+          m = W((u0 + u1) / 2, (v0 + v1) / 2),
+          up = k === 1 ? pts : pts.map((p) => [m[0] + (p[0] - m[0]) * k, m[1] + (p[1] - m[1]) * k]);
+        out.push({
+          d: this.P(m)[2] - bias,
+          f: () => this.ext(pts, h0, h1, c, mix(c, '#ffffff', 0.25), up),
+        });
+      },
+      // Côté de la voie tourné vers nous : les portes ne se dessinent que si on les voit.
+      face = this.P(W(0, 0))[2] < this.P(W(0, 100))[2],
+      porte = (u0, u1, v, h, c, bias) => face && box(u0, u1, v - 3, v + 1, 0, h, c, bias);
+    if (a.t === 'GR') {
+      [-34, 34].forEach((u) => [-36, 36].forEach((v) => box(u - 5, u + 5, v - 5, v + 5, 0, 104, YEL)));
+      box(-42, 42, -44, 44, 104, 114, YEL, 200);
+      box(-16, 16, -16, 16, 114, 140, BLUE, 210);
+      box(-5, 5, -96, 60, 140, 150, RED, 220);
+      box(-2, 2, -88, -84, 84, 140, INK, 150);
+      return box(-14, 14, -98, -74, 58, 84, '#8FD3FF', 149);
+    }
+    if (a.t === 'SI') {
+      box(-5, 5, 37, 47, 0, 74, INK);
+      box(-9, 9, 33, 51, 74, 112, '#54306A', 1);
+      return box(-6, 6, 36, 48, 112, 120, RED, 2);
+    }
+    if (a.t === 'GB') {
+      box(-105, 105, 32, 152, 0, 12, '#C6C2D0', -200);
+      box(-72, 72, 78, 144, 12, 74, '#FFFFFF');
+      [-44, 0, 44].forEach((u) => porte(u - 11, u + 11, 77, 52, u ? '#8FD3FF' : RED, 50));
+      box(-84, 84, 66, 150, 74, 112, RED, 100, 0.45);
+      return box(-12, 12, 98, 122, 104, 140, YEL, 150);
+    }
+    const caserne = a.t === 'CA',
+      mur = caserne ? '#FFFFFF' : RED;
+    box(-60, 60, 48, 144, 0, 70, mur);
+    (caserne ? [-28, 28] : [0]).forEach((u) => porte(u - 20, u + 20, 47, 50, caserne ? RED : '#FFFFFF', 50));
+    if (caserne) {
+      box(-66, 66, 42, 150, 70, 80, RED, 100);
+      box(34, 60, 108, 134, 80, 142, '#FFFFFF', 150);
+      return box(30, 64, 104, 138, 142, 152, RED, 160);
+    }
+    box(-66, 66, 42, 150, 70, 104, '#8A5428', 100, 0.62);
+    box(-41, 41, 63, 129, 104, 122, '#8A5428', 110, 0.25);
+  }
+  tunnel(W) {
     const n = 12,
       pr = (k, hh) =>
         Array.from({ length: n + 1 }, (_, i) => {
@@ -546,7 +610,7 @@ export class Scene {
       B = pr(29, 88),
       L = 82;
     return {
-      d: this.P([X, Y])[2] - 6,
+      d: this.P(W(0, 0))[2] - 6,
       f: () => {
         const x = this.x,
           quad = (q, c) => {
@@ -562,7 +626,7 @@ export class Scene {
           };
         const cap = (e, P, c) =>
           quad(
-            (e > 0 ? P : P.slice().reverse()).map((p) => this.P([X + e * L, Y + p[0], p[1]])),
+            (e > 0 ? P : P.slice().reverse()).map((p) => this.P([...W(e * L, p[0]), p[1]])),
             c,
           );
         for (let i = 0; i < n; i++) {
@@ -570,10 +634,10 @@ export class Scene {
             b = A[i + 1];
           quad(
             [
-              this.P([X + L, Y + a[0], a[1]]),
-              this.P([X + L, Y + b[0], b[1]]),
-              this.P([X - L, Y + b[0], b[1]]),
-              this.P([X - L, Y + a[0], a[1]]),
+              this.P([...W(L, a[0]), a[1]]),
+              this.P([...W(L, b[0]), b[1]]),
+              this.P([...W(-L, b[0]), b[1]]),
+              this.P([...W(-L, a[0]), a[1]]),
             ].reverse(),
             i > 8 ? '#0F7A48' : i > 4 ? '#1FA463' : '#4CCB83',
           );
@@ -647,6 +711,20 @@ export class Scene {
     this.poly(circ(c.cx, c.cy, rs - 20, 64), 0);
     x.closePath();
     x.stroke();
+    if (c.eau != null) {
+      x.save();
+      this.poly(circ(c.cx, c.cy, rs - 26, 64), 0);
+      x.clip();
+      x.strokeStyle = x.fillStyle = '#8FD3FF';
+      x.lineWidth = 78 * K.s;
+      berge(c).forEach((l) => {
+        this.poly(l, 0);
+        x.stroke();
+        this.poly(circ(l[1][0], l[1][1], 72, 30), 0);
+        x.fill();
+      });
+      x.restore();
+    }
     if (c.river) {
       x.strokeStyle = '#8FD3FF';
       x.lineCap = 'round';
@@ -736,35 +814,31 @@ export class Scene {
     const items = [],
       built = step == null && !this.out && age > 700 + c.pieces.length * 48,
       deco = this.out ? 1 - oa : Math.min(1, Math.max(0, (age - 300) / 400));
-    if (c.pieces.some((p) => p.hi)) {
-      const i = c.pieces.findIndex((p) => p.hi),
-        p = c.pieces[i];
-      if (st[i] && st[i][0] < 30)
-        [p.lines[0][0], p.lines[0][p.lines[0].length - 1]].forEach((q) => {
-          const mid = (p.lines[0][0][0] + p.lines[0][p.lines[0].length - 1][0]) / 2,
-            X = q[0] + Math.sign(mid - q[0]) * 10;
-          items.push({
-            d: this.P([X, q[1]])[2],
-            f: () =>
-              this.ext(
-                [
-                  [X - 11, q[1] - 24],
-                  [X + 11, q[1] - 24],
-                  [X + 11, q[1] + 24],
-                  [X - 11, q[1] + 24],
-                ],
-                0,
-                72,
-                RED,
-                RED,
-              ),
-          });
-        });
-    }
+    c.piles.forEach(([X, Y, h], k) => {
+      if (!c.pieces.some((p, i) => p.piles.includes(k) && st[i] && st[i][0] < 30)) return;
+      const C = Math.cos(h),
+        S = Math.sin(h);
+      items.push({
+        d: this.P([X, Y])[2],
+        f: () =>
+          this.ext(
+            [
+              [-11, -24],
+              [11, -24],
+              [11, 24],
+              [-11, 24],
+            ].map(([u, v]) => [X + u * C - v * S, Y + u * S + v * C]),
+            0,
+            72,
+            RED,
+            RED,
+          ),
+      });
+    });
     if (deco > 0) {
       c.trees.forEach((q, i) => items.push(this.tree(q, i)));
       c.pieces.forEach((p, i) => {
-        if (['P', 'PN', 'PN1', 'GA'].includes(p.t) && st[i] && st[i][1] === 1 && !this.out)
+        if (['P', 'PN', 'PN1', 'GA', 'BU', 'VI', 'PL'].includes(p.t) && st[i] && st[i][1] === 1 && !this.out)
           this.props(
             p,
             items,
@@ -779,7 +853,7 @@ export class Scene {
           );
       });
       (c.towers || []).forEach((q) => items.push(this.tower(q)));
-      if (c.tunnel) items.push(this.tunnel(c.tunnel));
+      if (!this.out) c.acc.forEach((a) => (step == null || a.st <= step) && this.accessoire(a, items));
     }
     if (built) {
       avancer(c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
