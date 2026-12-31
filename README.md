@@ -26,20 +26,31 @@ docker compose up -d --build
 
 L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le serveur lui-même, à placer derrière un reverse proxy qui gère le HTTPS.
 
+## Installer sur un téléphone ou une tablette
+
+L'application s'installe depuis son lien, sans magasin d'applications, puis s'ouvre en plein écran, même sans connexion. Le bouton « Installer sur cet appareil » est sur l'écran d'accueil et dans « Mon bac ».
+
+- Android : le bouton ouvre la fenêtre d'installation du navigateur, ou explique où la trouver.
+- iPhone et iPad : Apple n'autorise pas l'installation par un bouton, il affiche donc les étapes à suivre dans Safari. L'application installée ne reprend pas le bac enregistré dans Safari.
+
+Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexion et l'installation ne marchent pas. Quand une nouvelle version est en ligne, elle s'affiche à l'ouverture suivante avec du réseau.
+
 ## Organisation du code
 
-| Fichier              | Contenu                                                     |
-| -------------------- | ----------------------------------------------------------- |
-| `shared/data.js`     | rails, circuits, missions, coffrets et collection de départ |
-| `shared/geometry.js` | pose des rails, fermeture des boucles, place à prévoir      |
-| `src/scene.js`       | scène en relief et train, dessinés sur un canvas            |
-| `src/App.jsx`        | état de l'application et actions                            |
-| `src/View.jsx`       | écrans principaux                                           |
-| `src/Occasion.jsx`   | ajout de pièces achetées d'occasion                         |
-| `src/Trains.jsx`     | collection de trains                                        |
-| `src/Impression.jsx` | fiches A4 et petits feuillets à imprimer                    |
-| `src/memoire.js`     | enregistrement du bac et des trains dans le navigateur      |
-| `catalogue/`         | catalogue des rails et coffrets, avec les sources           |
+| Fichier               | Contenu                                                     |
+| --------------------- | ----------------------------------------------------------- |
+| `shared/data.js`      | rails, circuits, missions, coffrets et collection de départ |
+| `shared/geometry.js`  | pose des rails, fermeture des boucles, place à prévoir      |
+| `src/scene.js`        | scène en relief et train, dessinés sur un canvas            |
+| `src/App.jsx`         | état de l'application et actions                            |
+| `src/View.jsx`        | écrans principaux                                           |
+| `src/Occasion.jsx`    | ajout de pièces achetées d'occasion                         |
+| `src/Trains.jsx`      | collection de trains                                        |
+| `src/Impression.jsx`  | fiches A4 et petits feuillets à imprimer                    |
+| `src/memoire.js`      | enregistrement du bac et des trains dans le navigateur      |
+| `src/installation.js` | installation sur l'appareil                                 |
+| `src/sw.js`           | fonctionnement hors connexion                               |
+| `catalogue/`          | catalogue des rails et coffrets, avec les sources           |
 
 Pour ajouter un circuit, il suffit d'une entrée dans `CIRCUITS` et de trois missions dans `MISSIONS`. `npm test` dit s'il se referme.
 

@@ -1,6 +1,7 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
 import Impression from './Impression.jsx';
+import Installation, { BoutonInstaller } from './Installation.jsx';
 import Occasion from './Occasion.jsx';
 import Trains from './Trains.jsx';
 
@@ -1058,6 +1059,7 @@ function Bac({ v }) {
           </svg>
           Essayer la photo du bac (démo)
         </button>
+        <BoutonInstaller installer={v.installer} />
       </div>
       <div
         className="b2 sc"
@@ -1600,6 +1602,7 @@ function Ouverture({ v }) {
         >
           C'est parti
         </button>
+        <BoutonInstaller installer={v.installer} />
       </div>
     </section>
   );
@@ -1661,6 +1664,8 @@ export default function View({ v }) {
       <Ouverture v={v} />
 
       {v.print && <Impression v={v} />}
+
+      {v.aideInst && <Installation {...v.aideInst} />}
     </div>
   );
 }
