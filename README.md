@@ -57,6 +57,7 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 | `src/View.jsx`         | écrans principaux                                             |
 | `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
 | `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
+| `src/ordre.js`         | ordre de peinture : ce qui passe devant ou derrière           |
 | `src/trafic.js`        | circulation de plusieurs trains sans collision                |
 | `src/Trains.jsx`       | collection de trains                                          |
 | `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                       |

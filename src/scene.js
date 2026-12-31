@@ -1,7 +1,8 @@
 // Scène en relief dessinée sur un canvas 2D.
 import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.js';
-import { berge, circ, mix, repere, rr } from '../shared/geometry.js';
+import { berge, circ, mix, repere, rr, HAUT } from '../shared/geometry.js';
 import { facettes, longueur, rame } from './modeles.js';
+import { enveloppe, ranger } from './ordre.js';
 import { avancer, placer, position, quiTient } from './trafic.js';
 
 export class Scene {
@@ -274,7 +275,9 @@ export class Scene {
       [X - k, Y + k],
     ];
     return {
-      d: this.P([X, Y])[2],
+      pts: sq(w / 2),
+      z0: 0,
+      z1: h + 16,
       f: () => {
         const n = Math.round(h / 40);
         for (let i = 0; i < n; i++) {
@@ -295,10 +298,25 @@ export class Scene {
       m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
       z = (a[2] + b[2]) / 2 + 13,
       sl = (b[2] - a[2]) / (2 * e),
-      W = (u, w, k) => [m[0] + u * C - w * S, m[1] + u * S + w * C, z + u * sl + k];
+      W = (u, w, k) => [m[0] + u * C - w * S, m[1] + u * S + w * C, z + u * sl + k],
+      pente = Math.abs(sl) * (v.l / 2),
+      cadre = {
+        pts: [W(-v.l / 2, -18, 0), W(v.l / 2, -18, 0), W(v.l / 2, 18, 0), W(-v.l / 2, 18, 0)],
+        z0: z - pente,
+        z1: z + pente + 58,
+      };
     return {
-      d: this.P(m)[2],
-      hi: z > 50,
+      ...cadre,
+      // Sur une rampe ou un pont, la voiture passe devant le rail qui la porte et derrière celui qui la surplombe.
+      avec: (o) => {
+        if (!o.rail) return 0;
+        for (const u of [0, -0.5, 0.5, -0.25, 0.25]) {
+          const q = W(u * v.l, 0, 0),
+            zr = o.rail(q);
+          if (zr != null) return q[2] > zr - 20 ? 1 : -1;
+        }
+        return 0;
+      },
       cheminee: () => W(26, 0, 60),
       f: () => {
         const x = this.x;
@@ -317,7 +335,9 @@ export class Scene {
   tree([X, Y], i) {
     const r = 34 + (i % 3) * 8;
     return {
-      d: this.P([X, Y])[2],
+      pts: circ(X, Y, r * 0.8, 8),
+      z0: 0,
+      z1: 58 + r * 1.5,
       f: () => {
         const x = this.x,
           s = this.k.s,
@@ -364,7 +384,6 @@ export class Scene {
         const w = W(u, v);
         return [w[0], w[1], z];
       },
-      c = W(0, 142),
       deep = (a, b) => this.P(a)[2] > this.P(b)[2];
     const f = (pts, col) => {
       this.x.fillStyle = this.x.strokeStyle = col;
@@ -375,7 +394,9 @@ export class Scene {
       this.x.stroke();
     };
     return {
-      d: this.P(c)[2],
+      pts: [W(-94, 48), W(100, 48), W(100, 218), W(-94, 218)],
+      z0: 12,
+      z1: 151,
       f: () => {
         const e = deep(W(-90, 142), W(90, 142)) ? 1 : -1,
           sd = deep(W(0, 300), W(0, 0)) ? 1 : -1,
@@ -443,15 +464,16 @@ export class Scene {
       mx = (a[0] + b[0]) / 2,
       my = (a[1] + b[1]) / 2,
       W = (u, v) => [mx + u * C - v * S, my + u * S + v * C];
-    const box = (u0, u1, v0, v1, h0, h1, c, bias = 0) =>
-      out.push({
-        d: this.P(W((u0 + u1) / 2, (v0 + v1) / 2))[2] - bias,
-        f: () => this.ext([W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)], h0, h1, c, mix(c, '#ffffff', 0.25)),
-      });
+    const box = (u0, u1, v0, v1, h0, h1, c) => {
+      const pts = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
+      out.push({ pts, z0: h0, z1: h1, f: () => this.ext(pts, h0, h1, c, mix(c, '#ffffff', 0.25)) });
+    };
     const cone = (u, v) => {
       const q = W(u, v);
       out.push({
-        d: this.P(q)[2],
+        pts: circ(q[0], q[1], 9, 8),
+        z0: 0,
+        z1: 24,
         f: () => {
           this.ext(circ(q[0], q[1], 9), 0, 24, RED, YEL, circ(q[0], q[1], 2.5));
         },
@@ -467,7 +489,7 @@ export class Scene {
     if (p.t === 'GA') return out.push(this.gare(W));
     if (p.t === 'BU') {
       box(4, 18, -19, 19, 14, 40, RED);
-      return box(3, 19, -20, 20, 40, 48, '#FFFFFF', 1);
+      return box(3, 19, -20, 20, 40, 48, '#FFFFFF');
     }
     if (p.t === 'VI') {
       for (let i = 0; i < 5; i++) box(-180 + i * 84, -156 + i * 84, -26, 26, 0, 72, '#8C869A');
@@ -476,7 +498,7 @@ export class Scene {
     if (p.t === 'PL') {
       const e = 116;
       [-e, e].forEach((u) => [-34, 34].forEach((v) => box(u - 9, u + 9, v - 8, v + 8, 0, 190, RED)));
-      [-e, e].forEach((u) => box(u - 11, u + 11, -44, 44, 190, 204, YEL, 300));
+      [-e, e].forEach((u) => box(u - 11, u + 11, -44, 44, 190, 204, YEL));
       return;
     }
     if (p.t.startsWith('PN')) {
@@ -484,7 +506,7 @@ export class Scene {
         [-46, 36],
         [46, -36],
       ].forEach(([u, v]) => {
-        box(u - 6, u + 6, v - 6, v + 6, 0, 34, INK);
+        box(u - 6, u + 6, v - 6, v + 6, 0, near ? 28 : 34, INK);
         const s = Math.sign(-u);
         if (near)
           for (let i = 0; i < 4; i++)
@@ -496,11 +518,10 @@ export class Scene {
               28,
               35,
               i % 2 ? '#FFFFFF' : RED,
-              2 + i * 0.01,
             );
         else
           for (let i = 0; i < 4; i++)
-            box(u - 3, u + 3, v - 3, v + 3, 34 + i * 17, 51 + i * 17, i % 2 ? '#FFFFFF' : RED, 2 + i);
+            box(u - 3, u + 3, v - 3, v + 3, 34 + i * 17, 51 + i * 17, i % 2 ? '#FFFFFF' : RED);
       });
       return;
     }
@@ -514,7 +535,7 @@ export class Scene {
         [84, 104, -10, 10, 92, 106, RED],
         [-52, 122, -5, 5, 158, 168, YEL],
         [-62, -40, -10, 10, 146, 166, INK],
-      ].forEach((q, i) => box(...q, 60 + i * 200));
+      ].forEach((q) => box(...q));
     }
     if (p.k === 1) {
       [
@@ -523,131 +544,135 @@ export class Scene {
         [14, 50],
       ].forEach((q) => cone(...q));
       box(-30, 24, -58, -52, 0, 24, '#FFFFFF');
-      box(-30, -12, -59, -51, 10, 25, RED, 1);
-      box(4, 24, -59, -51, 10, 25, RED, 1);
+      box(-30, -12, -59, -51, 10, 25, RED);
+      box(4, 24, -59, -51, 10, 25, RED);
     }
     if (p.k === 2) {
       legs('#54306A', 116);
-      box(-44, 44, -42, 42, 70, 76, '#EFC189', 90);
+      box(-44, 44, -42, 42, 70, 76, '#EFC189');
       [
         [-34, -34],
         [34, -34],
         [-34, 34],
         [34, 34],
-      ].forEach(([u, v]) =>
-        box(
-          u - 5,
-          u + 5,
-          v - 5,
-          v + 5,
-          76,
-          116,
-          '#54306A',
-          200 + (this.P(W(u, v))[2] > this.P(W(0, 0))[2] ? 0 : 9),
-        ),
-      );
-      box(-44, 44, -42, 42, 116, 122, '#EFC189', 400);
+      ].forEach(([u, v]) => box(u - 5, u + 5, v - 5, v + 5, 76, 116, '#54306A'));
+      box(-44, 44, -42, 42, 116, 122, '#EFC189');
     }
   }
   // Accessoires posés sur un rail ou à côté. `v` compte vers le côté choisi.
   accessoire(a, out) {
     const R = repere(a.sur),
       W = (u, v) => R(u, v * a.s);
-    if (a.t === 'TU') return out.push(this.tunnel(R));
-    const box = (u0, u1, v0, v1, h0, h1, c, bias = 0, k = 1) => {
+    if (a.t === 'TU') return this.tunnel(R, out);
+    const box = (u0, u1, v0, v1, h0, h1, c, k = 1) => {
         const q = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)],
-          pts = a.s > 0 ? q : q.reverse(),
+          pts = a.s > 0 ? q : [...q].reverse(),
           m = W((u0 + u1) / 2, (v0 + v1) / 2),
           up = k === 1 ? pts : pts.map((p) => [m[0] + (p[0] - m[0]) * k, m[1] + (p[1] - m[1]) * k]);
         out.push({
-          d: this.P(m)[2] - bias,
+          pts: q,
+          z0: h0,
+          z1: h1,
           f: () => this.ext(pts, h0, h1, c, mix(c, '#ffffff', 0.25), up),
         });
       },
       // Côté de la voie tourné vers nous : les portes ne se dessinent que si on les voit.
       face = this.P(W(0, 0))[2] < this.P(W(0, 100))[2],
-      porte = (u0, u1, v, h, c, bias) => face && box(u0, u1, v - 3, v + 1, 0, h, c, bias);
+      porte = (u0, u1, v, h, c, bas = 0) => face && box(u0, u1, v - 3, v + 1, bas, h, c);
     if (a.t === 'GR') {
       [-34, 34].forEach((u) => [-36, 36].forEach((v) => box(u - 5, u + 5, v - 5, v + 5, 0, 104, YEL)));
-      box(-42, 42, -44, 44, 104, 114, YEL, 200);
-      box(-16, 16, -16, 16, 114, 140, BLUE, 210);
-      box(-5, 5, -96, 60, 140, 150, RED, 220);
-      box(-2, 2, -88, -84, 84, 140, INK, 150);
-      return box(-14, 14, -98, -74, 58, 84, '#8FD3FF', 149);
+      box(-42, 42, -44, 44, 104, 114, YEL);
+      box(-16, 16, -16, 16, 114, 140, BLUE);
+      box(-5, 5, -96, 60, 140, 150, RED);
+      box(-2, 2, -88, -84, 84, 140, INK);
+      return box(-14, 14, -98, -74, 58, 84, '#8FD3FF');
     }
     if (a.t === 'SI') {
       box(-5, 5, 37, 47, 0, 74, INK);
-      box(-9, 9, 33, 51, 74, 112, '#54306A', 1);
-      return box(-6, 6, 36, 48, 112, 120, RED, 2);
+      box(-9, 9, 33, 51, 74, 112, '#54306A');
+      return box(-6, 6, 36, 48, 112, 120, RED);
     }
     if (a.t === 'GB') {
-      box(-105, 105, 32, 152, 0, 12, '#C6C2D0', -200);
+      box(-105, 105, 32, 152, 0, 12, '#C6C2D0');
       box(-72, 72, 78, 144, 12, 74, '#FFFFFF');
-      [-44, 0, 44].forEach((u) => porte(u - 11, u + 11, 77, 52, u ? '#8FD3FF' : RED, 50));
-      box(-84, 84, 66, 150, 74, 112, RED, 100, 0.45);
-      return box(-12, 12, 98, 122, 104, 140, YEL, 150);
+      [-44, 0, 44].forEach((u) => porte(u - 11, u + 11, 77, 52, u ? '#8FD3FF' : RED, 12));
+      box(-84, 84, 66, 150, 74, 112, RED, 0.45);
+      return box(-12, 12, 98, 122, 104, 140, YEL);
     }
     const caserne = a.t === 'CA',
       mur = caserne ? '#FFFFFF' : RED;
     box(-60, 60, 48, 144, 0, 70, mur);
-    (caserne ? [-28, 28] : [0]).forEach((u) => porte(u - 20, u + 20, 47, 50, caserne ? RED : '#FFFFFF', 50));
+    (caserne ? [-28, 28] : [0]).forEach((u) => porte(u - 20, u + 20, 47, 50, caserne ? RED : '#FFFFFF'));
     if (caserne) {
-      box(-66, 66, 42, 150, 70, 80, RED, 100);
-      box(34, 60, 108, 134, 80, 142, '#FFFFFF', 150);
-      return box(30, 64, 104, 138, 142, 152, RED, 160);
+      box(-66, 66, 42, 150, 70, 80, RED);
+      box(34, 60, 108, 134, 80, 142, '#FFFFFF');
+      return box(30, 64, 104, 138, 142, 152, RED);
     }
-    box(-66, 66, 42, 150, 70, 104, '#8A5428', 100, 0.62);
-    box(-41, 41, 63, 129, 104, 122, '#8A5428', 110, 0.25);
+    box(-66, 66, 42, 150, 70, 104, '#8A5428', 0.62);
+    box(-41, 41, 63, 129, 104, 122, '#8A5428', 0.25);
   }
-  tunnel(W) {
+  // Voûte découpée en douze voussoirs, pour que le train passe entre eux : visible à l'entrée, caché à l'intérieur.
+  tunnel(W, out) {
     const n = 12,
-      pr = (k, hh) =>
-        Array.from({ length: n + 1 }, (_, i) => {
-          const t = (Math.PI * i) / n;
-          return [Math.cos(t) * k, Math.pow(Math.sin(t), 0.7) * hh];
-        }),
-      A = pr(66, 118),
-      B = pr(29, 88),
-      L = 82;
-    return {
-      d: this.P(W(0, 0))[2] - 6,
-      f: () => {
-        const x = this.x,
-          quad = (q, c) => {
-            const ar = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]);
-            if (ar > 0) return;
-            x.fillStyle = x.strokeStyle = c;
-            x.lineWidth = 0.8;
-            x.beginPath();
-            q.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
-            x.closePath();
-            x.fill();
-            x.stroke();
-          };
-        const cap = (e, P, c) =>
-          quad(
-            (e > 0 ? P : P.slice().reverse()).map((p) => this.P([...W(e * L, p[0]), p[1]])),
-            c,
-          );
-        for (let i = 0; i < n; i++) {
-          const a = A[i],
-            b = A[i + 1];
-          quad(
-            [
-              this.P([...W(L, a[0]), a[1]]),
-              this.P([...W(L, b[0]), b[1]]),
-              this.P([...W(-L, b[0]), b[1]]),
-              this.P([...W(-L, a[0]), a[1]]),
-            ].reverse(),
-            i > 8 ? '#0F7A48' : i > 4 ? '#1FA463' : '#4CCB83',
-          );
-        }
-        [1, -1].forEach((e) => {
-          cap(e, A, '#0F7A48');
-          cap(e, B, INK);
-        });
+      L = 82,
+      pr = (k, hh, i) => {
+        const t = (Math.PI * i) / n;
+        return [Math.cos(t) * k, Math.pow(Math.sin(t), 0.7) * hh];
       },
-    };
+      face = (pts, c) => {
+        const x = this.x,
+          q = pts.map(([u, v, z]) => this.P([...W(u, v), z]));
+        let ar = 0;
+        q.forEach((p, i) => {
+          const o = q[(i + 1) % q.length];
+          ar += p[0] * o[1] - o[0] * p[1];
+        });
+        if (ar >= 0) return;
+        x.fillStyle = x.strokeStyle = c;
+        x.lineWidth = 0.8;
+        x.beginPath();
+        q.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+        x.closePath();
+        x.fill();
+        x.stroke();
+      };
+    for (let i = 0; i < n; i++) {
+      const a = pr(66, 118, i),
+        b = pr(66, 118, i + 1),
+        c = pr(29, 88, i + 1),
+        d = pr(29, 88, i),
+        coupe = [a, b, c, d],
+        vs = coupe.map((q) => q[0]),
+        zs = coupe.map((q) => q[1]),
+        [v0, v1] = [Math.min(...vs), Math.max(...vs)],
+        long = (p, q, k) =>
+          face(
+            [
+              [-L, ...p],
+              [-L, ...q],
+              [L, ...q],
+              [L, ...p],
+            ],
+            k,
+          );
+      out.push({
+        pts: [W(-L, v0), W(L, v0), W(L, v1), W(-L, v1)],
+        z0: Math.min(...zs),
+        z1: Math.max(...zs),
+        f: () => {
+          long(c, d, INK);
+          face(
+            coupe.map((q) => [L, ...q]),
+            '#0F7A48',
+          );
+          face(
+            [...coupe].reverse().map((q) => [-L, ...q]),
+            '#0F7A48',
+          );
+          long(a, b, i > 8 ? '#0F7A48' : i > 4 ? '#1FA463' : '#4CCB83');
+        },
+      });
+    }
   }
   frame(now, dt) {
     const x = this.x,
@@ -804,11 +829,13 @@ export class Scene {
       });
       x.globalAlpha = 1;
     });
+    // Les rails au sol se peignent d'abord ; rampes et ponts sont rangés avec les décors et les trains.
+    const haut = (p) => p.lines[0].some((q) => q[2] > 0);
     const idx = c.pieces
       .map((p, i) => i)
       .sort((a, b) => this.P(c.pieces[b].lines[0][0])[2] - this.P(c.pieces[a].lines[0][0])[2]);
     idx.forEach((i) => {
-      if (!c.pieces[i].hi && st[i] && st[i][1] > 0)
+      if (!haut(c.pieces[i]) && st[i] && st[i][1] > 0)
         this.piece(c.pieces[i], Math.max(0, st[i][0]), st[i][1], st[i][2], now);
     });
     const items = [],
@@ -818,21 +845,42 @@ export class Scene {
       if (!c.pieces.some((p, i) => p.piles.includes(k) && st[i] && st[i][0] < 30)) return;
       const C = Math.cos(h),
         S = Math.sin(h);
+      const pts = [
+        [-11, -20],
+        [11, -20],
+        [11, 20],
+        [-11, 20],
+      ].map(([u, v]) => [X + u * C - v * S, Y + u * S + v * C]);
+      items.push({ pts, z0: 0, z1: 72, f: () => this.ext(pts, 0, 72, RED, RED) });
+    });
+    c.pieces.forEach((p, i) => {
+      if (!haut(p) || !st[i] || st[i][1] <= 0) return;
+      const l = p.lines.flat();
       items.push({
-        d: this.P([X, Y])[2],
-        f: () =>
-          this.ext(
-            [
-              [-11, -24],
-              [11, -24],
-              [11, 24],
-              [-11, 24],
-            ].map(([u, v]) => [X + u * C - v * S, Y + u * S + v * C]),
-            0,
-            72,
-            RED,
-            RED,
-          ),
+        pts: enveloppe(p.out.flat()),
+        z0: p.hi ? HAUT : 0,
+        z1: Math.max(...l.map((q) => q[2])) + 14,
+        plein: 1,
+        // Altitude du dessus du rail au point q, si q est sur ce rail.
+        rail: (q) => {
+          let d = 26,
+            z = null;
+          p.lines.forEach((g) =>
+            g.forEach((b, j) => {
+              if (!j) return;
+              const a = g[j - 1],
+                [ux, uy] = [b[0] - a[0], b[1] - a[1]],
+                t = Math.max(
+                  0,
+                  Math.min(1, ((q[0] - a[0]) * ux + (q[1] - a[1]) * uy) / (ux * ux + uy * uy || 1)),
+                ),
+                e = Math.hypot(a[0] + ux * t - q[0], a[1] + uy * t - q[1]);
+              if (e < d) [d, z] = [e, a[2] + (b[2] - a[2]) * t + 13];
+            }),
+          );
+          return z;
+        },
+        f: () => this.piece(p, Math.max(0, st[i][0]), st[i][1], st[i][2], now),
       });
     });
     if (deco > 0) {
@@ -858,40 +906,46 @@ export class Scene {
     if (built) {
       avancer(c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
     } else this.trains.forEach((t) => (t.v = 0));
+    const tunnels = c.acc.filter((a) => a.t === 'TU').map((a) => repere(a.sur)(0, 0)),
+      couvert = (p) => tunnels.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 84);
     const cars = [],
       fumee = [];
     if (built)
       this.trains.forEach((t, i) =>
         t.voitures.forEach((v, j) => {
           const q = this.voiture(t, v);
+          q.plein = 1;
           cars.push(q);
           if (!j && (t.f === 'vapeur' || t.f === 'diesel' || (!i && this.puff > 0))) fumee.push([t, q]);
         }),
       );
-    items.push(...cars.filter((q) => !q.hi));
-    items
-      .sort((a, b) => b.d - a.d)
-      .forEach((q) => {
-        if (!cars.includes(q)) x.globalAlpha = deco;
-        q.f();
+    items.push(...cars);
+    // Ombre portée sur la voie à l'intérieur des tunnels.
+    if (deco > 0 && !this.out)
+      c.acc.forEach((a) => {
+        if (a.t !== 'TU' || (step != null && a.st > step)) return;
+        const W = repere(a.sur);
+        x.globalAlpha = 0.6 * deco;
+        x.fillStyle = INK;
+        this.poly([W(-78, -28), W(78, -28), W(78, 28), W(-78, 28)], 14);
+        x.fill();
         x.globalAlpha = 1;
       });
-    idx.forEach((i) => {
-      if (c.pieces[i].hi && st[i] && st[i][1] > 0)
-        this.piece(c.pieces[i], Math.max(0, st[i][0]), st[i][1], st[i][2], now);
+    // Direction de l'œil au sol : opposée à la profondeur.
+    ranger(items, (q) => this.P(q), [-K.sy, -K.cy]).forEach((q) => {
+      if (!q.plein) x.globalAlpha = deco;
+      q.f();
+      x.globalAlpha = 1;
     });
-    cars
-      .filter((q) => q.hi)
-      .sort((a, b) => b.d - a.d)
-      .forEach((q) => q.f());
     if (built && !this.rm.matches) {
       this.sm = (this.sm || 0) + dt;
       if (this.sm > 0.17 || this.puff > 0) {
         this.sm = 0;
         fumee.forEach(([t, q]) => {
           if (t.v < 25 && !(this.puff > 0)) return;
-          const p = q.cheminee(),
-            r = t.f === 'vapeur' || this.puff > 0 ? 8 : 4;
+          const p = q.cheminee();
+          if (couvert(p)) return;
+          const r = t.f === 'vapeur' || this.puff > 0 ? 8 : 4;
           this.smoke.push([p[0] + Math.random() * 6, p[1], p[2], r + Math.random() * 5, 0]);
         });
         this.puff = Math.max(0, (this.puff || 0) - 1);

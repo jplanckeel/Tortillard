@@ -291,8 +291,17 @@ export function build(c) {
       [l[0], l[1]],
       [l[n], l[n - 1]],
     ].forEach(([a, b]) => {
-      if (a[2] > 60 && !vi(a) && !c.piles.some((q) => pres(a, q)))
-        c.piles.push([a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0])]);
+      if (a[2] <= 60 || vi(a) || c.piles.some((q) => pres(a, q))) return;
+      // En haut d'une rampe, la pile se place entièrement sous le rail suivant, pas à cheval sur la rampe.
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        k = ps.some((o) => !o.hi && [o.lines[0][0], o.lines[0].at(-1)].some((r) => r[2] > 60 && pres(a, r)))
+          ? (p.hi ? 11.5 : -11.5) / d
+          : 0;
+      c.piles.push([
+        a[0] + (b[0] - a[0]) * k,
+        a[1] + (b[1] - a[1]) * k,
+        Math.atan2(b[1] - a[1], b[0] - a[0]),
+      ]);
     });
   });
   if (!c.trees && !c.center) c.trees = arbres(c);
