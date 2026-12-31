@@ -792,6 +792,20 @@ a:hover {
     display: inline-block;
     min-width: 13mm;
   }
+  .longue .plan {
+    height: 92mm;
+  }
+  .longue .cols {
+    grid-template-columns: 1fr 2.2fr;
+    gap: 6mm;
+    font-size: 9pt;
+  }
+  .longue .etapes {
+    columns: 2;
+  }
+  .longue .etapes li {
+    break-inside: avoid;
+  }
   .missions {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

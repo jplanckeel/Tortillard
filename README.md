@@ -31,7 +31,7 @@ L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le ser
 | Fichier              | Contenu                                                     |
 | -------------------- | ----------------------------------------------------------- |
 | `shared/data.js`     | rails, circuits, missions, coffrets et collection de départ |
-| `shared/circuits.js` | 25 circuits et leurs missions, écrits avec `shared/voie.js` |
+| `shared/circuits.js` | 35 circuits et leurs missions, écrits avec `shared/voie.js` |
 | `shared/geometry.js` | pose des rails, fermeture des boucles, place à prévoir      |
 | `src/scene.js`       | scène en relief et train, dessinés sur un canvas            |
 | `src/App.jsx`        | état de l'application et actions                            |
@@ -51,14 +51,14 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 ## État actuel
 
-Ce qui marche : les 35 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
+Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
 
 Le bac et la collection sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
 Ce qui est encore simulé :
 
 - la photo du bac affiche toujours le même exemple et ne change pas le bac ;
-- « Au hasard » pioche dans les 35 circuits au lieu d'en inventer.
+- « Au hasard » pioche dans les 45 circuits au lieu d'en inventer.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 

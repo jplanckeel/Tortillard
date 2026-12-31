@@ -61,7 +61,7 @@ test('la place à prévoir contient le circuit', () => {
   };
   assert.deepEqual(espace([droit]), { l: 25, p: 5, jeu: [125, 105] });
   for (const c of CIRCUITS) {
-    assert.ok(c.espace.l >= c.espace.p && c.espace.l <= 150, c.flat);
+    assert.ok(c.espace.l >= c.espace.p && c.espace.l <= (c.grand ? 240 : 150), c.flat);
     // La surface ne peut pas être plus petite que la diagonale du tracé ne l'exige.
     assert.ok(Math.hypot(c.espace.l, c.espace.p) * 10 >= c.rad, c.flat);
   }
