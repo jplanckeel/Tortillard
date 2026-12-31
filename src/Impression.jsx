@@ -1,17 +1,25 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MISSIONS, NAMES, RAY } from '../shared/data.js';
+import { NAMES, RAY, TRAINS } from '../shared/data.js';
 import { arrivee, coins, depart, icon, toD } from '../shared/geometry.js';
 import Feuille, { Choix, Rail } from './Feuille.jsx';
+import { Affiche, Carte, Livret } from './Fiches.jsx';
+import { pagesLivret } from './pas.js';
 
 const AGES = ['2-3 ans', '4-5 ans', '6 ans et +'];
+const AIDES = {
+  livret:
+    'À suivre avec un enfant qui ne sait pas lire : les pièces à trouver, puis deux ou trois rails par image.',
+  affiche: 'Le plan en couleurs et les pièces, en grand, sur une seule page.',
+  carte: 'Quatre cartes à découper : le plan en couleurs, les pièces et une mission.',
+};
 const milieu = (l) => {
   if (l.length > 2) return l[Math.floor(l.length / 2)];
   return [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2];
 };
-export function Plan({ c, numeros, gros = 1 }) {
+export function Plan({ c, numeros }) {
   const [, , w, h] = c.vb.split(' ').map(Number),
-    r = Math.min(20 * gros, Math.max(w, h) * 0.021 * gros),
+    r = Math.min(20, Math.max(w, h) * 0.021),
     ordre = c.pieces.map((p, i) => [p, i]).sort((a, b) => !!a[0].hi - !!b[0].hi),
     gare = (p) => {
       const [a, b] = [p.lines[0][0], p.lines[0][p.lines[0].length - 1]],
@@ -98,75 +106,21 @@ export const Pieces = ({ c }) => (
     ))}
   </ul>
 );
-const Place = ({ c }) => (
-  <p className="place">
-    <b>Place :</b> circuit de {c.espace.l} × {c.espace.p} cm. Avec les joueurs autour :{' '}
-    {c.espace.jeu.join(' × ')} cm.
-  </p>
-);
-function Fiche({ c }) {
-  // Les grands circuits ont une longue liste d'étapes, mise sur deux colonnes pour tenir sur la page.
-  const longue = c.steps.length > 14;
-  return (
-    <article className={'fiche' + (longue ? ' longue' : '')}>
-      <header style={{ borderColor: c.bg }}>
-        <h1>{c.flat}</h1>
-        <span>
-          {c.age}, {c.pieces.length} rails
-        </span>
-      </header>
-      <Plan c={c} numeros gros={longue ? 1.5 : 1} />
-      <Place c={c} />
-      <div className="cols">
-        <section>
-          <h2>Les pièces</h2>
-          <Pieces c={c} />
-        </section>
-        <section>
-          <h2>Dans l’ordre des numéros</h2>
-          <Etapes c={c} />
-        </section>
-      </div>
-      <h2>Les missions</h2>
-      <ul className="missions">
-        {(c.missions || MISSIONS[c.id]).map(([t, d], i) => (
-          <li key={t}>
-            <small>{AGES[i]}</small>
-            <b>{t}</b> {d}
-          </li>
-        ))}
-      </ul>
-      <footer>Tortillard</footer>
-    </article>
-  );
-}
-function Feuillet({ c, age }) {
-  const [t, d] = (c.missions || MISSIONS[c.id])[age];
-  return (
-    <article className="feuillet">
-      <header style={{ borderColor: c.bg }}>
-        <h1>{c.flat}</h1>
-        <span>{c.age}</span>
-      </header>
-      <Plan c={c} numeros gros={1.35} />
-      <Pieces c={c} />
-      <Place c={c} />
-      <p className="mission">
-        <b>{t}</b> {d}
-      </p>
-    </article>
-  );
-}
 const paquets = (l, n) =>
   Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
 
 export default function Impression({ v }) {
   const { circuits, depart, possibles, fermer } = v.print,
     [ids, setIds] = useState(() => (depart ? [depart] : possibles)),
-    [format, setFormat] = useState(depart ? 'fiche' : 'feuillet'),
-    [age, setAge] = useState(v.print.age),
+    [format, setFormat] = useState(depart ? 'livret' : 'carte'),
+    [age, setAge] = useState(0),
     choisis = circuits.filter((c) => ids.includes(c.id)),
-    pages = format === 'fiche' ? choisis.length : Math.ceil(choisis.length / 4),
+    train = v.trains.liste.find((t) => v.trains.piste.includes(t.id)) || v.trains.liste[0] || TRAINS[1],
+    pages = {
+      livret: choisis.reduce((a, c) => a + pagesLivret(c), 0),
+      affiche: choisis.length,
+      carte: Math.ceil(choisis.length / 4),
+    }[format],
     tous = ids.length === circuits.length;
   return (
     <Feuille
@@ -182,20 +136,15 @@ export default function Impression({ v }) {
       <Choix
         titre="Format"
         options={[
-          ['fiche', 'Grande fiche, 1 par page'],
-          ['feuillet', 'Petits feuillets, 4 par page'],
+          ['livret', 'Livret pas à pas'],
+          ['affiche', 'Affiche, 1 page'],
+          ['carte', 'Petites cartes, 4 par page'],
         ]}
         v={format}
         set={setFormat}
       />
-      <p className="aide">
-        {format === 'fiche'
-          ? 'Plan numéroté, liste des pièces, ordre de pose et trois missions.'
-          : 'À découper en quatre : plan numéroté, pièces, place à prévoir et une mission.'}
-      </p>
-      {format === 'feuillet' && (
-        <Choix titre="Mission pour" options={AGES.map((a, i) => [i, a])} v={age} set={setAge} />
-      )}
+      <p className="aide">{AIDES[format]}</p>
+      <Choix titre="Mission pour" options={AGES.map((a, i) => [i, a])} v={age} set={setAge} />
       <div className="ligne">
         <strong>Circuits</strong>
         <span className="duo">
@@ -226,15 +175,16 @@ export default function Impression({ v }) {
       </div>
       {createPortal(
         <div className="imprime">
-          {format === 'fiche'
-            ? choisis.map((c) => <Fiche key={c.id} c={c} />)
-            : paquets(choisis, 4).map((l, i) => (
-                <div className="planche" key={i}>
-                  {l.map((c) => (
-                    <Feuillet key={c.id} c={c} age={age} />
-                  ))}
-                </div>
-              ))}
+          {format === 'livret' && choisis.map((c) => <Livret key={c.id} c={c} age={age} train={train} />)}
+          {format === 'affiche' && choisis.map((c) => <Affiche key={c.id} c={c} age={age} train={train} />)}
+          {format === 'carte' &&
+            paquets(choisis, 4).map((l, i) => (
+              <div className="planche" key={i}>
+                {l.map((c) => (
+                  <Carte key={c.id} c={c} age={age} />
+                ))}
+              </div>
+            ))}
         </div>,
         document.body,
       )}

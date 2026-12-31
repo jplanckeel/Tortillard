@@ -43,29 +43,31 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 
 ## Organisation du code
 
-| Fichier                | Contenu                                                       |
-| ---------------------- | ------------------------------------------------------------- |
-| `shared/data.js`       | rails, circuits, missions, coffrets et collection de départ   |
-| `shared/circuits.js`   | 35 circuits et leurs missions, écrits avec `shared/voie.js`   |
-| `shared/extensions.js` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
-| `shared/geometry.js`   | pose des rails, fermeture des boucles, place à prévoir        |
-| `shared/atelier.js`    | circuit construit rail par rail, raccords et recherche de fin |
-| `shared/controle.js`   | rails qui se chevauchent, piles et croisements mal placés     |
-| `src/Atelier.jsx`      | écran pour construire son propre circuit                      |
-| `src/scene.js`         | scène en relief et train, dessinés sur un canvas              |
-| `src/App.jsx`          | état de l'application et actions                              |
-| `src/View.jsx`         | écrans principaux                                             |
-| `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
-| `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
-| `src/trafic.js`        | circulation de plusieurs trains sans collision                |
-| `src/Trains.jsx`       | collection de trains                                          |
-| `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                       |
-| `src/Impression.jsx`   | fiches A4 et petits feuillets à imprimer                      |
-| `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur        |
-| `src/installation.js`  | installation sur l'appareil                                   |
-| `src/sw.js`            | fonctionnement hors connexion                                 |
-| `site/`                | pages publiques, images de partage, plan du site              |
-| `catalogue/`           | catalogue des rails et coffrets, avec les sources             |
+| Fichier                | Contenu                                                        |
+| ---------------------- | -------------------------------------------------------------- |
+| `shared/data.js`       | rails, circuits, missions, coffrets et collection de départ    |
+| `shared/circuits.js`   | 35 circuits et leurs missions, écrits avec `shared/voie.js`    |
+| `shared/extensions.js` | extensions BRIO, LILLABO et LUPILU, pièces particulières       |
+| `shared/geometry.js`   | pose des rails, fermeture des boucles, place à prévoir         |
+| `shared/atelier.js`    | circuit construit rail par rail, raccords et recherche de fin  |
+| `shared/controle.js`   | rails qui se chevauchent, piles et croisements mal placés      |
+| `src/Atelier.jsx`      | écran pour construire son propre circuit                       |
+| `src/scene.js`         | scène en relief et train, dessinés sur un canvas               |
+| `src/App.jsx`          | état de l'application et actions                               |
+| `src/View.jsx`         | écrans principaux                                              |
+| `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                            |
+| `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets           |
+| `src/trafic.js`        | circulation de plusieurs trains sans collision                 |
+| `src/Trains.jsx`       | collection de trains                                           |
+| `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                        |
+| `src/Impression.jsx`   | choix des circuits et du format à imprimer                     |
+| `src/Fiches.jsx`       | livret pas à pas, affiche et cartes, lisibles sans savoir lire |
+| `src/pas.js`           | découpage en étapes de 2 ou 3 rails, une couleur par rail      |
+| `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur         |
+| `src/installation.js`  | installation sur l'appareil                                    |
+| `src/sw.js`            | fonctionnement hors connexion                                  |
+| `site/`                | pages publiques, images de partage, plan du site               |
+| `catalogue/`           | catalogue des rails et coffrets, avec les sources              |
 
 Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.js`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
 
