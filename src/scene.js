@@ -223,8 +223,9 @@ export class Scene {
       this.poly(o, dz + tk);
       x.fill();
     });
-    if (p.t === 'PN') {
+    if (p.t.startsWith('PN')) {
       const [a, b] = p.lines[0],
+        m = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2,
         at = (k, o) => {
           const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
             ux = (b[0] - a[0]) / d,
@@ -232,7 +233,7 @@ export class Scene {
           return [a[0] + ux * k - uy * o, a[1] + uy * k + ux * o, 0];
         };
       x.fillStyle = '#4A4458';
-      this.poly([at(42, 21), at(108, 21), at(108, -21), at(42, -21)], dz + tk);
+      this.poly([at(m - 33, 21), at(m + 33, 21), at(m + 33, -21), at(m - 33, -21)], dz + tk);
       x.fill();
     }
     x.strokeStyle = cS;
@@ -254,7 +255,40 @@ export class Scene {
     x.fill();
     x.globalAlpha = 1;
   }
-  car(d, kind, col) {
+  // Voitures du train : celui choisi dans la collection, sinon les couleurs du circuit. [forme, couleur, seconde couleur]
+  wagons(c) {
+    const t = this.train;
+    if (!t)
+      return [
+        [0, c.loco],
+        [1, c.loco === YEL ? RED : YEL],
+        [2, c.loco === BLUE ? RED : BLUE],
+      ];
+    const n = Array.from({ length: Math.min(4, t.w) });
+    return t.f === 'tram'
+      ? [[3, t.c1, t.c2], ...n.map(() => [3, t.c1, t.c2])]
+      : [[0, t.c1], ...n.map((_, i) => [1 + (i % 2), i % 2 ? t.c1 : t.c2, i % 2 ? t.c2 : t.c1])];
+  }
+  tower([X, Y, w, h, c]) {
+    const sq = (k) => [
+      [X - k, Y - k],
+      [X + k, Y - k],
+      [X + k, Y + k],
+      [X - k, Y + k],
+    ];
+    return {
+      d: this.P([X, Y])[2],
+      f: () => {
+        const n = Math.round(h / 40);
+        for (let i = 0; i < n; i++) {
+          this.ext(sq(w / 2 - 3), (i * h) / n, (i * h) / n + 14, INK, INK);
+          this.ext(sq(w / 2), (i * h) / n + 14, ((i + 1) * h) / n, c, mix(c, '#ffffff', 0.25));
+        }
+        this.ext(sq(w / 4), h, h + 16, '#FFFFFF', '#FFFFFF');
+      },
+    };
+  }
+  car(d, kind, col, col2) {
     const a = this.at(d - 24),
       b = this.at(d + 24),
       h = Math.atan2(b[1] - a[1], b[0] - a[0]),
@@ -275,15 +309,15 @@ export class Scene {
           E(rr(-38, 38, 17, 7), 11, 26, col);
           if (kind === 1) {
             const q = [
-              [-20, YEL === col ? RED : YEL],
+              [-20, col2 || (YEL === col ? RED : YEL)],
               [6, '#8FD3FF'],
             ]
               .map(([x, c]) => [x, c, this.P(w([[x, 0]])[0])[2]])
               .sort((p, r) => r[2] - p[2]);
             q.forEach(([x, c]) => E(rr(x - 11, x + 13, 12, 3), 26, 50, c));
           } else {
-            E(rr(-32, 32, 14, 5), 26, 48, '#FFFFFF');
-            E(rr(-38, 38, 18, 7), 48, 55, col);
+            E(rr(-32, 32, 14, 5), 26, 48, kind === 3 ? '#BFE6FF' : '#FFFFFF');
+            E(rr(-38, 38, 18, 7), 48, 55, kind === 3 ? col2 : col);
           }
         } else {
           E(rr(-38, 40, 17, 8), 11, 32, col);
@@ -461,7 +495,7 @@ export class Scene {
         [34, -34],
       ].forEach(([u, v]) => box(u - 5, u + 5, v - 5, v + 5, 9, t, c));
     if (p.t === 'GA') return out.push(this.gare(W));
-    if (p.t === 'PN') {
+    if (p.t.startsWith('PN')) {
       [
         [-46, 36],
         [46, -36],
@@ -736,7 +770,8 @@ export class Scene {
         p = c.pieces[i];
       if (st[i] && st[i][0] < 30)
         [p.lines[0][0], p.lines[0][p.lines[0].length - 1]].forEach((q) => {
-          const X = q[0] + (q === p.lines[0][0] ? 10 : -10);
+          const mid = (p.lines[0][0][0] + p.lines[0][p.lines[0].length - 1][0]) / 2,
+            X = q[0] + Math.sign(mid - q[0]) * 10;
           items.push({
             d: this.P([X, q[1]])[2],
             f: () =>
@@ -758,11 +793,11 @@ export class Scene {
     if (deco > 0) {
       c.trees.forEach((q, i) => items.push(this.tree(q, i)));
       c.pieces.forEach((p, i) => {
-        if (['P', 'PN', 'GA'].includes(p.t) && st[i] && st[i][1] === 1 && !this.out)
+        if (['P', 'PN', 'PN1', 'GA'].includes(p.t) && st[i] && st[i][1] === 1 && !this.out)
           this.props(
             p,
             items,
-            p.t === 'PN' &&
+            p.t.startsWith('PN') &&
               built &&
               [0, 120, 240].some((o) => {
                 const q = this.at(this.dist + 60 - o);
@@ -770,6 +805,7 @@ export class Scene {
               }),
           );
       });
+      (c.towers || []).forEach((q) => items.push(this.tower(q)));
       if (c.tunnel) items.push(this.tunnel(c.tunnel));
     }
     if (built) {
@@ -777,12 +813,7 @@ export class Scene {
       this.dist += this.v * 190 * dt;
     } else this.v = 0;
     const cars = [];
-    if (built)
-      [
-        [0, 0, c.loco],
-        [94, 1, c.loco === YEL ? RED : YEL],
-        [188, 2, c.loco === BLUE ? RED : BLUE],
-      ].forEach(([o, k, col]) => cars.push(this.car(this.dist - o, k, col)));
+    if (built) this.wagons(c).forEach(([k, a, b], i) => cars.push(this.car(this.dist - i * 94, k, a, b)));
     items.push(...cars.filter((q) => !q.hi));
     items
       .sort((a, b) => b.d - a.d)

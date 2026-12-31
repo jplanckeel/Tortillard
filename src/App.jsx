@@ -1,6 +1,7 @@
 import { Component } from 'react';
-import { ASKS, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from '../shared/data.js';
+import { CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from '../shared/data.js';
 import { icon } from '../shared/geometry.js';
+import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
 import View from './View.jsx';
 
@@ -10,8 +11,8 @@ export default class App extends Component {
     this.state = {
       screen: 'splash',
       i: 0,
-      sets: { cha: 1, gar: 1 },
-      extra: {},
+      ...charger(),
+      print: null,
       W: 390,
       H: 844,
       step: 0,
@@ -23,8 +24,6 @@ export default class App extends Component {
       speed: 45,
       fol: false,
       scan: 0,
-      ask: 0,
-      think: 0,
     };
     this.cv = (el) => {
       this.el = el;
@@ -32,6 +31,7 @@ export default class App extends Component {
   }
   componentDidMount() {
     this.sc = new Scene(this.el);
+    this.sc.train = this.enPiste();
     this.sc.load(CIRCUITS[this.state.i]);
     this.sc.onload = () => this.aim();
     this.size();
@@ -47,11 +47,10 @@ export default class App extends Component {
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
       const s = this.state.screen;
-      if (s === 'bac' || s === 'claude' || s === 'scan' || s === 'splash') return;
+      if (s === 'bac' || s === 'trains' || s === 'scan' || s === 'splash') return;
       this.sc.frame(now, dt);
     };
     this.raf = requestAnimationFrame(tick);
-    if (this.state.screen === 'claude') this.runAsk(0);
     if (this.state.screen === 'scan') this.runScan();
     if (this.state.screen === 'build') this.setState({ step: 2 }, () => this.aim());
   }
@@ -59,6 +58,16 @@ export default class App extends Component {
     cancelAnimationFrame(this.raf);
     this.ro && this.ro.disconnect();
     clearTimeout(this.tm);
+  }
+  componentDidUpdate(_, a) {
+    const b = this.state;
+    if (['sets', 'extra', 'occ', 'trains', 'piste'].some((k) => a[k] !== b[k])) {
+      enregistrer(b);
+      this.sc.train = this.enPiste();
+    }
+  }
+  enPiste(s = this.state) {
+    return s.trains.find((t) => t.id === s.piste) || null;
   }
   wake() {
     this.until = performance.now() + 9000;
@@ -101,8 +110,8 @@ export default class App extends Component {
             [W < 1280 ? 430 : 440, W - 10, 146, H - 222],
           ],
           detail: [
-            [0, W, 92, H - 424],
-            [0, W, 110, H - 476],
+            [0, W, 92, H - 466],
+            [0, W, 110, H - 518],
             [0, W - 444, 100, H - 40],
           ],
           build: [
@@ -161,6 +170,7 @@ export default class App extends Component {
     SETS.forEach((t) => {
       if (s.sets[t.id]) for (const k in t.p) o[k] = (o[k] || 0) + t.p[k];
     });
+    s.occ.forEach((p) => (o[p.k] = (o[p.k] || 0) + p.q));
     for (const k in s.extra) o[k] = Math.max(0, (o[k] || 0) + s.extra[k]);
     return o;
   }
@@ -168,19 +178,6 @@ export default class App extends Component {
     return Object.keys(c.need)
       .map((k) => [k, c.need[k] - (st[k] || 0)])
       .filter((q) => q[1] > 0);
-  }
-  runAsk(k) {
-    clearTimeout(this.tm);
-    const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.setState({ ask: k, think: fast ? 4 : 1 });
-    const f = () =>
-      this.setState(
-        (s) => ({ think: s.think + 1 }),
-        () => {
-          if (this.state.think < 4) this.tm = setTimeout(f, 850);
-        },
-      );
-    if (!fast) this.tm = setTimeout(f, 850);
   }
   runScan() {
     clearTimeout(this.tm);
@@ -241,9 +238,8 @@ export default class App extends Component {
     const tot = Object.values(st).reduce((a, b) => a + b, 0),
       ok = CIRCUITS.filter((q) => !this.lack(q, st).length).length,
       S = c.steps[Math.min(s.step, c.steps.length - 1)],
-      nav = ['home', 'claude', 'bac'].includes(scr),
-      ti = scr === 'bac' ? 1 : scr === 'claude' ? 2 : 0,
-      ans = CIRCUITS[ASKS[s.ask][1]],
+      nav = ['home', 'trains', 'bac'].includes(scr),
+      ti = scr === 'bac' ? 1 : scr === 'trains' ? 2 : 0,
       M = MISSIONS[c.id][s.age],
       CK = 'M5 13l4 4L19 7',
       nk = Object.keys(c.need).length,
@@ -273,7 +269,7 @@ export default class App extends Component {
       build: lay(scr === 'build', 'translateY(320px)'),
       play: lay(scr === 'play', 'translateY(320px)'),
       bac: lay(scr === 'bac' || scr === 'scan', 'translateY(60px)'),
-      claude: lay(scr === 'claude', 'translateY(60px)'),
+      garage: lay(scr === 'trains', 'translateY(60px)'),
       scan: lay(scr === 'scan', 'translateY(120px)'),
       splash: lay(scr === 'splash', 'translateY(-102%)'),
       splashR: scr === 'splash' ? 0 : 120,
@@ -286,7 +282,7 @@ export default class App extends Component {
           : lk.length
             ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
             : 'Tu as toutes les pièces',
-      meta: c.pieces.length + ' rails, ' + c.metres.toFixed(1).replace('.', ',') + ' m, ' + c.age,
+      meta: c.pieces.length + ' rails, ' + c.espace.l + ' × ' + c.espace.p + ' cm, ' + c.age,
       dots: CIRCUITS.map((_, k) => ({ w: k === s.i ? 28 : 8, o: k === s.i ? 1 : 0.35 })),
       diceR: s.dice * 180,
       rootH: '100dvh',
@@ -381,9 +377,9 @@ export default class App extends Component {
                 : 'On tourne à droite'
               : S.t === 'H'
                 ? 'Deux voies vont se croiser ici'
-                : S.t === 'L'
+                : S.t[0] === 'L'
                   ? 'La voie se sépare en deux'
-                  : S.t === 'M'
+                  : S.t[0] === 'M'
                     ? 'Les deux voies se rejoignent'
                     : S.t === 'GA'
                       ? 'Le bâtiment vers l’intérieur du circuit'
@@ -423,7 +419,10 @@ export default class App extends Component {
           q = Object.values(t.p).reduce((a, b) => a + b, 0);
         return {
           n: t.n,
-          sub: t.id === 'gar' ? 'Quai avec 1 rail intégré, train jaune' : q + ' rails',
+          sub:
+            t.id === 'gar'
+              ? 'Quai avec 1 rail intégré, train jaune'
+              : q + ' rails' + (t.estime ? ' estimés sur photo, à corriger plus bas' : ''),
           on,
           bg: on ? '#FFC2E2' : '#F5EFF8',
           tr: on ? INK : '#A996B4',
@@ -458,41 +457,40 @@ export default class App extends Component {
         s.scan < 6
           ? 'Pose les rails à plat, sans les empiler.'
           : nw.length
-            ? 'Avec eux, ' + nw[0].flat + ' devient possible.'
-            : 'Ils rejoignent ton bac.',
+            ? 'Avec eux, ' + nw[0].flat + ' deviendrait possible. Ceci est une démo : ton bac ne change pas.'
+            : 'Ceci est une démo : ton bac ne change pas.',
       found: FOUND.map(([k, x, y, r], i) => ({ ...icon(k), x, y, r, n: NAMES[k][0], on: s.scan > i })),
-      addFound: () => {
-        const e = { ...s.extra };
-        FOUND.forEach(([k]) => {
-          e[k] = (e[k] || 0) + 1;
-        });
-        this.go({ screen: 'bac', extra: e });
+      addFound: () => this.go({ screen: 'bac' }),
+      occ: { occ: s.occ, changer: (occ) => this.setState({ occ }) },
+      trains: {
+        liste: s.trains,
+        piste: s.piste,
+        rouler: (id) =>
+          s.piste === id ? this.setState({ piste: null }) : this.go({ piste: id, screen: 'home' }),
+        // Renvoie un message si l'appareil n'a plus de place, et ne change alors rien.
+        valider: (t) => {
+          const trains = s.trains.some((x) => x.id === t.id)
+            ? s.trains.map((x) => (x.id === t.id ? t : x))
+            : [...s.trains, t];
+          if (!enregistrer({ ...s, trains }) && t.photo)
+            return 'La photo ne tient pas dans la mémoire de cet appareil. Retire-la ou supprimes-en une autre.';
+          this.setState({ trains });
+        },
+        supprimer: (id) =>
+          this.setState({
+            trains: s.trains.filter((x) => x.id !== id),
+            piste: s.piste === id ? null : s.piste,
+          }),
       },
-      asks: ASKS.map(([q], i) => ({
-        q,
-        on: i === s.ask,
-        bg: i === s.ask ? '#fff' : '#1B25C4',
-        fg: i === s.ask ? INK : '#fff',
-        pick: () => this.runAsk(i),
-      })),
-      thinks: [
-        'Claude lit ton bac : ' + tot + ' rails',
-        'Il assemble : ' + ans.pieces.length + ' rails',
-        'Tortillard vérifie que la boucle se referme',
-      ]
-        .slice(0, s.think)
-        .map((t, i) => ({
-          s: t,
-          bg: s.think > i + 1 ? '#4CCB83' : '#FFD02E',
-          ic: s.think > i + 1 ? CK : 'M6 12h.01M12 12h.01M18 12h.01',
-          an: s.think > i + 1 ? 'none' : 'ttDot .6s infinite',
-        })),
-      answered: s.think > 3,
-      ans,
-      openAnswer: () => {
-        this.sc.load(ans);
-        this.go({ i: ASKS[s.ask][1], screen: 'detail' });
+      print: s.print && {
+        ...s.print,
+        age: s.age,
+        possibles: CIRCUITS.filter((q) => !this.lack(q, st).length).map((q) => q.id),
+        fermer: () => this.setState({ print: null }),
       },
+      printAll: () => this.setState({ print: { depart: null } }),
+      printOne: () => this.setState({ print: { depart: c.id } }),
+      place: `Circuit de ${c.espace.l} × ${c.espace.p} cm. Prévois ${c.espace.jeu.map((q) => (Math.ceil(q / 10) / 10).toFixed(1).replace('.', ',')).join(' × ')} m pour jouer autour.`,
       navT: nav ? 'none' : wd ? 'translateY(-120px)' : 'translateY(110px)',
       navV: nav ? 'visible' : 'hidden',
       navD: nav ? '0s' : '.6s',
@@ -500,7 +498,11 @@ export default class App extends Component {
       tabs: [
         ['Circuits', 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
         ['Mon bac', 'M3 9h18l-2 11H5zM8 9V5h8v4', 'bac'],
-        ['Claude', 'M4 5h16v11h-9l-5 4v-4H4z', 'claude'],
+        [
+          'Trains',
+          'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M8 14h.01M16 14h.01M7 17l-2 4M17 17l2 4',
+          'trains',
+        ],
       ].map(([n, ic, k], i) => ({
         n,
         ic,
@@ -509,7 +511,6 @@ export default class App extends Component {
         go: () => {
           if (k === scr) return;
           this.go({ screen: k });
-          if (k === 'claude') this.runAsk(s.ask);
         },
       })),
       cars: [

@@ -1,6 +1,6 @@
 # Tortillard
 
-Tortillard propose des circuits de train en bois faisables avec les rails que tu as déjà (BRIO, LILLABO, LUPILU). L'application marche sur téléphone, tablette et ordinateur.
+Tortillard propose des circuits de train en bois faisables avec les rails que tu as déjà (BRIO, LILLABO, LUPILU, WOOD N PLAY). L'application marche sur téléphone, tablette et ordinateur.
 
 ## Démarrer
 
@@ -28,27 +28,36 @@ L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le ser
 
 ## Organisation du code
 
-| Fichier           | Contenu                                                |
-| ----------------- | ------------------------------------------------------ |
-| `src/data.js`     | rails, circuits, missions et coffrets                  |
-| `src/geometry.js` | pose des rails, fermeture des boucles, plans et icônes |
-| `src/scene.js`    | scène en relief et train, dessinés sur un canvas       |
-| `src/App.jsx`     | état de l'application et actions                       |
-| `src/View.jsx`    | écrans                                                 |
-| `catalogue/`      | catalogue des rails et coffrets, avec les sources      |
+| Fichier              | Contenu                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| `shared/data.js`     | rails, circuits, missions, coffrets et collection de départ |
+| `shared/geometry.js` | pose des rails, fermeture des boucles, place à prévoir      |
+| `src/scene.js`       | scène en relief et train, dessinés sur un canvas            |
+| `src/App.jsx`        | état de l'application et actions                            |
+| `src/View.jsx`       | écrans principaux                                           |
+| `src/Occasion.jsx`   | ajout de pièces achetées d'occasion                         |
+| `src/Trains.jsx`     | collection de trains                                        |
+| `src/Impression.jsx` | fiches A4 et petits feuillets à imprimer                    |
+| `src/memoire.js`     | enregistrement du bac et des trains dans le navigateur      |
+| `catalogue/`         | catalogue des rails et coffrets, avec les sources           |
 
 Pour ajouter un circuit, il suffit d'une entrée dans `CIRCUITS` et de trois missions dans `MISSIONS`. `npm test` dit s'il se referme.
 
 ## État actuel
 
-Ce qui marche : les 9 circuits, « Mon bac », le montage pas à pas, le train animé et les missions.
+Ce qui marche : les 10 circuits avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, le train animé, les missions et l'impression.
+
+Le bac et la collection sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
 Ce qui est encore simulé :
 
-- la photo du bac affiche toujours le même exemple ;
-- la conversation avec Claude rejoue des réponses préparées ;
-- « Au hasard » pioche dans les 9 circuits au lieu d'en inventer.
+- la photo du bac affiche toujours le même exemple et ne change pas le bac ;
+- « Au hasard » pioche dans les 10 circuits au lieu d'en inventer.
 
-Le contenu du bac n'est pas encore enregistré : il revient au départ à chaque ouverture. L'application ne lit pas encore `catalogue/`, ses cotes sont dans `src/data.js`.
+La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
+
+L'application ne lit pas encore `catalogue/`, ses cotes sont dans `shared/data.js`.
+
+Le détail des rails du coffret WOOD N PLAY 100 pièces n'est pas publié : les 25 rails indiqués sont estimés sur photo.
 
 Les longueurs du quai de la gare LUPILU (215 mm), des rails en plastique du coffret Chantier (107 mm) et de son passage à niveau (150 mm) sont estimées sur photo.

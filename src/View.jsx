@@ -1,5 +1,8 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
+import Impression from './Impression.jsx';
+import Occasion from './Occasion.jsx';
+import Trains from './Trains.jsx';
 
 function Accueil({ v }) {
   return (
@@ -55,42 +58,60 @@ function Accueil({ v }) {
           </svg>
           <span>Tortillard</span>
         </div>
-        <button
-          onClick={v.shuffle}
-          style={{
-            pointerEvents: 'auto',
-            height: '46px',
-            padding: '0 16px 0 13px',
-            borderRadius: '23px',
-            backgroundColor: '#2A1036',
-            color: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '15px',
-            fontWeight: '700',
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#FFD02E"
-            strokeWidth="2.500"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <button onClick={v.printAll} aria-label="Imprimer des circuits" className="imp">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z" />
+            </svg>
+          </button>
+          <button
+            onClick={v.shuffle}
+            aria-label="Au hasard"
             style={{
-              transform: `rotate(${v.diceR}deg)`,
-              transition: 'transform .7s cubic-bezier(.3,1.5,.5,1)',
+              pointerEvents: 'auto',
+              height: '46px',
+              padding: '0 13px',
+              borderRadius: '23px',
+              backgroundColor: '#2A1036',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '15px',
+              fontWeight: '700',
             }}
           >
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-            <path d="M8.500 8.500h.01M15.500 15.500h.01M15.500 8.500h.01M8.500 15.500h.01" />
-          </svg>
-          Au hasard
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFD02E"
+              strokeWidth="2.500"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              style={{
+                transform: `rotate(${v.diceR}deg)`,
+                transition: 'transform .7s cubic-bezier(.3,1.5,.5,1)',
+              }}
+            >
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <path d="M8.500 8.500h.01M15.500 15.500h.01M15.500 8.500h.01M8.500 15.500h.01" />
+            </svg>
+            <span className="lbl">Au hasard</span>
+          </button>
+        </div>
       </div>
       <div className="ht" style={{ position: 'absolute', left: '22px', right: '22px', top: '92px' }}>
         <h1
@@ -414,6 +435,21 @@ function Detail({ v }) {
             Plan
           </button>
         </div>
+        <button onClick={v.printOne} aria-label="Imprimer ce circuit" className="imp blanc">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z" />
+          </svg>
+        </button>
       </div>
       <div
         className="ds"
@@ -423,7 +459,7 @@ function Detail({ v }) {
           left: '0',
           right: '0',
           bottom: '0',
-          height: '404px',
+          height: '446px',
           padding: '24px 22px 0',
           borderRadius: '38px 38px 0 0',
           backgroundColor: '#fff',
@@ -448,6 +484,7 @@ function Detail({ v }) {
           </h2>
           <span style={{ flex: 'none', fontSize: '15px', color: '#6B5676' }}>{v.c.age}</span>
         </div>
+        <p className="esp">{v.place}</p>
         <div style={{ display: 'flex', gap: '22px', marginTop: '8px', borderBottom: '2px solid #EFE7F4' }}>
           <button
             onClick={v.tabP}
@@ -1019,7 +1056,7 @@ function Bac({ v }) {
             <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
             <circle cx="12" cy="13" r="3.500" />
           </svg>
-          Photographier mon bac
+          Essayer la photo du bac (démo)
         </button>
       </div>
       <div
@@ -1092,7 +1129,8 @@ function Bac({ v }) {
             </Fragment>
           ))}
         </div>
-        <h3 style={{ margin: '26px 0 12px', fontSize: '18px', fontWeight: '800' }}>Mes rails</h3>
+        <Occasion {...v.occ} />
+        <h3 className="tt3">Mes rails, tout compris</h3>
         <div
           className="bg"
           style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}
@@ -1155,169 +1193,6 @@ function Bac({ v }) {
             </Fragment>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Claude({ v }) {
-  return (
-    <section
-      aria-label="Demander à Claude"
-      className="sc cl"
-      style={{
-        position: 'absolute',
-        inset: '0',
-        padding: '34px 22px 120px',
-        backgroundColor: '#2F3CFF',
-        color: '#fff',
-        opacity: v.claude.o,
-        transform: v.claude.t,
-        visibility: v.claude.v,
-        transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.claude.d}`,
-      }}
-    >
-      <div className="c1">
-        <h2
-          style={{
-            margin: '0',
-            fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
-            fontWeight: '400',
-            fontSize: '46px',
-            lineHeight: '.95',
-          }}
-        >
-          Demande à Claude, joue ici
-        </h2>
-        <p style={{ margin: '12px 0 0', fontSize: '16px', fontWeight: '500' }}>
-          Relie ton Claude à ton bac. Tu lui parles, et le circuit arrive ici, déjà vérifié. Essaie un
-          exemple.
-        </p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '16px' }}>
-          {v.asks.map((a, index) => (
-            <Fragment key={index}>
-              <button
-                onClick={a.pick}
-                aria-pressed={a.on}
-                style={{
-                  minHeight: '48px',
-                  padding: '10px 18px',
-                  borderRadius: '24px',
-                  textAlign: 'left',
-                  fontSize: '15px',
-                  fontWeight: '700',
-                  lineHeight: '1.25',
-                  backgroundColor: a.bg,
-                  color: a.fg,
-                }}
-              >
-                {a.q}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </div>
-      <div className="c2">
-        <div
-          style={{
-            marginTop: '20px',
-            minHeight: '124px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-          }}
-        >
-          {v.thinks.map((t, index) => (
-            <Fragment key={index}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  fontSize: '16px',
-                  animation: 'ttUp .4s backwards',
-                }}
-              >
-                <span
-                  style={{
-                    flex: 'none',
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '50%',
-                    backgroundColor: t.bg,
-                    display: 'grid',
-                    placeItems: 'center',
-                    animation: t.an,
-                  }}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#2A1036"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d={t.ic} />
-                  </svg>
-                </span>
-                <span>{t.s}</span>
-              </div>
-            </Fragment>
-          ))}
-        </div>
-        {v.answered && (
-          <>
-            <button
-              onClick={v.openAnswer}
-              style={{
-                width: '100%',
-                padding: '16px',
-                borderRadius: '32px',
-                backgroundColor: v.ans.bg,
-                color: v.ans.fg,
-                textAlign: 'left',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px',
-                animation: 'ttPop .6s backwards',
-              }}
-            >
-              <svg width="128" height="112" viewBox={v.ans.vb} aria-hidden="true" style={{ flex: 'none' }}>
-                <path d={v.ans.d} fill="none" stroke="#A86D33" strokeWidth="50" strokeLinejoin="round" />
-                <path d={v.ans.d} fill="none" stroke="#F0C48C" strokeWidth="40" strokeLinejoin="round" />
-              </svg>
-              <span>
-                <strong
-                  style={{
-                    display: 'block',
-                    fontFamily: "'Bagel Fat One', sans-serif",
-                    fontWeight: '400',
-                    fontSize: '23px',
-                    lineHeight: '1.02',
-                  }}
-                >
-                  {v.ans.flat}
-                </strong>
-                <span
-                  style={{
-                    display: 'block',
-                    marginTop: '8px',
-                    fontSize: '15px',
-                    fontWeight: '700',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '3px',
-                  }}
-                >
-                  Ouvrir le circuit
-                </span>
-              </span>
-            </button>
-          </>
-        )}
       </div>
     </section>
   );
@@ -1566,7 +1441,7 @@ function Photo({ v }) {
             transition: 'opacity .3s',
           }}
         >
-          Ajouter ces 5 rails
+          Terminer la démo
         </button>
       </div>
     </section>
@@ -1777,13 +1652,15 @@ export default function View({ v }) {
 
       <Bac v={v} />
 
-      <Claude v={v} />
+      <Trains v={v} />
 
       <Navigation v={v} />
 
       <Photo v={v} />
 
       <Ouverture v={v} />
+
+      {v.print && <Impression v={v} />}
     </div>
   );
 }

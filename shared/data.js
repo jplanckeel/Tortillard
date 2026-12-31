@@ -18,8 +18,11 @@ export const NAMES = {
   PN: ['Passage à niveau', 'Passages à niveau'],
   L: ['Aiguillage départ', 'Aiguillages départ'],
   M: ['Aiguillage arrivée', 'Aiguillages arrivée'],
+  L1: ['Petit aiguillage départ', 'Petits aiguillages départ'],
+  M1: ['Petit aiguillage arrivée', 'Petits aiguillages arrivée'],
+  PN1: ['Petit passage à niveau', 'Petits passages à niveau'],
 };
-export const LEN = { D: 216, A: 144, A1: 108, N: 216, H: 108, L: 144, M: 144 },
+export const LEN = { D: 216, A: 144, A1: 108, N: 216, H: 108, L: 144, M: 144, L1: 144, M1: 144, PN1: 108 },
   RAY = { E: 202, E1: 110 };
 // Cotes LUPILU : longueurs Lidl, rayons relevés sur photo (catalogue). P et PN n'existent que dans le coffret Chantier. GA est la gare LUPILU 23 pièces : son quai porte un rail (215 estimé sur photo).
 export const LU = { A: 150, A1: 107, D: 215, L: 148, M: 148, P: 107, PN: 150, GA: 215, E: 204, E1: 106 },
@@ -102,6 +105,43 @@ export const CIRCUITS = [
       [470, 250],
       [240, 90],
       [620, -80],
+    ],
+  },
+  {
+    id: 'ville',
+    title: 'La Grande\nVille',
+    age: 'dès 4 ans',
+    bg: '#4CCB83',
+    fg: INK,
+    rug: INK,
+    rug2: '#43205A',
+    loco: BLUE,
+    seq: [
+      ['L1', -1],
+      ['A'],
+      ['PN1'],
+      ['M1', -1],
+      ...rep(2, G1),
+      ['D'],
+      ...rep(2, G1),
+      ['N', 1, 72],
+      ['A1', 1, 72],
+      ['N'],
+      ...rep(2, G1),
+      ['D'],
+      ...rep(2, G1),
+    ],
+    side: [G1, ['D'], G1],
+    trees: [
+      [40, 300],
+      [500, 110],
+      [430, 330],
+    ],
+    // Immeubles : [x, y, largeur, hauteur, couleur].
+    towers: [
+      [130, 190, 84, 190, PINK],
+      [250, 250, 72, 130, YEL],
+      [365, 180, 90, 230, BLUE],
     ],
   },
   {
@@ -194,6 +234,11 @@ export const CIRCUITS = [
   },
 ];
 export const MISSIONS = {
+  ville: [
+    ['Bonjour la ville', 'Fais le tour des immeubles et dis bonjour à chaque habitant.'],
+    ['Pompiers en route', 'Le camion doit traverser au passage à niveau. Le train le laisse passer.'],
+    ['Heure de pointe', 'Un train prend la petite voie pendant que l’autre passe sur le pont. Sans choc !'],
+  ],
   chantier: [
     ['Attention travaux', 'Arrête le train avant les cônes. Il repart quand tu dis « travaux finis ».'],
     ['La grue au travail', 'Charge un gravat avec la grue et livre-le de l’autre côté du circuit.'],
@@ -246,6 +291,13 @@ export const MISSIONS = {
 export const SETS = [
   { id: 'cha', n: 'LUPILU Chantier, 59 pièces', p: { E: 8, E1: 2, A: 1, A1: 2, P: 3, PN: 1, L: 1, M: 1 } },
   { id: 'gar', n: 'LUPILU Gare, 23 pièces', p: { GA: 1 } },
+  // Détail des rails estimé d'après les photos et la taille annoncée : le vendeur ne le donne pas.
+  {
+    id: 'vil',
+    n: 'WOOD N PLAY Ville, 100 pièces',
+    p: { D: 3, A: 1, A1: 2, E1: 14, N: 2, PN1: 1, L1: 1, M1: 1 },
+    estime: 1,
+  },
   { id: 'h8', n: 'BRIO Circuit en 8 voyageurs', p: { E: 12, D: 2, N: 2 } },
   { id: 'int', n: 'BRIO Évolution intermédiaire', p: { D: 4, E: 2, E1: 2, A: 2, A1: 2, L: 1, M: 1 } },
   { id: 'lil', n: 'LILLABO Train de base', p: { E: 12, D: 2, N: 2 } },
@@ -258,8 +310,26 @@ export const FOUND = [
   ['D', 18, 338, 24],
   ['E1', 214, 332, -60],
 ];
-export const ASKS = [
-  ['Un circuit avec la grue pour mon fils de 4 ans', 'chantier'],
-  ['On a dix minutes avant le bain', 'quartier'],
-  ['Ils sont deux et veulent la gare', 'voie'],
-].map(([q, k]) => [q, CIRCUITS.findIndex((c) => c.id === k)]);
+
+// Collection de départ. pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons.
+export const TRAINS = [
+  { id: 't1', n: 'Tramway télécommandé', b: 'LUPILU', f: 'tram', pow: 'tele', c1: '#4CCB83', c2: RED, w: 1 },
+  { id: 't2', n: 'Train jaune de la gare', b: 'LUPILU', f: 'tram', pow: 'push', c1: YEL, c2: BLUE, w: 1 },
+  { id: 't3', n: 'Locomotive du Chantier', b: 'LUPILU', f: 'vapeur', pow: 'pile', c1: RED, c2: YEL, w: 2 },
+  {
+    id: 't4',
+    n: 'Train bleu de la Ville',
+    b: 'WOOD N PLAY',
+    f: 'vapeur',
+    pow: 'push',
+    c1: BLUE,
+    c2: '#8FD3FF',
+    w: 2,
+  },
+];
+export const POW = { push: 'À pousser', pile: 'À piles', tele: 'Télécommandé' };
+export const MARQUES = ['BRIO', 'LILLABO', 'LUPILU', 'Autre'];
+const cm = (v) => (v / 10).toFixed(1).replace('.0', '').replace('.', ',') + ' cm';
+// Ce qu'on peut mesurer à la règle pour reconnaître un rail trouvé en brocante.
+export const mesure = (k) =>
+  RAY[k] ? cm(2 * RAY[k] * Math.sin(22.5 * RAD)) + ' d’un bout à l’autre' : cm(dim(k, {})) + ' de long';

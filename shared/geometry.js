@@ -66,12 +66,12 @@ export function place(t, s, z1, c) {
     return p;
   }
   const L = dim(t, c),
-    sr = dim('E', c),
+    sr = dim(t[1] === '1' ? 'E1' : 'E', c),
     l = linePts(c.x, c.y, h, L, c.z, z1);
   p.lines = [l];
   const e = l[l.length - 1];
-  if (t === 'L') p.lines.push(arcPts(c.x, c.y, h, sr, 45 * RAD, s));
-  if (t === 'M') p.lines.push(arcPts(e[0], e[1], h + Math.PI, sr, 45 * RAD, -s).reverse());
+  if (t[0] === 'L') p.lines.push(arcPts(c.x, c.y, h, sr, 45 * RAD, s));
+  if (t[0] === 'M') p.lines.push(arcPts(e[0], e[1], h + Math.PI, sr, 45 * RAD, -s).reverse());
   if (t === 'H') {
     const mx = (c.x + e[0]) / 2,
       my = (c.y + e[1]) / 2;
@@ -81,6 +81,31 @@ export function place(t, s, z1, c) {
   c.y = e[1];
   c.z = z1;
   return p;
+}
+// Plus petit rectangle qui contient le circuit posé, bords des rails et bâtiment de la gare compris, en cm.
+// Arrondi aux 5 cm supérieurs. `jeu` ajoute 50 cm de chaque côté pour s'asseoir autour.
+export function espace(ps) {
+  const pts = [];
+  ps.forEach((p) => {
+    p.lines.forEach((l) => pts.push(...outline(l)));
+    if (p.t === 'GA') {
+      const [a, b] = [p.lines[0][0], p.lines[0][p.lines[0].length - 1]],
+        d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
+      [a, b].forEach((q) => pts.push([q[0] + n[0] * 210, q[1] + n[1] * 210]));
+    }
+  });
+  let best;
+  for (let i = 0; i < 36; i++) {
+    const t = i * 5 * RAD,
+      u = pts.map((q) => q[0] * Math.cos(t) + q[1] * Math.sin(t)),
+      v = pts.map((q) => q[1] * Math.cos(t) - q[0] * Math.sin(t)),
+      w = Math.max(...u) - Math.min(...u),
+      h = Math.max(...v) - Math.min(...v);
+    if (!best || w * h < best[0] * best[1] - 1) best = [w, h];
+  }
+  const [l, p] = best.sort((a, b) => b - a).map((q) => Math.ceil(q / 50) * 5);
+  return { l, p, jeu: [l + 100, p + 100] };
 }
 // Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
 export function build(c) {
@@ -101,7 +126,7 @@ export function build(c) {
     );
   c.seq.forEach(([t, s = 1, z = 0]) => {
     const p = place(t, s, z, k);
-    if (t === 'L') sw = p;
+    if (t[0] === 'L') sw = p;
     path.push(p.lines[0]);
     p.hi = p.lines[0].every((q) => q[2] > 60);
     if (t !== 'h') ps.push(p);
@@ -110,8 +135,8 @@ export function build(c) {
   if (!c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
   let laps = [path];
   if (c.side) {
-    const iL = c.seq.findIndex((q) => q[0] === 'L'),
-      iM = c.seq.findIndex((q) => q[0] === 'M'),
+    const iL = c.seq.findIndex((q) => q[0][0] === 'L'),
+      iM = c.seq.findIndex((q) => q[0][0] === 'M'),
       m = ps[iM],
       e = sw.lines[1][8],
       b = { x: e[0], y: e[1], h: Math.atan2(e[1] - sw.lines[1][7][1], e[0] - sw.lines[1][7][0]), z: 0, lu };
@@ -181,11 +206,12 @@ export function build(c) {
     p.st = c.steps.length - 1;
   });
   c.d = toD(ps.map((p) => p.lines[0]));
-  if (c.side) c.d += toD([sw.lines[1], ...ps.filter((p) => p.t === 'M').map((p) => p.lines[1])]);
+  if (c.side) c.d += toD([sw.lines[1], ...ps.filter((p) => p.t[0] === 'M').map((p) => p.lines[1])]);
   c.vb = boxOf(
     ps.map((p) => p.lines[0]),
     60,
   );
+  c.espace = espace(ps);
   c.end = { x: k.x, y: k.y, h: k.h };
   c.flat = c.title.replace('\n', ' ');
   return c;
@@ -194,7 +220,14 @@ CIRCUITS.forEach(build);
 export const icon = (t, s = 1) => {
   const wo = t === 'P' || t === 'GA' ? '#A79FB6' : '#F0C48C',
     gr = t === 'P' || t === 'GA' ? '#2E2838' : '#B57A3D',
-    pa = t === 'PN' ? 'M45 -20H105V20H45Z' : t === 'GA' ? 'M0 -20V-160H215V-20Z' : 'M0 0',
+    pa =
+      t === 'PN'
+        ? 'M45 -20H105V20H45Z'
+        : t === 'PN1'
+          ? 'M21 -20H87V20H21Z'
+          : t === 'GA'
+            ? 'M0 -20V-160H215V-20Z'
+            : 'M0 0',
     pb = t === 'GA' ? 'M28 -34V-110A80 46 0 0 1 187 -110V-34Z' : 'M0 0';
   if (t === 'N') {
     const l = [
