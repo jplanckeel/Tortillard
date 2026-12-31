@@ -263,3 +263,12 @@ export const ASKS = [
   ['On a dix minutes avant le bain', 'quartier'],
   ['Ils sont deux et veulent la gare', 'voie'],
 ].map(([q, k]) => [q, CIRCUITS.findIndex((c) => c.id === k)]);
+// Pièces d'un bac : contenu des coffrets cochés, plus ou moins les corrections faites à la main.
+export const stockOf = ({ sets = {}, extra = {} }) => {
+  const o = {};
+  SETS.forEach((t) => {
+    if (sets[t.id]) for (const k in t.p) o[k] = (o[k] || 0) + t.p[k];
+  });
+  for (const k in extra) o[k] = Math.max(0, (o[k] || 0) + extra[k]);
+  return o;
+};

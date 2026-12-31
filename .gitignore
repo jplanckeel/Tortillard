@@ -1,4 +1,5 @@
 node_modules
 dist
+donnees
 .DS_Store
 .env*
