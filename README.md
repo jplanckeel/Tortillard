@@ -62,6 +62,9 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 | `src/View.jsx`         | écrans principaux                                             |
 | `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
 | `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
+| `shared/vehicules.js`  | liste des voitures, camions et engins de la vitrine           |
+| `src/vehicules.js`     | leurs dessins et ceux des wagons, estimés sur photo           |
+| `src/volumes.js`       | briques communes à tous ces dessins                           |
 | `src/ordre.js`         | ordre de peinture : ce qui passe devant ou derrière           |
 | `src/trafic.js`        | circulation de plusieurs trains sans collision                |
 | `src/Telecommande.jsx` | télécommande des trains, sur l'écran de jeu                   |
@@ -85,6 +88,8 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 ## État actuel
 
 Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
+
+« Mes trains » propose une vitrine de 26 véhicules (voitures, secours, course, camions, chantier) et cinq trains : on coche les siens et on les ajoute d'un coup. Ils roulent sur les rails comme les trains ; ceux qui ont un aimant tirent des wagons. La station essence, cochée au même endroit, apparaît au bord de la route de chaque circuit. Leurs cotes sont estimées sur photo.
 
 À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
 

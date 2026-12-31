@@ -479,6 +479,62 @@ function moulin(S, m, a) {
   };
 }
 
+// Station essence en bois : socle brut, deux pompes bleues, toit rouge. Cotes estimées sur photo.
+function essence(S, m) {
+  const W = poser(m.x, m.y, m.h);
+  const plan = (s, u0, u1, z0, z1, c) => {
+    const p = [W(u0, 9.3 * s, z0), W(u1, 9.3 * s, z0), W(u1, 9.3 * s, z1), W(u0, 9.3 * s, z1)];
+    face(S, s < 0 ? p : p.reverse(), c);
+  };
+  const poteau = (u) => () => boite(S, W, [u - 4, u + 4, -4, 4, 9, 64, '#DDB083']);
+  const pompe = (u, n) => () => {
+    boite(S, W, [u - 11, u + 11, -9, 9, 9, 50, '#1F5FAE']);
+    [-1, 1].forEach((s) => {
+      // `a` et `b` comptent vers la droite de celui qui regarde la pompe.
+      const r = (a, b, z0, z1, c) =>
+        s < 0 ? plan(s, u + a, u + b, z0, z1, c) : plan(s, u - b, u - a, z0, z1, c);
+      r(-9, 9, 33, 48, '#FFFFFF');
+      r(-8, -1, 42, 47, '#E2402F');
+      r(-1, 8, 42, 47, YEL);
+      (n > 1
+        ? [
+            [-6, -3, 46, 46.6],
+            [-3.6, -3, 44.5, 46.6],
+            [-6, -3, 44.2, 44.8],
+            [-6, -5.4, 42.6, 44.8],
+            [-6, -3, 42.6, 43.2],
+          ]
+        : [[-5, -4, 42.6, 46.6]]
+      ).forEach((q) => r(...q, '#FFFFFF'));
+      [-7, -3.6, -0.2, 3.2].forEach((a) => r(a, a + 2.6, 35, 40.5, INK));
+      r(3, 8.5, 26, 31, YEL);
+      r(-4, 1, 17, 28, '#FFFFFF');
+      r(-2.4, -0.6, 19, 26, n > 1 ? '#3F86D0' : '#E2402F');
+      r(-8, -6.8, 11, 27, INK);
+      r(-8, -2.4, 26, 27.2, INK);
+    });
+  };
+  return {
+    pts: [W(-50, -27), W(50, -27), W(50, 27), W(-50, 27)],
+    z0: 0,
+    z1: 74,
+    f: () => {
+      ombre(S, m.x, m.y, 48);
+      boite(S, W, [-50, 50, -27, 27, 0, 9, '#D3A574']);
+      [
+        [-36, poteau(-36)],
+        [-14, pompe(-14, 1)],
+        [14, pompe(14, 2)],
+        [36, poteau(36)],
+      ]
+        .sort((a, b) => S.P(W(b[0], 0))[2] - S.P(W(a[0], 0))[2])
+        .forEach(([, f]) => f());
+      boite(S, W, [-48, 48, -26, 26, 64, 72, '#C9222E']);
+      couche(S, () => boite(S, W, [-46, 46, -24.5, 24.5, 72, 76, '#F4F1FA']));
+    },
+  };
+}
+
 // --- Bonshommes en bois, et le bonhomme de neige ---
 
 const HABITS = [RED, BLUE, YEL, '#4CCB83', PINK, '#FF8A2B', CIEL],
@@ -663,6 +719,7 @@ function papillons(S, d, items, t) {
 export function peupler(S, d, items, t, train) {
   canards(S, d, items, t);
   vehicules(S, d, items, t);
+  d.pompes.forEach((m) => items.push(essence(S, m)));
   d.maisons.forEach((m) => items.push(m.moulin ? moulin(S, m, S.ailes) : maison(S, m)));
   d.bonshommes.forEach((b, i) =>
     items.push(!i && S.saison === 'hiver' ? bonhommeDeNeige(S, b) : bonhomme(S, b, t, train)),
