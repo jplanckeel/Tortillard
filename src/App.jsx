@@ -1,0 +1,557 @@
+import { Component } from 'react';
+import { ASKS, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from './data.js';
+import { icon } from './geometry.js';
+import { Scene } from './scene.js';
+import View from './View.jsx';
+
+export default class App extends Component {
+  constructor(p) {
+    super(p);
+    this.state = {
+      screen: 'splash',
+      i: 0,
+      sets: { cha: 1, gar: 1 },
+      extra: {},
+      W: 390,
+      H: 844,
+      step: 0,
+      view: '3d',
+      tab: 'p',
+      age: 1,
+      n: 0,
+      dice: 0,
+      speed: 45,
+      fol: false,
+      scan: 0,
+      ask: 0,
+      think: 0,
+    };
+    this.cv = (el) => {
+      this.el = el;
+    };
+  }
+  componentDidMount() {
+    this.sc = new Scene(this.el);
+    this.sc.load(CIRCUITS[this.state.i]);
+    this.sc.onload = () => this.aim();
+    this.size();
+    this.aim();
+    Object.assign(this.sc.cam, this.sc.to);
+    this.ro = new ResizeObserver(() => this.size());
+    this.ro.observe(this.el.parentNode);
+    this.sc.t0 += this.state.screen === 'splash' ? 9e9 : 0;
+    this.until = performance.now() + 2600;
+    this.last = 0;
+    const tick = (now) => {
+      this.raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
+      this.last = now;
+      const s = this.state.screen;
+      if (s === 'bac' || s === 'claude' || s === 'scan' || s === 'splash') return;
+      this.sc.frame(now, dt);
+    };
+    this.raf = requestAnimationFrame(tick);
+    if (this.state.screen === 'claude') this.runAsk(0);
+    if (this.state.screen === 'scan') this.runScan();
+    if (this.state.screen === 'build') this.setState({ step: 2 }, () => this.aim());
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    this.ro && this.ro.disconnect();
+    clearTimeout(this.tm);
+  }
+  wake() {
+    this.until = performance.now() + 9000;
+  }
+  size() {
+    const b = this.el.parentNode,
+      W = b.clientWidth || 390,
+      H = b.clientHeight || 844,
+      sc = this.sc;
+    if (W === sc.W && H === sc.H && this.state.W === W) return;
+    sc.W = W;
+    sc.H = H;
+    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1), Math.sqrt(5e6 / (W * H)));
+    sc.dpr = dpr;
+    this.el.width = W * sc.dpr;
+    this.el.height = H * sc.dpr;
+    this.setState({ W, H }, () => {
+      this.aim();
+      Object.assign(sc.cam, sc.to);
+    });
+  }
+  aim() {
+    const s = this.state,
+      sc = this.sc;
+    if (!sc) return;
+    this.wake();
+    const y = null,
+      { W, H } = sc,
+      md = W >= 1000 ? 2 : W >= 740 ? 1 : 0;
+    sc.fol = false;
+    sc.step = null;
+    sc.orbit = sc.tilt = 0;
+    sc.sway = s.screen === 'home';
+    // Zone libre [x0, x1, y0, y1] pour la scène : téléphone, tablette debout, tablette couchée ou ordinateur.
+    const Z =
+        {
+          home: [
+            [0, W, 236, H - 246],
+            [0, W, 340, H - 345],
+            [W < 1280 ? 430 : 440, W - 10, 146, H - 222],
+          ],
+          detail: [
+            [0, W, 92, H - 424],
+            [0, W, 110, H - 476],
+            [0, W - 444, 100, H - 40],
+          ],
+          build: [
+            [0, W, 96, H - 262],
+            [0, W, 110, H - 300],
+            [0, W - 500, 90, H - 40],
+          ],
+          play: [
+            [0, W, 158, H - 272],
+            [0, W, 180, H - 340],
+            [0, W - 500, 130, H - 40],
+          ],
+        }[s.screen] || 0,
+      [a, b, c, d] = Z ? Z[md] : [0, W, 236, H - 246];
+    const x = (a + b) / 2,
+      v = (c + d) / 2,
+      w = (b - a) * (md === 2 && s.screen === 'home' ? 0.84 : md ? 0.86 : 0.955),
+      h = Math.max(120, d - c);
+    if (s.screen === 'detail' && s.view === 'plan') sc.fit(x, v, w * 0.94, h * 0.94, 90, 0);
+    else sc.fit(x, v, w, h, s.screen === 'build' ? 56 : 41, y);
+    const hs = this.el.parentNode.querySelector('.hs'),
+      hk = hs && hs.children[s.i];
+    if (hk && hs.scrollWidth > hs.clientWidth)
+      hs.scrollTo({
+        left: hk.offsetLeft - hs.clientWidth / 2 + 86,
+        behavior: this.sc.rm.matches ? 'auto' : 'smooth',
+      });
+    if (s.screen === 'build') {
+      sc.step = s.step;
+      sc.smoke = [];
+      sc.ts = performance.now();
+    }
+    if (s.screen === 'play' && s.fol) {
+      sc.fol = true;
+      sc.to.s = Math.max(0.75, sc.to.s * 1.9);
+      sc.to.pitch = 30;
+    }
+    sc.speed = s.screen === 'play' ? s.speed / 45 : 1;
+  }
+  go(o) {
+    this.setState(
+      (s) => ({ n: s.n + 1, ...o }),
+      () => this.aim(),
+    );
+  }
+  jump(k) {
+    const i = (k + CIRCUITS.length) % CIRCUITS.length;
+    if (i === this.state.i) return;
+    this.sc.change(CIRCUITS[i]);
+    this.wake();
+    this.setState((s) => ({ i, n: s.n + 1 }));
+    if (this.sc.rm.matches) setTimeout(() => this.aim(), 0);
+  }
+  stock(s = this.state) {
+    const o = {};
+    SETS.forEach((t) => {
+      if (s.sets[t.id]) for (const k in t.p) o[k] = (o[k] || 0) + t.p[k];
+    });
+    for (const k in s.extra) o[k] = Math.max(0, (o[k] || 0) + s.extra[k]);
+    return o;
+  }
+  lack(c, st) {
+    return Object.keys(c.need)
+      .map((k) => [k, c.need[k] - (st[k] || 0)])
+      .filter((q) => q[1] > 0);
+  }
+  runAsk(k) {
+    clearTimeout(this.tm);
+    const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ ask: k, think: fast ? 4 : 1 });
+    const f = () =>
+      this.setState(
+        (s) => ({ think: s.think + 1 }),
+        () => {
+          if (this.state.think < 4) this.tm = setTimeout(f, 850);
+        },
+      );
+    if (!fast) this.tm = setTimeout(f, 850);
+  }
+  runScan() {
+    clearTimeout(this.tm);
+    const done = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ scan: done ? 6 : 0 });
+    if (done) return;
+    const f = () =>
+      this.setState(
+        (s) => ({ scan: s.scan + 1 }),
+        () => {
+          if (this.state.scan < 6) this.tm = setTimeout(f, this.state.scan < 5 ? 330 : 500);
+        },
+      );
+    this.tm = setTimeout(f, 1100);
+  }
+  toot() {
+    this.sc.puff = 14;
+    this.wake();
+    try {
+      const A = (this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)()),
+        t = A.currentTime;
+      [
+        [0, 0.22],
+        [0.32, 0.55],
+      ].forEach(([a, l]) =>
+        [523, 659, 784].forEach((f) => {
+          const o = A.createOscillator(),
+            g = A.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f * 0.96, t + a);
+          o.frequency.linearRampToValueAtTime(f, t + a + 0.07);
+          g.gain.setValueAtTime(0, t + a);
+          g.gain.linearRampToValueAtTime(0.09, t + a + 0.04);
+          g.gain.linearRampToValueAtTime(0, t + a + l);
+          o.connect(g).connect(A.destination);
+          o.start(t + a);
+          o.stop(t + a + l);
+        }),
+      );
+    } catch {
+      /* son indisponible */
+    }
+  }
+  values() {
+    const s = this.state,
+      c = CIRCUITS[s.i],
+      st = this.stock(),
+      scr = s.screen,
+      lk = this.lack(c, st),
+      an = s.n % 2 ? 'ttA' : 'ttB',
+      nm = (k, n) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
+    const lay = (on, off) => ({
+      o: on ? 1 : 0,
+      t: on ? 'none' : off,
+      v: on ? 'visible' : 'hidden',
+      d: on ? '0s' : '.7s',
+    });
+    const tot = Object.values(st).reduce((a, b) => a + b, 0),
+      ok = CIRCUITS.filter((q) => !this.lack(q, st).length).length,
+      S = c.steps[Math.min(s.step, c.steps.length - 1)],
+      nav = ['home', 'claude', 'bac'].includes(scr),
+      ti = scr === 'bac' ? 1 : scr === 'claude' ? 2 : 0,
+      ans = CIRCUITS[ASKS[s.ask][1]],
+      M = MISSIONS[c.id][s.age],
+      CK = 'M5 13l4 4L19 7',
+      nk = Object.keys(c.need).length,
+      W = s.W,
+      H = s.H,
+      wd = W >= 740,
+      spK =
+        W >= 1000
+          ? Math.min((H - 40) / 560, (W * 0.56) / 390)
+          : wd
+            ? Math.min(W / 390, (H - 250) / 545)
+            : W / 390,
+      spX = W >= 1000 ? W * 0.03 : (W - 390 * spK) / 2,
+      spY = W >= 1000 ? (H - 600 * spK) / 2 : wd ? 0 : Math.min(0, (H - 844) * 0.4),
+      fst = { ...st };
+    FOUND.forEach(([k]) => {
+      fst[k] = (fst[k] || 0) + 1;
+    });
+    const nw = CIRCUITS.filter((q) => this.lack(q, st).length && !this.lack(q, fst).length);
+    return {
+      cv: this.cv,
+      c,
+      titleAnim: an,
+      sceneLabel: 'Circuit de train en bois : ' + c.flat,
+      home: lay(scr === 'home', 'translateY(-14px) scale(.98)'),
+      detail: lay(scr === 'detail', 'translateY(420px)'),
+      build: lay(scr === 'build', 'translateY(320px)'),
+      play: lay(scr === 'play', 'translateY(320px)'),
+      bac: lay(scr === 'bac' || scr === 'scan', 'translateY(60px)'),
+      claude: lay(scr === 'claude', 'translateY(60px)'),
+      scan: lay(scr === 'scan', 'translateY(120px)'),
+      splash: lay(scr === 'splash', 'translateY(-102%)'),
+      splashR: scr === 'splash' ? 0 : 120,
+      okBg: lk.length ? '#FF4A2B' : '#4CCB83',
+      okFg: INK,
+      okIcon: lk.length ? 'M12 5v8M12 19h.01' : CK,
+      okText:
+        lk.length > 2
+          ? 'Il manque ' + lk.reduce((a, q) => a + q[1], 0) + ' pièces'
+          : lk.length
+            ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
+            : 'Tu as toutes les pièces',
+      meta: c.pieces.length + ' rails, ' + c.metres.toFixed(1).replace('.', ',') + ' m, ' + c.age,
+      dots: CIRCUITS.map((_, k) => ({ w: k === s.i ? 28 : 8, o: k === s.i ? 1 : 0.35 })),
+      diceR: s.dice * 180,
+      rootH: '100dvh',
+      spK,
+      spX,
+      spY,
+      spB: W >= 1000 ? Math.round(H - spY - 484 * spK) + 'px' : '34px',
+      strip: CIRCUITS.map((q, k) => ({
+        n: q.flat,
+        bg: q.bg,
+        fg: q.fg,
+        vb: q.vb,
+        d: q.d,
+        w: q.lu ? 'LUPILU' : 'BRIO',
+        ok: this.lack(q, st).length ? 'Il manque des pièces' : 'Prêt à monter',
+        ring: k === s.i ? INK : 'transparent',
+        y: k === s.i ? -8 : 0,
+        cur: k === s.i,
+        go: () => this.jump(k),
+      })),
+      prev: () => this.jump(s.i - 1),
+      next: () => this.jump(s.i + 1),
+      shuffle: () => {
+        this.setState({ dice: s.dice + 1 });
+        this.jump(s.i + 1 + Math.floor(Math.random() * (CIRCUITS.length - 1)));
+      },
+      openDetail: () => this.go({ screen: 'detail' }),
+      goHome: () => this.go({ screen: 'home', view: '3d', fol: false }),
+      enter: () => {
+        this.sc.t0 = performance.now() + 420;
+        this.go({ screen: 'home' });
+      },
+      is3d: s.view === '3d',
+      isPlan: s.view === 'plan',
+      viewX: s.view === 'plan' ? 78 : 0,
+      v3: s.view === '3d' ? '#fff' : INK,
+      vp: s.view === 'plan' ? '#fff' : INK,
+      view3d: () => this.setState({ view: '3d' }, () => this.aim()),
+      viewPlan: () => this.setState({ view: 'plan' }, () => this.aim()),
+      isP: s.tab === 'p',
+      isM: s.tab === 'm',
+      tpC: s.tab === 'p' ? INK : '#6B5676',
+      tmC: s.tab === 'm' ? INK : '#6B5676',
+      tpB: s.tab === 'p' ? 4 : 0,
+      tmB: s.tab === 'm' ? 4 : 0,
+      tabP: () => this.setState({ tab: 'p' }),
+      tabM: () => this.setState({ tab: 'm' }),
+      need: Object.keys(c.need).map((k, i) => {
+        const q = c.need[k],
+          h = st[k] || 0;
+        return {
+          ...icon(k),
+          n: NAMES[k][q > 1 ? 1 : 0],
+          t: h >= q ? '× ' + q : h + ' sur ' + q,
+          bg: h >= q ? '#F5EFF8' : '#FFD5CC',
+          fg: INK,
+          dl: i * 0.05,
+          house: false,
+          rail: true,
+        };
+      }),
+      ages: ['2-3 ans', '4-5 ans', '6 ans et +'].map((n, i) => ({
+        n,
+        on: i === s.age,
+        bg: i === s.age ? INK : '#EFE7F4',
+        fg: i === s.age ? '#fff' : INK,
+        pick: () => this.setState({ age: i }),
+      })),
+      missAnim: ['ttA', 'ttB', 'ttUp'][s.age],
+      mTitle: M[0],
+      mText: M[1],
+      cols: s.W >= 1000 ? 3 : s.W >= 740 ? 6 : Math.min(3, nk),
+      cardH: nk > 3 && s.W < 740 ? 91 : nk > 3 || s.W >= 740 ? 116 : 190,
+      svgH: nk > 3 && s.W < 740 ? 32 : nk > 3 || s.W >= 740 ? 48 : 104,
+      btnBg: c.bg === YEL ? '#FF4A2B' : YEL,
+      playTitle: s.fol ? 0 : 1,
+      startBuild: () => this.go({ screen: 'build', step: 0 }),
+      buildLabel: lk.length ? 'Essayer le montage' : 'On construit',
+      prog: Math.round(((s.step + 1) / c.steps.length) * 96),
+      stepOf: s.step + 1 + ' sur ' + c.steps.length,
+      stepAnim: s.step % 2 ? 'ttA' : 'ttB',
+      st: {
+        ...icon(S.t, S.s),
+        q: '× ' + S.n,
+        n: NAMES[S.t][S.n > 1 ? 1 : 0],
+        h:
+          S.t === 'N'
+            ? 'Le train va grimper ou descendre'
+            : RAY[S.t]
+              ? S.s > 0
+                ? 'On tourne à gauche'
+                : 'On tourne à droite'
+              : S.t === 'H'
+                ? 'Deux voies vont se croiser ici'
+                : S.t === 'L'
+                  ? 'La voie se sépare en deux'
+                  : S.t === 'M'
+                    ? 'Les deux voies se rejoignent'
+                    : S.t === 'GA'
+                      ? 'Le bâtiment vers l’intérieur du circuit'
+                      : 'Tout droit',
+      },
+      stepBack: () => (s.step ? this.go({ step: s.step - 1 }) : this.go({ screen: 'detail' })),
+      nextLabel: s.step < c.steps.length - 1 ? "C'est posé" : 'Le train démarre !',
+      stepNext: () => {
+        if (s.step < c.steps.length - 1) return this.go({ step: s.step + 1 });
+        this.sc.t0 = -1e5;
+        this.sc.party();
+        this.go({ screen: 'play', speed: 45, fol: false });
+      },
+      playAnim: an,
+      speed: s.speed,
+      setSpeed: (e) => {
+        const v = +e.target.value;
+        this.sc.user = 1;
+        this.sc.speed = v / 45;
+        this.wake();
+        this.setState({ speed: v });
+      },
+      follow: () => this.setState({ fol: !s.fol }, () => this.aim()),
+      following: s.fol,
+      foBg: s.fol ? INK : '#EFE7F4',
+      foFg: s.fol ? '#fff' : INK,
+      foLabel: s.fol ? 'Vue entière' : 'Suivre le train',
+      whistle: () => this.toot(),
+      total: tot,
+      digits: String(tot)
+        .padStart(2, '0')
+        .split('')
+        .map((d) => ({ y: -112 * +d, col: '0\n1\n2\n3\n4\n5\n6\n7\n8\n9' })),
+      feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
+      sets: SETS.map((t) => {
+        const on = !!s.sets[t.id],
+          q = Object.values(t.p).reduce((a, b) => a + b, 0);
+        return {
+          n: t.n,
+          sub: t.id === 'gar' ? 'Quai avec 1 rail intégré, train jaune' : q + ' rails',
+          on,
+          bg: on ? '#FFC2E2' : '#F5EFF8',
+          tr: on ? INK : '#A996B4',
+          x: on ? 22 : 0,
+          flip: () => this.setState({ sets: { ...s.sets, [t.id]: on ? 0 : 1 } }),
+        };
+      }),
+      stock: Object.keys(NAMES).map((k) => ({
+        ...icon(k),
+        n: NAMES[k][1],
+        q: st[k] || 0,
+        lm: 'Retirer : ' + NAMES[k][0],
+        lp: 'Ajouter : ' + NAMES[k][0],
+        minus: () => {
+          if (st[k] > 0) this.setState({ extra: { ...s.extra, [k]: (s.extra[k] || 0) - 1 } });
+        },
+        plus: () => this.setState({ extra: { ...s.extra, [k]: (s.extra[k] || 0) + 1 } }),
+      })),
+      openScan: () => {
+        this.go({ screen: 'scan' });
+        this.runScan();
+      },
+      closeScan: () => {
+        clearTimeout(this.tm);
+        this.go({ screen: 'bac' });
+      },
+      scanning: s.scan < 6,
+      scanBtn: s.scan < 6 ? 0.35 : 1,
+      scanAnim: s.scan < 6 ? 'ttB' : 'ttA',
+      scanTitle: s.scan < 6 ? 'Je regarde…' : '5 rails trouvés',
+      scanText:
+        s.scan < 6
+          ? 'Pose les rails à plat, sans les empiler.'
+          : nw.length
+            ? 'Avec eux, ' + nw[0].flat + ' devient possible.'
+            : 'Ils rejoignent ton bac.',
+      found: FOUND.map(([k, x, y, r], i) => ({ ...icon(k), x, y, r, n: NAMES[k][0], on: s.scan > i })),
+      addFound: () => {
+        const e = { ...s.extra };
+        FOUND.forEach(([k]) => {
+          e[k] = (e[k] || 0) + 1;
+        });
+        this.go({ screen: 'bac', extra: e });
+      },
+      asks: ASKS.map(([q], i) => ({
+        q,
+        on: i === s.ask,
+        bg: i === s.ask ? '#fff' : '#1B25C4',
+        fg: i === s.ask ? INK : '#fff',
+        pick: () => this.runAsk(i),
+      })),
+      thinks: [
+        'Claude lit ton bac : ' + tot + ' rails',
+        'Il assemble : ' + ans.pieces.length + ' rails',
+        'Tortillard vérifie que la boucle se referme',
+      ]
+        .slice(0, s.think)
+        .map((t, i) => ({
+          s: t,
+          bg: s.think > i + 1 ? '#4CCB83' : '#FFD02E',
+          ic: s.think > i + 1 ? CK : 'M6 12h.01M12 12h.01M18 12h.01',
+          an: s.think > i + 1 ? 'none' : 'ttDot .6s infinite',
+        })),
+      answered: s.think > 3,
+      ans,
+      openAnswer: () => {
+        this.sc.load(ans);
+        this.go({ i: ASKS[s.ask][1], screen: 'detail' });
+      },
+      navT: nav ? 'none' : wd ? 'translateY(-120px)' : 'translateY(110px)',
+      navV: nav ? 'visible' : 'hidden',
+      navD: nav ? '0s' : '.6s',
+      navX: ti * 111.5,
+      tabs: [
+        ['Circuits', 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
+        ['Mon bac', 'M3 9h18l-2 11H5zM8 9V5h8v4', 'bac'],
+        ['Claude', 'M4 5h16v11h-9l-5 4v-4H4z', 'claude'],
+      ].map(([n, ic, k], i) => ({
+        n,
+        ic,
+        fg: i === ti ? '#fff' : INK,
+        cur: i === ti ? 'page' : 'false',
+        go: () => {
+          if (k === scr) return;
+          this.go({ screen: k });
+          if (k === 'claude') this.runAsk(s.ask);
+        },
+      })),
+      cars: [
+        [46, YEL, 46.8],
+        [40, '#8FD3FF', 44.4],
+        [40, PINK, 42],
+      ].map(([w, k, at], i) => ({ w, c: k, at, dl: -4.6 + i * 0.27 })),
+      down: (e) => {
+        this.px = e.clientX;
+        this.py = e.clientY;
+        this.sx = e.clientX;
+        this.sc.held = 1;
+        this.wake();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* pointeur déjà relâché */
+        }
+      },
+      move: (e) => {
+        if (!this.sc.held) return;
+        const dx = e.clientX - this.px,
+          dy = e.clientY - this.py;
+        this.px = e.clientX;
+        this.py = e.clientY;
+        if (scr === 'home') {
+          if (!this.sc.out) this.sc.drag += dx * 0.8;
+        } else {
+          this.sc.orbit -= dx * 0.5;
+          if (!(scr === 'detail' && s.view === 'plan')) this.sc.tilt += dy * 0.3;
+        }
+        this.wake();
+      },
+      up: (e) => {
+        if (!this.sc.held) return;
+        this.sc.held = 0;
+        const d = e.clientX - this.sx;
+        if (scr === 'home' && Math.abs(d) > 45) this.jump(s.i + (d < 0 ? 1 : -1));
+      },
+    };
+  }
+  render() {
+    return <View v={this.values()} />;
+  }
+}
