@@ -583,6 +583,13 @@ a:hover {
   background-color: var(--blanc);
   color: var(--encre);
 }
+.ht .saison {
+  display: inline-grid;
+  width: 46px;
+  height: 46px;
+  margin: 0 0 0 8px;
+  vertical-align: middle;
+}
 .esp {
   margin: 4px 0 0;
   font-size: 14px;

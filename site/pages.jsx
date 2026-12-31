@@ -415,8 +415,9 @@ function Mentions({ mentions: m, ...p }) {
       <h2>Ce qui reste sur ton appareil</h2>
       <p>
         Ton bac, tes trains avec leurs photos et les circuits que tu construis ou inventes sont enregistrés
-        dans le navigateur de ton appareil. {NOM} ne les envoie pas au serveur. L’application y garde aussi
-        une copie de ses propres fichiers, pour marcher sans connexion.
+        dans le navigateur de ton appareil. {NOM} ne les envoie pas au serveur. Un circuit que tu as construit
+        ne quitte ton appareil que si tu le partages toi-même, et le partage ne contient ni ton bac ni tes
+        trains. L’application y garde aussi une copie de ses propres fichiers, pour marcher sans connexion.
       </p>
       <p>
         Cet enregistrement sert seulement à faire marcher l’application. Il n’y a ni cookie, ni mesure

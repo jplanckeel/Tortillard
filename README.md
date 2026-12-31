@@ -71,6 +71,9 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | `src/Atelier.jsx`      | écran pour construire son propre circuit                      |
 | `src/Invention.jsx`    | écran pour inventer un circuit, recherche dans un worker      |
 | `src/scene.js`         | scène en relief et train, dessinés sur un canvas              |
+| `src/decor.js`         | place des décors dans les vides du circuit                    |
+| `src/vie.js`           | canards, véhicules, maisons, bonshommes, neige et feuilles    |
+| `src/saisons.js`       | saison du jour, couleurs, coups de vent                       |
 | `src/App.jsx`          | état de l'application et actions                              |
 | `src/View.jsx`         | écrans principaux                                             |
 | `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
@@ -100,6 +103,8 @@ Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « M
 À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
 
 « Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont ni accessoires ni pièces de `shared/extensions.js`.
+
+Les décors vivent et suivent la saison du jour (dates de l'hémisphère nord) : fleurs, pétales et canetons au printemps, papillons et marchand de glaces en été, feuilles et tracteur en automne, neige, mare gelée et chasse-neige en hiver. Le bouton à côté de l'état du bac montre les autres saisons, sans rien enregistrer. Ces décors n'entrent pas dans les pièces à avoir : ils disparaissent sur le plan et pendant le montage. Si l'appareil demande moins de mouvements, rien ne bouge.
 
 L'atelier (« Construire ») sert à créer son propre circuit avec les rails du bac : on touche ou on glisse un rail, il se raccroche au bout de la voie. Il signale les rails qui se chevauchent, dit s'il manque des pièces et peut fermer la boucle ou relier une voie avec les rails qui restent. Les circuits enregistrés rejoignent les autres : relief, montage, trains, missions et impression.
 
