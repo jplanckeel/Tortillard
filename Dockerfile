@@ -3,14 +3,15 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Adresse publique du site, par exemple https://exemple.fr : sert au plan du site et aux liens de partage.
-ARG SITE_URL=
-# Mentions légales, voir README « Mentions légales ».
-ARG HEBERGEUR_NOM=
-ARG HEBERGEUR_ADRESSE=
-ARG HEBERGEUR_TEL=
-ARG CONTACT=
-ARG JOURNAUX_JOURS=
+# Réglages du site en ligne. Ils sont ici, et pas seulement dans compose.yaml, car le déploiement
+# automatique construit cette image directement. Adresse publique : plan du site et liens de partage.
+ARG SITE_URL=https://tortillard.app
+# Mentions légales, affichées sur le site. Ne jamais y mettre l'identité de l'éditeur : le dépôt est public.
+ARG HEBERGEUR_NOM="HOSTINGER INTERNATIONAL LIMITED"
+ARG HEBERGEUR_ADRESSE="61 Lordou Vironos str., 6023 Larnaca, Chypre"
+ARG HEBERGEUR_TEL="+370 645 03378 (HOSTINGER operations, UAB, société du groupe)"
+ARG CONTACT=contact@tortillard.app
+ARG JOURNAUX_JOURS=1
 RUN SITE_URL="$SITE_URL" HEBERGEUR_NOM="$HEBERGEUR_NOM" \
   HEBERGEUR_ADRESSE="$HEBERGEUR_ADRESSE" \
   HEBERGEUR_TEL="$HEBERGEUR_TEL" \

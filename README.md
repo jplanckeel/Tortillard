@@ -43,19 +43,21 @@ Le bouton « Partager » d'un circuit envoie un lien, sans compte ni serveur. Un
 
 Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
 
-L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
+L'adresse publique est `https://tortillard.app`, réglée dans le `Dockerfile` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
 
 ## Mentions légales
 
-Le build écrit `/mentions-legales/`, liée en bas de chaque page publique et de « Mon bac ». Le dépôt étant public, les informations de l'éditeur n'y sont pas : elles se mettent dans un fichier `.env` à côté de `compose.yaml`. Tant qu'il en manque une, la page affiche « À compléter » et le build le signale.
+Le build écrit `/mentions-legales/`, liée en bas de chaque page publique et de « Mon bac ». Ses informations sont des arguments du `Dockerfile`. Pour héberger le site ailleurs, les changer là, ou dans un fichier `.env` à côté de `compose.yaml` si on lance `docker compose`. S'il en manque une, la page affiche « À compléter » et le build le signale, par exemple avec `npm run build` seul.
 
-```sh
-HEBERGEUR_NOM="Nom de la société"
-HEBERGEUR_ADRESSE="Adresse complète"
-HEBERGEUR_TEL="Numéro de téléphone"
-CONTACT="adresse@exemple.fr"
-JOURNAUX_JOURS=30   # durée de garde des journaux du reverse proxy, 0 s'il n'en tient pas
-```
+| Argument            | Contenu                                                             |
+| ------------------- | ------------------------------------------------------------------- |
+| `HEBERGEUR_NOM`     | société qui héberge le site                                         |
+| `HEBERGEUR_ADRESSE` | son adresse                                                         |
+| `HEBERGEUR_TEL`     | son téléphone                                                       |
+| `CONTACT`           | adresse e-mail publique du site                                     |
+| `JOURNAUX_JOURS`    | jours de garde des journaux du reverse proxy, 0 s'il n'en tient pas |
+
+L'adresse de Hostinger vient de ses conditions d'utilisation. Hostinger n'a pas de téléphone pour ses clients : le numéro est celui de sa société d'enregistrement de domaines, sur sa page « Registrar information » (relevé le 31 décembre 2026).
 
 Le conteneur ne tient pas de journal des visites, mais le reverse proxy placé devant peut en tenir un.
 
