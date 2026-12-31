@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import Galerie from './Galerie.jsx';
 import Impression from './Impression.jsx';
+import Installation, { BoutonInstaller } from './Installation.jsx';
 import Occasion from './Occasion.jsx';
 import Trains, { Aiguilleur } from './Trains.jsx';
 
@@ -1034,6 +1035,7 @@ function Bac({ v }) {
           </svg>
           Essayer la photo du bac (démo)
         </button>
+        <BoutonInstaller installer={v.installer} />
       </div>
       <div
         className="b2 sc"
@@ -1576,6 +1578,7 @@ function Ouverture({ v }) {
         >
           C'est parti
         </button>
+        <BoutonInstaller installer={v.installer} />
       </div>
     </section>
   );
@@ -1638,6 +1641,8 @@ export default function View({ v }) {
 
       {v.print && <Impression v={v} />}
       {v.galerie && <Galerie v={v.galerie} />}
+
+      {v.aideInst && <Installation {...v.aideInst} />}
     </div>
   );
 }
