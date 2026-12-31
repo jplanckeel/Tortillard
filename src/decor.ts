@@ -119,16 +119,17 @@ export function obstacles(c: Circuit): Disque[] {
         lv,
       ),
     );
-    if (a.t === 'GR') o.push([...repere(a.sur)(0, -86 * a.s), 18]);
   });
   (c.towers || []).forEach(([x, y, w]) => o.push([x, y, w * 0.71]));
   return o;
 }
 
-// `station` : la famille a une station essence, posée au bord de la route.
-export function decorer(source: Circuit, station = false): Decor {
+// `veut` : la famille a une station essence, posée au bord de la route.
+export function decorer(source: Circuit, veut = false): Decor {
   // Le résultat est gardé sur le circuit lui-même.
-  const c: Circuit & { decor?: Decor } = source;
+  const c: Circuit & { decor?: Decor } = source,
+    // Une station essence déjà posée dans le circuit suffit.
+    station = veut && !c.acc.some((a) => a.t === 'SE');
   if (c.decor?.station === station) return c.decor;
   const des = hasard(c.id || c.flat),
     fond = obstacles(c),

@@ -1,11 +1,13 @@
 // Atelier : construire son propre circuit, rail par rail.
 // Un circuit est une liste de rails { t: genre, s: sens (1 gauche, -1 droite), b: voie partant de l'aiguillage }.
+// `a` : [genre, côté] du bâtiment ou de l'accessoire posé contre ce rail. Il suit son rail.
 // Un rail se désigne par son rang [i], ou [i, j] pour le rail j de la voie qui part de l'aiguillage i.
 import { MISSIONS_PERSO, RAD, RAY, dim } from './data.ts';
 import { TONS } from './circuits.ts';
-import { conflits } from './controle.ts';
-import { HAUT, arrivee, build, depart, place } from './geometry.ts';
+import { conflits, genes } from './controle.ts';
+import { AU_BOUT, HAUT, PERCHES, TRAVERSES, arrivee, build, depart, place } from './geometry.ts';
 import type {
+  Appui,
   Circuit,
   Code,
   Curseur,
@@ -16,6 +18,7 @@ import type {
   Pose,
   Quantites,
   Rail,
+  RailPose,
   Ref,
   Voie,
 } from './types.ts';
@@ -39,6 +42,7 @@ export interface Analyse {
   fin: Curseur;
   fautes: number[];
   rouges: string[];
+  gene: string[];
   bon: boolean;
   bouts: Bout[];
   aig: Aiguillage[];
@@ -52,6 +56,19 @@ export const POSABLES = [
 const JEU = 20, // jeu admis pour refermer, le même que pour les circuits de l'application
   PLATS = ['D', 'A', 'A1', 'A2', 'E', 'E1', 'GA', 'P', 'PN', 'PN1', 'D4', 'A3', 'BU'],
   EN_HAUTEUR = ['D', 'A', 'A1', 'A2', 'E', 'E1', 'N', 'VI', 'D4', 'A3'];
+// Bâtiments et accessoires, dans l'ordre de la palette.
+export const BATIMENTS = [
+  ...['RO', 'QC', 'GR', 'PW', 'GB', 'PO', 'TU', 'GG', 'RB', 'TQ', 'SI', 'CA', 'PG', 'PK', 'SE', 'ET'],
+  ...['PS', 'PA', 'PC', 'PX', 'BA', 'EN', 'SS', 'FU', 'AV', 'FE', 'VO', 'DN', 'TE', 'RV', 'DI'],
+];
+// Rails contre lesquels un bâtiment peut se poser. Les autres ont déjà un décor, une pente ou une branche.
+const PORTEURS = ['D', 'A', 'A1', 'A2', 'E', 'E1', 'D4', 'A3'],
+  DROITS = ['D', 'A', 'A1', 'D4'];
+export const porte = (t: Code, p: { t: Code }, z = 0) => {
+  if (!PORTEURS.includes(p.t)) return false;
+  if (PERCHES.includes(t)) return z > 0 && (t === 'PC' ? !!RAY[p.t] : ['D', 'A', 'D4'].includes(p.t));
+  return !z && (!TRAVERSES.includes(t) || DROITS.includes(p.t));
+};
 export const aiguillage = (t: Code) => depart(t) || arrivee(t);
 export const orientable = (t: Code) => !!RAY[t] || aiguillage(t);
 const cap = (h: number) => ((Math.round(h / RAD / 45) % 8) + 8) % 8;
@@ -59,7 +76,14 @@ const loin = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.
 
 // Garde seulement ce que l'atelier sait poser, par exemple en relisant la mémoire de l'appareil.
 export const nettoyer = (m: unknown): Rail[] => {
-  const rail = (p: Partial<Rail>): Rail => ({ t: p.t!, s: p.s === -1 ? -1 : 1 });
+  const rail = (p: Partial<Rail>): Rail => {
+    const [t, s]: Partial<Appui> = Array.isArray(p.a) ? p.a : [];
+    return {
+      t: p.t!,
+      s: p.s === -1 ? -1 : 1,
+      ...(BATIMENTS.includes(t!) && PORTEURS.includes(p.t!) && { a: [t!, s === -1 ? -1 : 1] }),
+    };
+  };
   return (Array.isArray(m) ? (m as Rail[]) : [])
     .filter((p) => p && POSABLES.includes(p.t) && p.t !== 'BU')
     .map((p) =>
@@ -84,7 +108,7 @@ function poser(m: Rail[], lu: number) {
     const z = p.t === 'N' ? (k.z ? 0 : HAUT) : k.z,
       h = k.h,
       q = place(p.t, p.s, z, k);
-    seq.push([p.t, p.s, z, [i]]);
+    seq.push([p.t, p.s, z, [i], p.a]);
     if (p.t === 'H') croix.push({ l: q.lines[1] });
     if (aiguillage(p.t)) {
       const d = depart(p.t),
@@ -105,7 +129,7 @@ function poser(m: Rail[], lu: number) {
   });
   const sides: Voie[] = [],
     rang = (a: Aiguillage) => aig.filter((q) => q.d === a.d).indexOf(a),
-    voie = (a: Aiguillage) => a.b.map((r, j): Etape => [r.t, r.s, 0, [a.i, j]]),
+    voie = (a: Aiguillage) => a.b.map((r, j): Etape => [r.t, r.s, 0, [a.i, j], r.a]),
     touche = (a: Aiguillage, o: Aiguillage) =>
       !o.b.length && !o.joint && loin(a.fin, o.port) <= JEU && cap(a.fin.h) === (cap(o.port.h) + 4) % 8;
   aig
@@ -122,7 +146,7 @@ function poser(m: Rail[], lu: number) {
           vers: rang(a),
           seq: voie(a)
             .reverse()
-            .map(([t, s, z, r]): Etape => [t, -s!, z, r]),
+            .map(([t, s, z, r, b]): Etape => [t, -s!, z, r, b && [b[0], -b[1]]]),
         });
     });
   const gap = Math.hypot(k.x, k.y),
@@ -152,6 +176,7 @@ export function analyser(m: Rail[]): Analyse {
       c: null,
       bouts: [{ x: 0, y: 0, h: 0, z: 0, voie: null }],
       rouges: [],
+      gene: [],
       fautes: [],
       ferme: false,
       gap: 0,
@@ -169,6 +194,8 @@ export function analyser(m: Rail[]): Analyse {
       trees: [],
     }),
     { rails, piles } = conflits(c),
+    malPoses = c.acc.filter((q) => !porte(q.t, q.sur, q.sur.lines[0][0][2])),
+    genants = genes(c).flatMap(([k, sorte, i]) => (sorte === 'acc' ? [c.acc[k], c.acc[i]] : [c.acc[k]])),
     ref = (i: number) => c.pieces[i].ref!.join(),
     rouges = new Set([...rails.flat().map(ref), ...piles.map((q) => ref(q[1])), ...p.fautes.map(String)]);
   return {
@@ -178,11 +205,15 @@ export function analyser(m: Rail[]): Analyse {
     fin: p.fin,
     fautes: p.fautes,
     rouges: [...rouges],
-    bon: p.ferme && !rouges.size,
+    // Rails dont le bâtiment gêne quelque chose ou n'est pas à la bonne hauteur.
+    gene: [...new Set([...malPoses, ...genants].map((q) => q.sur.ref!.join()))],
+    bon: p.ferme && !rouges.size && !malPoses.length && !genants.length,
     // `voie` : null pour la boucle, sinon le rang de l'aiguillage d'où part la voie.
     bouts: [
       ...(p.ferme ? [] : [{ ...p.fin, voie: null }]),
-      ...p.aig.filter((a) => !a.joint && a.b.at(-1)?.t !== 'BU').map((a) => ({ ...a.fin, voie: a.i })),
+      ...p.aig
+        .filter((a) => !a.joint && a.b.at(-1)?.t !== 'BU' && !AU_BOUT.includes(a.b.at(-1)?.a?.[0] ?? ''))
+        .map((a) => ({ ...a.fin, voie: a.i })),
     ],
     aig: p.aig,
   };
@@ -213,9 +244,44 @@ export const tourner = (m: Rail[], [i, j]: Ref): Rail[] => {
 };
 export const compter = (m: Rail[]): Quantites => {
   const o: Quantites = {};
-  m.flatMap((p) => [p, ...(p.b || [])]).forEach((p) => (o[p.t] = (o[p.t] || 0) + 1));
+  m.flatMap((p) => [p, ...(p.b || [])])
+    .flatMap((p) => (p.a ? [p.t, p.a[0]] : [p.t]))
+    .forEach((t) => (o[t] = (o[t] || 0) + 1));
   return o;
 };
+// Pose un bâtiment contre un rail, ou le retire si `a` est vide.
+export const batir = (m: Rail[], [i, j]: Ref, a?: Appui): Rail[] => {
+  const f = (p: Rail) => {
+    const q = { ...p, a };
+    if (!a) delete q.a;
+    return q;
+  };
+  return j == null ? m.with(i, f(m[i])) : dans(m, i, (b) => b.with(j, f(b[j])));
+};
+// Toutes les places du circuit pour ce bâtiment, dans l'ordre des rangs donnés : [nouvelle liste, rang du rail].
+// `depuis` : rail où l'on commence à chercher. Sans lui, on part du dernier rail posé.
+export function placer(
+  m: Rail[],
+  t: Code,
+  { depuis, seul, s = 1 }: { depuis?: Ref | null; seul?: boolean; s?: number } = {},
+): { m: Rail[]; ref: Ref } | null {
+  const a = analyser(m);
+  if (!a.c) return null;
+  const l = a.c.pieces.filter((p) => !p.a && porte(t, p, p.lines[0][0][2])),
+    but = depuis && a.c.pieces.find((p) => p.ref!.join() === depuis.join()),
+    fin = but ? but.lines[0].at(-1)! : a.bouts[0] ? [a.bouts[0].x, a.bouts[0].y] : null,
+    ecart = (p: RailPose) =>
+      (p === but ? -1e4 : 0) -
+      // Un dépôt va d'abord au bout d'une voie de garage.
+      (!but && p.bout && AU_BOUT.includes(t) ? 1e4 : 0) +
+      (fin ? Math.min(...p.lines[0].map((q) => Math.hypot(q[0] - fin[0], q[1] - fin[1]))) : 0);
+  for (const p of seul ? l.filter((q) => q === but) : l.sort((p, q) => ecart(p) - ecart(q)))
+    for (const cote of [s, -s]) {
+      const n = batir(m, p.ref!, [t, cote]);
+      if (analyser(n).gene.length <= a.gene.length) return { m: n, ref: p.ref! };
+    }
+  return null;
+}
 
 // Cherche les suites de rails les plus courtes entre deux positions, en partant des deux côtés à la fois.
 const SUITES = ['D', 'A', 'A1', 'E', 'E1', 'A2', 'D4', 'A3'];
@@ -354,7 +420,7 @@ export function versCircuit({ id, nom, ton, m, inv }: Perso): Circuit | null {
     missions: MISSIONS_PERSO,
     ...{ bg, fg, rug, rug2, loco },
     lu: p.lu,
-    seq: p.seq.map((q) => q.slice(0, 3) as Etape),
+    seq: p.seq.map(([t, s, z, , b]): Etape => (b ? [t, s, z, null, b] : [t, s, z])),
     sides: p.sides,
   });
 }

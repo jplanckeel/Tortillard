@@ -1,6 +1,6 @@
 // Contrôles de montage réel : rails qui se chevauchent, piles et accessoires mal placés, croisements ratés.
-import { EMPRISE, coins, repere } from './geometry.ts';
-import type { Accessoire, Ligne, Point, Pose, RailBrut } from './types.ts';
+import { EMPRISE, PERCHES, TRAVERSES, coins, reperer, repere } from './geometry.ts';
+import type { Code, Ligne, Point, Pose, RailBrut } from './types.ts';
 
 const ecart = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const points = (p: RailBrut): Ligne =>
@@ -39,6 +39,64 @@ export function conflits(c: Pose, pts = c.pieces.map(points)) {
   );
   return { rails, piles };
 }
+// Deux surfaces convexes se recouvrent de plus de `jeu` mm.
+const recouvre = (A: Point[], B: Point[], jeu: number) =>
+  [A, B].every((q) =>
+    q.every((a, i) => {
+      const b = q[(i + 1) % q.length],
+        d = ecart(a, b) || 1,
+        n = [(b[1] - a[1]) / d, (a[0] - b[0]) / d],
+        [u, v] = [A, B].map((l) => l.map((p) => p[0] * n[0] + p[1] * n[1]));
+      return Math.min(Math.max(...u) - Math.min(...v), Math.max(...v) - Math.min(...u)) > jeu;
+    }),
+  );
+// Place prise à côté de leur voie par les rails qui portent déjà un décor.
+const DECORS: Record<Code, [u0: number, u1: number, v0: number, v1: number]> = {
+  GA: [-107, 107, 24, 230],
+  P: [-50, 50, -72, 72],
+  PN: [-50, 50, -40, 40],
+  PN1: [-50, 50, -40, 40],
+  PL: [-130, 130, -46, 46],
+};
+const surface = (p: RailBrut) => {
+  const [u0, u1, v0, v1] = DECORS[p.t],
+    W = repere(p);
+  return [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
+};
+// Accessoires mal placés : [rang de l'accessoire, ce qu'il gêne, rang du gêné].
+export type Gene = [acc: number, sorte: 'rail' | 'pile' | 'acc', rang: number];
+export function genes(c: Pose, pts = c.pieces.map(points)) {
+  const o: Gene[] = [],
+    sols = c.acc.map(coins);
+  c.acc.forEach((a, k) => {
+    const W = reperer(a),
+      m = W(0, 0),
+      [ex, ey] = [W(1, 0), W(0, 1)].map((q) => [q[0] - m[0], q[1] - m[1]]),
+      [u0, u1, v0, v1] = EMPRISE[a.t],
+      perche = PERCHES.includes(a.t),
+      // Le train traverse un tunnel : le rail d'avant et celui d'après peuvent y entrer, bien droits.
+      passe = TRAVERSES.includes(a.t) || perche ? 9 : -1,
+      dedans = (q: Point, r: number) => {
+        const [x, y] = [q[0] - m[0], q[1] - m[1]],
+          u = x * ex[0] + y * ex[1],
+          v = x * ey[0] + y * ey[1];
+        return u > u0 - r && u < u1 + r && v > v0 - r && v < v1 + r && Math.abs(v) > passe;
+      };
+    c.pieces.forEach((p, i) => {
+      if (p === a.sur) return;
+      if (pts[i].some((q) => (!perche || q[2] > 45) && dedans(q, 21))) o.push([k, 'rail', i]);
+      else if (!perche && DECORS[p.t] && recouvre(sols[k], surface(p), 5)) o.push([k, 'rail', i]);
+    });
+    if (!perche)
+      c.piles.forEach((q, i) => {
+        if (dedans(q, 12)) o.push([k, 'pile', i]);
+      });
+    c.acc.forEach((b, i) => {
+      if (i > k && perche === PERCHES.includes(b.t) && recouvre(sols[k], sols[i], 5)) o.push([k, 'acc', i]);
+    });
+  });
+  return o;
+}
 export function defauts(c: Pose): string[] {
   const pts = c.pieces.map(points),
     nom = (i: number) => `${c.pieces[i].t} n° ${i + 1}`,
@@ -46,26 +104,11 @@ export function defauts(c: Pose): string[] {
     o = [
       ...rails.map(([i, j]) => `${nom(i)} touche ${nom(j)}`),
       ...piles.map(([k, i]) => `la pile ${k + 1} est sur ${nom(i)}`),
+      ...genes(c, pts).map(
+        ([k, sorte, i]) =>
+          `${c.acc[k].t} gêne ${sorte === 'rail' ? nom(i) : sorte === 'pile' ? `la pile ${i + 1}` : c.acc[i].t}`,
+      ),
     ];
-  const dedans = (a: Accessoire, q: Point, marge: number) => {
-    const W = repere(a.sur),
-      m = W(0, 0),
-      ex = W(1, 0),
-      ey = W(0, 1),
-      u = (q[0] - m[0]) * (ex[0] - m[0]) + (q[1] - m[1]) * (ex[1] - m[1]),
-      v = ((q[0] - m[0]) * (ey[0] - m[0]) + (q[1] - m[1]) * (ey[1] - m[1])) * a.s,
-      [u0, u1, v0, v1] = EMPRISE[a.t];
-    return u > u0 - marge && u < u1 + marge && v > v0 - marge && v < v1 + marge;
-  };
-  c.acc.forEach((a, k) => {
-    c.pieces.forEach((p, i) => {
-      if (p !== a.sur && pts[i].some((q) => dedans(a, q, 21))) o.push(`${a.t} gêne ${nom(i)}`);
-    });
-    c.acc.slice(k + 1).forEach((b) => {
-      if ([...coins(b), repere(b.sur)(0, 90 * b.s)].some((q) => dedans(a, q, 5)))
-        o.push(`${a.t} gêne ${b.t}`);
-    });
-  });
   // Le second passage d'un croisement doit tomber sur un croisement déjà posé, à angle droit.
   c.posees
     .filter((p) => p.t === 'h')

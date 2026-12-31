@@ -30,6 +30,7 @@ const LIENS: [hash: string, nom: string, rails: number][] = [
   ['#nom=Huit+de+L%C3%A9o&ton=rose&rails=H.A.E.E.E.E.E.E.A.A.Ed.Ed.Ed.Ed.Ed.Ed.A', 'Huit de Léo', 17],
   ['#nom=Pont&ton=vert&inv=1&rails=N.A.N.E.E.E.E.D.A.D.E.E.E.E', 'Pont', 14],
   ['#nom=Gare&ton=jaune&rails=Ld%2CE%2CE.A.A.Md.E.E.E.E.D.A.D.E.E.E.E'.replaceAll('%2C', ','), 'Gare', 15],
+  ['#nom=D%C3%A9p%C3%B4t&ton=bleu&rails=D*ROd.D.E.E.E.E.D*TU.D.E.E.E.E', 'Dépôt', 12],
 ];
 for (const [hash, nom, rails] of LIENS)
   test(`le lien déjà envoyé s’ouvre : ${nom}`, () => {

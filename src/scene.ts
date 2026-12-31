@@ -1,5 +1,6 @@
 // Scène en relief dessinée sur un canvas 2D.
-import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.ts';
+import { DESSINES, batiment } from './batiments.ts';
+import { INK, PINK, RAD, RED, YEL } from '../shared/data.ts';
 import { berge, circ, mix, repere, rr, HAUT, type Repere } from '../shared/geometry.ts';
 import { facettes, longueur, rame, type Attelee, type Dessinable } from './modeles.ts';
 import type { Accessoire, Circuit, Point, RailPose, XY, XYZ } from '../shared/types.ts';
@@ -671,6 +672,7 @@ export class Scene {
     const R = repere(a.sur),
       W = (u: number, v: number) => R(u, v * a.s);
     if (a.t === 'TU') return this.tunnel(R, out);
+    if (DESSINES.includes(a.t)) return batiment(this, a, out);
     const box = (...[u0, u1, v0, v1, h0, h1, c, k = 1]: [...Pave, k?: number]) => {
         const q = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)],
           pts = a.s > 0 ? q : [...q].reverse(),
@@ -687,14 +689,6 @@ export class Scene {
       face = this.P(W(0, 0))[2] < this.P(W(0, 100))[2],
       porte = (u0: number, u1: number, v: number, h: number, c: string, bas = 0) =>
         face && box(u0, u1, v - 3, v + 1, bas, h, c);
-    if (a.t === 'GR') {
-      [-34, 34].forEach((u) => [-36, 36].forEach((v) => box(u - 5, u + 5, v - 5, v + 5, 0, 104, YEL)));
-      box(-42, 42, -44, 44, 104, 114, YEL);
-      box(-16, 16, -16, 16, 114, 140, BLUE);
-      box(-5, 5, -96, 60, 140, 150, RED);
-      box(-2, 2, -88, -84, 84, 140, INK);
-      return box(-14, 14, -98, -74, 58, 84, '#8FD3FF');
-    }
     if (a.t === 'SI') {
       box(-5, 5, 37, 47, 0, 74, INK);
       box(-9, 9, 33, 51, 74, 112, '#54306A');
@@ -1029,7 +1023,7 @@ export class Scene {
         this.onnez && this.onnez(nez);
       }
     } else this.trains.forEach((t) => (t.v = 0));
-    const tunnels = c.acc.filter((a) => a.t === 'TU').map((a) => repere(a.sur)(0, 0)),
+    const tunnels = c.acc.filter((a) => a.t === 'TU' || a.t === 'GG').map((a) => repere(a.sur)(0, 0)),
       couvert = (p: Point) => tunnels.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 84);
     const cars: Caisse[] = [],
       fumee: [TrainPose, Caisse][] = [];
@@ -1062,7 +1056,7 @@ export class Scene {
     // Ombre portée sur la voie à l'intérieur des tunnels.
     if (deco > 0 && !this.out)
       c.acc.forEach((a) => {
-        if (a.t !== 'TU' || (step != null && a.st > step)) return;
+        if ((a.t !== 'TU' && a.t !== 'GG') || (step != null && a.st > step)) return;
         const W = repere(a.sur);
         x.globalAlpha = 0.6 * deco;
         x.fillStyle = INK;

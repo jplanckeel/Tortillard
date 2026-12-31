@@ -13,10 +13,13 @@ export type Quantites = Record<Code, number>;
 // Rang d'un rail de l'atelier : [i] sur la boucle, [i, j] sur la voie qui part de l'aiguillage i.
 export type Ref = number[];
 
-// Rail d'un circuit de la famille. `s` : 1 gauche, -1 droite. `b` : voie qui part d'un aiguillage.
+// Bâtiment ou accessoire posé contre un rail. `cote` : 1 gauche, -1 droite.
+export type Appui = [t: Code, cote: number];
+// Rail d'un circuit de la famille. `s` : 1 gauche, -1 droite. `a` : son bâtiment. `b` : voie qui part d'un aiguillage.
 export interface Rail {
   t: Code;
   s: number;
+  a?: Appui;
   b?: Rail[];
 }
 // Circuit construit, inventé ou reçu, tel qu'il est enregistré sur l'appareil.
@@ -28,8 +31,8 @@ export interface Perso {
   inv?: boolean;
 }
 
-// Une étape de la suite d'un circuit : [pièce, sens, altitude de fin, rang dans l'atelier].
-export type Etape = [t: Code, s?: number, z?: number, ref?: Ref];
+// Une étape de la suite d'un circuit : [pièce, sens, altitude de fin, rang dans l'atelier, bâtiment].
+export type Etape = [t: Code, s?: number, z?: number, ref?: Ref | null, a?: Appui];
 export interface Voie {
   de?: number;
   vers?: number;
@@ -75,7 +78,9 @@ export interface RailBrut {
   lines: Ligne[];
 }
 export interface RailPose extends RailBrut {
-  ref?: Ref;
+  ref?: Ref | null;
+  a?: Appui;
+  bout?: boolean; // dernier rail d'une voie de garage
   hi: boolean; // entièrement en hauteur
   out: Ligne[]; // contours
   gr: Ligne[]; // rainures
@@ -88,6 +93,7 @@ export interface Accessoire {
   s: number;
   sur: RailPose;
   st: number;
+  bout?: boolean; // posé au bout de la voie, dans son prolongement
 }
 export interface EtapeMontage {
   t: Code;

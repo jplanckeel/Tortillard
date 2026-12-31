@@ -83,14 +83,44 @@ const levant = (c: Curseur, L: number): Ligne => {
   ];
 };
 // Place d'un accessoire le long de son rail : [u0, u1, v0, v1] en mm depuis le milieu du rail, v vers la gauche.
+// Tailles des fiches Lidl et BRIO quand elles existent, estimées sinon (voir catalogue/).
 export const EMPRISE: Record<Code, [u0: number, u1: number, v0: number, v1: number]> = {
   TU: [-85, 85, -68, 68],
-  GR: [-45, 45, -45, 45],
+  GR: [-45, 45, -46, 46],
   GB: [-105, 105, 32, 152],
   SI: [-10, 10, 32, 52],
   ET: [-65, 65, 40, 150],
   CA: [-65, 65, 40, 150],
+  RO: [-135, 135, 24, 264],
+  RB: [-216, 216, 24, 457],
+  TQ: [-100, 100, 24, 224],
+  GG: [-81, 81, -46, 46],
+  PW: [-70, 70, -60, 60],
+  QC: [-90, 90, 32, 172],
+  PO: [-80, 80, 34, 178],
+  PK: [-185, 185, 34, 308],
+  PG: [-80, 80, 36, 156],
+  SE: [-52, 52, 34, 94],
+  VO: [-110, 110, 34, 234],
+  EN: [-80, 80, 34, 164],
+  SS: [-100, 100, 34, 194],
+  BA: [-110, 110, 34, 124],
+  FE: [-95, 95, 34, 134],
+  FU: [-42, 42, 34, 118],
+  AV: [-80, 80, 34, 184],
+  DN: [-55, 55, 34, 84],
+  RV: [-10, 10, 32, 52],
+  DI: [-26, 26, 34, 86],
+  TE: [-42, 42, 34, 118],
+  PS: [-108, 108, -30, 30],
+  PA: [-108, 108, -30, 30],
+  PC: [-70, 70, -30, 30],
+  PX: [-72, 72, -30, 30],
 };
+// Accessoires que le train traverse, ponts posés sur une voie en hauteur, et ceux qui se posent aussi au bout d'une voie.
+export const TRAVERSES = ['TU', 'GR', 'GG', 'PW'],
+  PERCHES = ['PS', 'PA', 'PC', 'PX'],
+  AU_BOUT = ['RO', 'RB', 'TQ'];
 // Repère local d'un rail : (u le long de la voie, v vers la gauche) donne [x, y].
 export type Repere = (u: number, v: number) => XY;
 export const repere = (p: Pick<RailBrut, 'lines'>): Repere => {
@@ -104,14 +134,27 @@ export const repere = (p: Pick<RailBrut, 'lines'>): Repere => {
     my = (a[1] + b[1]) / 2;
   return (u, v) => [mx + u * C - v * S, my + u * S + v * C];
 };
-export const coins = (a: Pick<Accessoire, 't' | 's' | 'sur'>): XY[] => {
-  const [u0, u1, v0, v1] = EMPRISE[a.t],
-    W = repere(a.sur);
-  return [W(u0, v0 * a.s), W(u1, v0 * a.s), W(u1, v1 * a.s), W(u0, v1 * a.s)];
+// Repère d'un accessoire. Au bout d'une voie de garage, il se place dans le prolongement du dernier rail.
+export const reperer = (a: Pick<Accessoire, 't' | 's' | 'sur' | 'bout'>): Repere => {
+  if (!a.bout) {
+    const W = repere(a.sur);
+    return (u, v) => W(u, v * a.s);
+  }
+  const [b, e] = a.sur.lines[0].slice(-2),
+    d = Math.hypot(e[0] - b[0], e[1] - b[1]),
+    [C, S] = [(e[0] - b[0]) / d, (e[1] - b[1]) / d],
+    v0 = EMPRISE[a.t][2] - 1;
+  return (u, v) => [e[0] + u * S + (v - v0) * C, e[1] - u * C + (v - v0) * S];
 };
+export const coins = (a: Pick<Accessoire, 't' | 's' | 'sur' | 'bout'>): XY[] => {
+  const [u0, u1, v0, v1] = EMPRISE[a.t],
+    W = reperer(a);
+  return [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
+};
+export const milieu = (l: Point[]) => [0, 1].map((i) => l.reduce((a, q) => a + q[i], 0) / l.length);
 // Arbres posés d'office dans les plus grands vides, loin des rails et des accessoires.
 function arbres(c: Pose): Ligne {
-  const pris: Ligne = [...c.all, ...c.acc.flatMap((a) => [...coins(a), repere(a.sur)(0, 90 * a.s)])],
+  const pris: Ligne = [...c.all, ...c.acc.flatMap((a) => [...coins(a), milieu(coins(a))])],
     o: Ligne = [];
   if (c.eau != null)
     pris.push(
@@ -226,9 +269,10 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
         }),
       ),
     );
-  c.seq.forEach(([t, s = 1, z = 0, ref]) => {
+  c.seq.forEach(([t, s = 1, z = 0, ref, a]) => {
     const p = place(t, s, z, k) as RailPose;
     p.ref = ref;
+    p.a = a;
     path.push(p.lines[0]);
     p.hi = p.lines[0].every((q) => q[2] > 60);
     posees.push(p);
@@ -250,7 +294,10 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
       e = l[8],
       b: Curseur = { x: e[0], y: e[1], h: 0, z: 0, lu };
     b.h = Math.round(Math.atan2(e[1] - l[7][1], e[0] - l[7][0]) / RAD / 45) * 45 * RAD;
-    const sp = v.seq.map(([t, s = 1, z = 0, ref]) => Object.assign(place(t, s, z, b) as RailPose, { ref }));
+    const sp = v.seq.map(([t, s = 1, z = 0, ref, a]) =>
+      Object.assign(place(t, s, z, b) as RailPose, { ref, a }),
+    );
+    if (!boucle && sp.length) sp.at(-1)!.bout = true;
     sp.forEach((p) => (p.hi = p.lines[0].every((q) => q[2] > 60)));
     if (boucle) {
       const m = posees[iM[v.vers!]],
@@ -290,7 +337,15 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
   c.len = s;
   c.tours = laps.length;
   // Accessoires : [nom, rang du rail dans la suite, côté]. Ils ne changent pas le tracé.
-  c.acc = (acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i], st: 0 }));
+  // Ceux de l'atelier sont notés sur leur rail, [nom, côté], pour le suivre quand on en ajoute ou en retire.
+  c.acc = [
+    ...(acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i], st: 0 })),
+    ...ps.flatMap((p) =>
+      p.a
+        ? { t: p.a[0], s: p.a[1], sur: p, st: 0, ...(p.bout && AU_BOUT.includes(p.a[0]) && { bout: true }) }
+        : [],
+    ),
+  ];
   const all = [...ps.flatMap((p) => p.lines.flat()), ...c.acc.flatMap(coins)],
     xs = all.map((q) => q[0]),
     ys = all.map((q) => q[1]);

@@ -60,6 +60,15 @@ const AIDE: Record<Code, string> = {
   SI: 'Pose le signal au bord de la voie',
   ET: 'Pose l’étable au bord de la voie',
   CA: 'Pose la caserne au bord de la voie',
+  RO: 'Le dépôt se place au bout ou au bord de la voie',
+  RB: 'La rotonde se place au bout ou au bord de la voie',
+  TQ: 'La plaque se place au bout ou au bord de la voie',
+  GG: 'Pose le garage par-dessus ce rail',
+  PW: 'Pose le pont-levis par-dessus ce rail',
+  PS: 'Pose le pont suspendu sur le rail en hauteur',
+  PA: 'Pose l’arc sur le rail en hauteur',
+  PC: 'Pose les barrières sur la courbe en hauteur',
+  PX: 'Pose les poteaux sur le rail en hauteur',
   BU: 'La voie s’arrête ici',
   VI: 'Le train passe sur les arches',
   PL: 'Le pont et ses deux rampes, déjà assemblés',
@@ -732,6 +741,7 @@ export default class App extends Component<object, Etat> {
         n: NAMES[S.t][S.n > 1 ? 1 : 0],
         h:
           AIDE[S.t] ||
+          (ACC.includes(S.t) && 'À poser au bord de la voie') ||
           (S.t === 'N'
             ? 'Le train va grimper ou descendre'
             : RAY[S.t]

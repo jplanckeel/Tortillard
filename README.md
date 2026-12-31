@@ -75,6 +75,7 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | `shared/generateur.ts` | circuits inventés avec les rails du bac                       |
 | `shared/controle.ts`   | rails qui se chevauchent, piles et croisements mal placés     |
 | `src/Atelier.tsx`      | écran pour construire son propre circuit                      |
+| `src/batiments.ts`     | dessins en relief des bâtiments et accessoires                |
 | `src/Invention.tsx`    | écran pour inventer un circuit, recherche dans un worker      |
 | `src/scene.ts`         | scène en relief et train, dessinés sur un canvas              |
 | `src/decor.ts`         | place des décors dans les vides du circuit                    |
@@ -123,7 +124,9 @@ Les décors vivent et suivent la saison du jour (dates de l'hémisphère nord) :
 
 L'atelier (« Construire ») sert à créer son propre circuit avec les rails du bac : on touche ou on glisse un rail, il se raccroche au bout de la voie. Il signale les rails qui se chevauchent, dit s'il manque des pièces et peut fermer la boucle ou relier une voie avec les rails qui restent. Les circuits enregistrés rejoignent les autres : relief, montage, trains, missions et impression.
 
-Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.ts` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
+L'onglet « Bâtiments » pose dépôt, station de chargement, grue, pont-levis, gare, tunnel, bateau, etc. On en touche un : il va là où il tient, ou contre le rail choisi. On le glisse aussi à l'endroit voulu. Chaque rail en porte un au plus, et le bâtiment suit son rail. Un dépôt se met au bout d'une voie de garage quand il y en a une. Les ponts suspendus, en arc, courbes et catastrophe se posent sur une voie en hauteur. Un bâtiment qui n'est pas dans le bac est « En option » : le circuit se monte sans lui.
+
+Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, un train qui n'entre pas dans le dépôt. Les pièces de `shared/extensions.ts` n'y sont pas, sauf les droits de 24 et 7,2 cm, les bâtiments et les ponts. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
 Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
@@ -137,4 +140,4 @@ La longueur du pont levant BRIO (665 mm, rampes comprises) et du viaduc (360 mm)
 
 Les longueurs du quai de la gare LUPILU (215 mm), des rails en plastique du coffret Chantier (107 mm) et de son passage à niveau (150 mm) sont estimées sur photo.
 
-Les pièces de `shared/extensions.ts` peuvent s'ajouter au bac, mais aucun circuit ne les utilise encore. Le contenu des extensions LUPILU est lu sur les photos de Lidl. Quand une marque ne donne pas la longueur ou le détail des rails, l'application le dit.
+Les pièces de `shared/extensions.ts` peuvent s'ajouter au bac, et l'atelier pose les bâtiments et les ponts. Les autres rails particuliers ne servent encore dans aucun circuit. Les bâtiments ont la taille des fiches Lidl et BRIO quand elle est publiée ; les autres tailles, les couleurs et les détails sont estimés. Le contenu des extensions LUPILU est lu sur les photos de Lidl. Quand une marque ne donne pas la longueur ou le détail des rails, l'application le dit.

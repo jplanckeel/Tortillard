@@ -1506,6 +1506,9 @@ a:hover {
     text-overflow: ellipsis;
     font-size: 14px;
   }
+  .at-i {
+    display: none;
+  }
   .tt .at-s button {
     font-size: 13px;
     white-space: nowrap;

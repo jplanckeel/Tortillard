@@ -18,8 +18,14 @@ const MAX = 300; // rails lus dans un lien
 export const RECU = 'recu'; // identifiant du circuit reçu tant qu'il n'est pas gardé
 
 // Rails séparés par des points, « d » pour ceux qui tournent à droite. La voie d'un aiguillage suit, après des virgules.
-const mot = (p: Rail) => p.t + (p.s === -1 ? 'd' : '');
-const rail = (x: string): Rail => (x.endsWith('d') ? { t: x.slice(0, -1), s: -1 } : { t: x, s: 1 });
+// Un bâtiment suit son rail après une étoile, avec « d » s'il est à droite de la voie : D*ROd.
+const mot = (p: Rail): string =>
+  p.t + (p.s === -1 ? 'd' : '') + (p.a ? '*' + mot({ t: p.a[0], s: p.a[1] }) : '');
+const lu = (x: string): Rail => (x.endsWith('d') ? { t: x.slice(0, -1), s: -1 } : { t: x, s: 1 });
+const rail = (x: string): Rail => {
+  const [r, a] = x.split('*').map(lu);
+  return a ? { ...r, a: [a.t, a.s] } : r;
+};
 export const ecrire = (m: Rail[]) => m.map((p) => [p, ...(p.b || [])].map(mot).join()).join('.');
 const lireRails = (texte: string) => {
   const l = texte.split('.').map((x) => x.split(','));
