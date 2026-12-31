@@ -218,6 +218,11 @@
    "title": "LUPILU Extension de train en bois, modèle gare (lidl.fr)",
    "url": "https://www.lidl.fr/p/lupilu-extension-de-train-en-bois/p100412274002",
    "used_for": "gare 23 pièces : contenu et rail du quai (photo)"
+  },
+  "kj963167": {
+   "title": "Coffret circuit de train en bois 100 pièces (King Jouet)",
+   "url": "https://www.king-jouet.com/jeu-jouet/vehicules-circuits-jouets-radiocommandes/trains-circuits/ref-963167-coffret-circuit-de-train-en-bois-100-pieces.htm",
+   "used_for": "coffret WOOD N PLAY 963167 : nombre de pièces et taille du circuit"
   }
  },
  "pieces": [
@@ -5533,6 +5538,22 @@
     "lgar23"
    ],
    "note": "Contenu lu sur la photo des pièces."
+  },
+  {
+   "id": "woodnplay:963167",
+   "brand": "woodnplay",
+   "ref": "963167",
+   "name": "WOOD N PLAY Coffret circuit de train en bois, 100 pièces",
+   "declared_pieces": 100,
+   "tracks": {},
+   "other": {
+    "train bleu à pousser": 1
+   },
+   "confidence": "non publié",
+   "sources": [
+    "kj963167"
+   ],
+   "note": "Le vendeur ne détaille pas les rails. Circuit annoncé : 94 × 47 × 16 cm. L'application retient 25 rails estimés sur photo : 14 petites courbes, 3 droits 216, 1 droit 144, 2 droits 108, 2 rampes, 1 passage à niveau 108, 2 petits aiguillages. À compter sur le coffret réel."
   }
  ]
 }
