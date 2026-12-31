@@ -1,5 +1,6 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
+import Atelier from './Atelier.jsx';
 import Extensions from './Extensions.jsx';
 import Galerie from './Galerie.jsx';
 import Impression from './Impression.jsx';
@@ -127,6 +128,7 @@ function Accueil({ v }) {
             lineHeight: '.92',
             letterSpacing: '-.5px',
             whiteSpace: 'pre-line',
+            overflowWrap: 'anywhere',
             transformOrigin: '0 100%',
             animation: `${v.titleAnim} .6s cubic-bezier(.2,1.2,.3,1) backwards`,
           }}
@@ -249,22 +251,28 @@ function Accueil({ v }) {
             </svg>
           </button>
         </div>
-        <button
-          onClick={v.openDetail}
-          style={{
-            pointerEvents: 'auto',
-            height: '62px',
-            borderRadius: '31px',
-            backgroundColor: v.btnBg,
-            color: '#2A1036',
-            fontSize: '19px',
-            fontWeight: '800',
-            boxShadow: '0 6px 0 #2A1036',
-            transition: 'background-color .6s, transform .18s',
-          }}
-        >
-          Voir ce circuit
-        </button>
+        <div className="accueil-actions">
+          <button
+            onClick={v.openDetail}
+            style={{
+              pointerEvents: 'auto',
+              flex: '1',
+              height: '62px',
+              borderRadius: '31px',
+              backgroundColor: v.btnBg,
+              color: '#2A1036',
+              fontSize: '19px',
+              fontWeight: '800',
+              boxShadow: '0 6px 0 #2A1036',
+              transition: 'background-color .6s, transform .18s',
+            }}
+          >
+            Voir ce circuit
+          </button>
+          <button className="construire" onClick={v.construire}>
+            Construire
+          </button>
+        </div>
       </div>
       <div
         className="hs sc"
@@ -413,21 +421,39 @@ function Detail({ v }) {
             Plan
           </button>
         </div>
-        <button onClick={v.printOne} aria-label="Imprimer ce circuit" className="imp blanc">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z" />
-          </svg>
-        </button>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          {v.modifier && (
+            <button onClick={v.modifier} aria-label="Modifier mon circuit" className="imp blanc">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4" />
+              </svg>
+            </button>
+          )}
+          <button onClick={v.printOne} aria-label="Imprimer ce circuit" className="imp blanc">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z" />
+            </svg>
+          </button>
+        </div>
       </div>
       <div
         className="ds"
@@ -1598,6 +1624,7 @@ export default function View({ v }) {
 
       <Ouverture v={v} />
 
+      {v.atelier && <Atelier v={v.atelier} />}
       {v.print && <Impression v={v} />}
       {v.galerie && <Galerie v={v.galerie} />}
 

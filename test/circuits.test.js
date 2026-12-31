@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ACC, CIRCUITS, MISSIONS, NAMES, SETS } from '../shared/data.js';
 import '../shared/geometry.js';
 import { voie } from '../shared/voie.js';
-import { defauts } from './controle.js';
+import { defauts } from '../shared/controle.js';
 
 // Jeu réel admis entre des rails en bois, réparti sur tous les joints de la boucle.
 const JEU_MAX = 20;

@@ -6,7 +6,7 @@ import { voie } from './voie.js';
 const [INK, RED, YEL, PINK, BLUE] = ['#2A1036', '#FF4A2B', '#FFD02E', '#FFC2E2', '#2F3CFF'],
   [CIEL, VERT, MAUVE, CORAIL] = ['#8FD3FF', '#4CCB83', '#C9B2FF', '#FF7A59'],
   // [fond, texte, tapis, bord du tapis, train]
-  TONS = {
+  TEINTES = {
     jaune: [YEL, INK, BLUE, '#1F2ACB', RED],
     rose: [PINK, INK, '#23A566', '#1B8D55', BLUE],
     bleu: [BLUE, '#ffffff', PINK, '#F79CCB', RED],
@@ -16,8 +16,9 @@ const [INK, RED, YEL, PINK, BLUE] = ['#2A1036', '#FF4A2B', '#FFD02E', '#FFC2E2',
     mauve: [MAUVE, INK, '#6B3DF0', '#5930CE', RED],
     corail: [CORAIL, INK, INK, '#43205A', YEL],
   };
+export const TONS = TEINTES;
 const circuit = (id, title, age, ton, seq, plus = {}) => {
-  const [bg, fg, rug, rug2, loco] = TONS[ton],
+  const [bg, fg, rug, rug2, loco] = TEINTES[ton],
     sides = (plus.sides || []).map((v) => ({ ...v, seq: voie(v.seq) }));
   return { id, title, age: `dès ${age} ans`, bg, fg, rug, rug2, loco, ...plus, seq: voie(seq), sides };
 };

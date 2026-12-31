@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CIRCUITS, MISSIONS, NAMES, RAY } from '../shared/data.js';
+import { MISSIONS, NAMES, RAY } from '../shared/data.js';
 import { arrivee, coins, depart, icon, toD } from '../shared/geometry.js';
 import Feuille, { Choix, Rail } from './Feuille.jsx';
 
@@ -129,7 +129,7 @@ function Fiche({ c }) {
       </div>
       <h2>Les missions</h2>
       <ul className="missions">
-        {MISSIONS[c.id].map(([t, d], i) => (
+        {(c.missions || MISSIONS[c.id]).map(([t, d], i) => (
           <li key={t}>
             <small>{AGES[i]}</small>
             <b>{t}</b> {d}
@@ -141,7 +141,7 @@ function Fiche({ c }) {
   );
 }
 function Feuillet({ c, age }) {
-  const [t, d] = MISSIONS[c.id][age];
+  const [t, d] = (c.missions || MISSIONS[c.id])[age];
   return (
     <article className="feuillet">
       <header style={{ borderColor: c.bg }}>
@@ -161,13 +161,13 @@ const paquets = (l, n) =>
   Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
 
 export default function Impression({ v }) {
-  const { depart, possibles, fermer } = v.print,
+  const { circuits, depart, possibles, fermer } = v.print,
     [ids, setIds] = useState(() => (depart ? [depart] : possibles)),
     [format, setFormat] = useState(depart ? 'fiche' : 'feuillet'),
     [age, setAge] = useState(v.print.age),
-    choisis = CIRCUITS.filter((c) => ids.includes(c.id)),
+    choisis = circuits.filter((c) => ids.includes(c.id)),
     pages = format === 'fiche' ? choisis.length : Math.ceil(choisis.length / 4),
-    tous = ids.length === CIRCUITS.length;
+    tous = ids.length === circuits.length;
   return (
     <Feuille
       large
@@ -202,13 +202,13 @@ export default function Impression({ v }) {
           <button className="leger" onClick={() => setIds(possibles)}>
             Avec mon bac
           </button>
-          <button className="leger" onClick={() => setIds(tous ? [] : CIRCUITS.map((c) => c.id))}>
+          <button className="leger" onClick={() => setIds(tous ? [] : circuits.map((c) => c.id))}>
             {tous ? 'Aucun' : 'Tous'}
           </button>
         </span>
       </div>
       <div className="grille gp">
-        {CIRCUITS.map((c) => (
+        {circuits.map((c) => (
           <button
             key={c.id}
             className="tuile"

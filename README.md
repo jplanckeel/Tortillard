@@ -43,26 +43,29 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 
 ## Organisation du code
 
-| Fichier                | Contenu                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| `shared/data.js`       | rails, circuits, missions, coffrets et collection de départ |
-| `shared/circuits.js`   | 35 circuits et leurs missions, écrits avec `shared/voie.js` |
-| `shared/extensions.js` | extensions BRIO, LILLABO et LUPILU, pièces particulières    |
-| `shared/geometry.js`   | pose des rails, fermeture des boucles, place à prévoir      |
-| `src/scene.js`         | scène en relief et train, dessinés sur un canvas            |
-| `src/App.jsx`          | état de l'application et actions                            |
-| `src/View.jsx`         | écrans principaux                                           |
-| `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                         |
-| `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets        |
-| `src/trafic.js`        | circulation de plusieurs trains sans collision              |
-| `src/Trains.jsx`       | collection de trains                                        |
-| `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                     |
-| `src/Impression.jsx`   | fiches A4 et petits feuillets à imprimer                    |
-| `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur      |
-| `src/installation.js`  | installation sur l'appareil                                 |
-| `src/sw.js`            | fonctionnement hors connexion                               |
-| `site/`                | pages publiques, images de partage, plan du site            |
-| `catalogue/`           | catalogue des rails et coffrets, avec les sources           |
+| Fichier                | Contenu                                                       |
+| ---------------------- | ------------------------------------------------------------- |
+| `shared/data.js`       | rails, circuits, missions, coffrets et collection de départ   |
+| `shared/circuits.js`   | 35 circuits et leurs missions, écrits avec `shared/voie.js`   |
+| `shared/extensions.js` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
+| `shared/geometry.js`   | pose des rails, fermeture des boucles, place à prévoir        |
+| `shared/atelier.js`    | circuit construit rail par rail, raccords et recherche de fin |
+| `shared/controle.js`   | rails qui se chevauchent, piles et croisements mal placés     |
+| `src/Atelier.jsx`      | écran pour construire son propre circuit                      |
+| `src/scene.js`         | scène en relief et train, dessinés sur un canvas              |
+| `src/App.jsx`          | état de l'application et actions                              |
+| `src/View.jsx`         | écrans principaux                                             |
+| `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
+| `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
+| `src/trafic.js`        | circulation de plusieurs trains sans collision                |
+| `src/Trains.jsx`       | collection de trains                                          |
+| `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                       |
+| `src/Impression.jsx`   | fiches A4 et petits feuillets à imprimer                      |
+| `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur        |
+| `src/installation.js`  | installation sur l'appareil                                   |
+| `src/sw.js`            | fonctionnement hors connexion                                 |
+| `site/`                | pages publiques, images de partage, plan du site              |
+| `catalogue/`           | catalogue des rails et coffrets, avec les sources             |
 
 Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.js`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
 
@@ -72,7 +75,11 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
 
-Le bac et la collection sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
+L'atelier (« Construire ») sert à créer son propre circuit avec les rails du bac : on touche ou on glisse un rail, il se raccroche au bout de la voie. Il signale les rails qui se chevauchent, dit s'il manque des pièces et peut fermer la boucle ou relier une voie avec les rails qui restent. Les circuits enregistrés rejoignent les autres : relief, montage, trains, missions et impression.
+
+Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.js` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
+
+Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
 Ce qui est encore simulé :
 
