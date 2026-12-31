@@ -21,7 +21,7 @@ test('le bac, les pièces d’occasion et les trains sont retrouvés après enre
       extra: { D: 2 },
       occ: [{ id: 'x', k: 'E', q: 3 }],
       trains: [],
-      piste: 't1',
+      piste: ['t1', 't2'],
     };
   assert.equal(enregistrer(d, b), true);
   assert.deepEqual(charger(b), d);
@@ -63,4 +63,21 @@ test('la place à prévoir contient le circuit', () => {
     // La surface ne peut pas être plus petite que la diagonale du tracé ne l'exige.
     assert.ok(Math.hypot(c.espace.l, c.espace.p) * 10 >= c.rad, c.flat);
   }
+});
+
+test('une collection de l’ancienne version reçoit les nouveaux modèles', () => {
+  const m = charger(
+    boite(
+      '{"trains":[{"id":"t1","c1":"#4CCB83","f":"tram"},{"id":"a","c1":"#fff","f":"tram"}],"piste":"t1"}',
+    ),
+  );
+  assert.deepEqual(
+    m.trains.map((t) => [t.id, t.f]),
+    [
+      ['t1', 'tramway'],
+      ['a', 'navette'],
+      ['t5', 'camion'],
+    ],
+  );
+  assert.deepEqual(m.piste, DEFAUT.piste);
 });

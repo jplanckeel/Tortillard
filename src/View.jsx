@@ -2,7 +2,7 @@
 import { Fragment } from 'react';
 import Impression from './Impression.jsx';
 import Occasion from './Occasion.jsx';
-import Trains from './Trains.jsx';
+import Trains, { Aiguilleur } from './Trains.jsx';
 
 function Accueil({ v }) {
   return (
@@ -922,8 +922,9 @@ function Jeu({ v }) {
             <span style={{ fontWeight: '500' }}>{v.mText}</span>
           </span>
         </div>
+        <Aiguilleur v={v.trains} />
         <label
-          for="tt-speed"
+          htmlFor="tt-speed"
           style={{ display: 'block', marginTop: '12px', fontSize: '15px', fontWeight: '700' }}
         >
           Vitesse
