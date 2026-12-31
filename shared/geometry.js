@@ -82,7 +82,8 @@ export function place(t, s, z1, c) {
   c.z = z1;
   return p;
 }
-CIRCUITS.forEach((c) => {
+// Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
+export function build(c) {
   const lu = c.lu,
     k = { x: 0, y: 0, h: 0, z: 0, lu },
     ps = [],
@@ -185,8 +186,11 @@ CIRCUITS.forEach((c) => {
     ps.map((p) => p.lines[0]),
     60,
   );
+  c.end = { x: k.x, y: k.y, h: k.h };
   c.flat = c.title.replace('\n', ' ');
-});
+  return c;
+}
+CIRCUITS.forEach(build);
 export const icon = (t, s = 1) => {
   const wo = t === 'P' || t === 'GA' ? '#A79FB6' : '#F0C48C',
     gr = t === 'P' || t === 'GA' ? '#2E2838' : '#B57A3D',

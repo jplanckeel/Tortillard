@@ -1,6 +1,6 @@
 // Scène en relief dessinée sur un canvas 2D.
-import { BLUE, INK, PINK, RAD, RED, YEL } from './data.js';
-import { circ, mix, rr } from './geometry.js';
+import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.js';
+import { circ, mix, rr } from '../shared/geometry.js';
 
 export class Scene {
   constructor(cv) {

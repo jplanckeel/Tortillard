@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUITS, MISSIONS, NAMES, SETS } from '../src/data.js';
-import '../src/geometry.js';
+import { CIRCUITS, MISSIONS, NAMES, SETS } from '../shared/data.js';
+import '../shared/geometry.js';
 
 // Jeu réel admis entre des rails en bois, réparti sur tous les joints de la boucle.
 const JEU_MAX = 20;

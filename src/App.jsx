@@ -1,6 +1,6 @@
 import { Component } from 'react';
-import { ASKS, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from './data.js';
-import { icon } from './geometry.js';
+import { ASKS, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from '../shared/data.js';
+import { icon } from '../shared/geometry.js';
 import { Scene } from './scene.js';
 import View from './View.jsx';
 
