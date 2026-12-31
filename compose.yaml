@@ -1,0 +1,8 @@
+services:
+  tortillard:
+    build: .
+    image: tortillard
+    restart: unless-stopped
+    ports:
+      # Accessible seulement depuis le serveur : à placer derrière le reverse proxy HTTPS.
+      - '127.0.0.1:8080:8080'
