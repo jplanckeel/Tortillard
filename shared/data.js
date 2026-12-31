@@ -463,7 +463,7 @@ export const FOUND = [
   ['E1', 214, 332, -60],
 ];
 
-// Collection de départ, aux formes et couleurs des vrais jouets (photos des vendeurs). pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons.
+// Trains dessinés aux formes et couleurs des vrais jouets (photos des vendeurs). pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons. set : coffret qui contient ce train.
 export const TRAINS = [
   {
     id: 't1',
@@ -477,6 +477,7 @@ export const TRAINS = [
   },
   {
     id: 't2',
+    set: 'gar',
     n: 'Train jaune de la gare',
     b: 'LUPILU',
     f: 'navette',
@@ -487,6 +488,7 @@ export const TRAINS = [
   },
   {
     id: 't3',
+    set: 'cha',
     n: 'Locomotive du Chantier',
     b: 'LUPILU',
     f: 'diesel',
@@ -497,6 +499,7 @@ export const TRAINS = [
   },
   {
     id: 't5',
+    set: 'cha',
     n: 'Camion-benne du Chantier',
     b: 'LUPILU',
     f: 'camion',
@@ -507,6 +510,7 @@ export const TRAINS = [
   },
   {
     id: 't4',
+    set: 'vil',
     n: 'Train bleu de la Ville',
     b: 'WOOD N PLAY',
     f: 'rapide',

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ACC, CIRCUITS, NAMES, PRODUITS, SETS, TRAINS, mesure } from '../shared/data.js';
 import { GENRES, SPECIALES } from '../shared/extensions.js';
 import { espace, icon } from '../shared/geometry.js';
-import { DEFAUT, charger, enregistrer } from '../src/memoire.js';
+import { DEFAUT, accueillir, charger, enregistrer } from '../src/memoire.js';
 
 const boite = (v = null) => ({
   v,
@@ -18,6 +18,7 @@ const boite = (v = null) => ({
 test('le bac, les pièces d’occasion et les trains sont retrouvés après enregistrement', () => {
   const b = boite(),
     d = {
+      pret: true,
       sets: { cha: 0, gar: 1, vil: 1 },
       extra: { D: 2 },
       occ: [{ id: 'x', k: 'E', q: 3 }],
@@ -40,6 +41,21 @@ test('une mémoire vide, abîmée ou refusée ne bloque pas l’application', ()
     },
   };
   assert.equal(enregistrer(DEFAUT, pleine), false);
+});
+test('une première visite commence avec un bac vide, un bac déjà enregistré ne repasse pas par l’accueil', () => {
+  assert.deepEqual([charger(boite()).pret, charger(boite()).sets, charger(boite()).trains], [false, {}, []]);
+  const ancien = charger(boite('{"v":2,"sets":{"cha":1},"trains":[],"piste":[]}'));
+  assert.deepEqual([ancien.pret, ancien.sets], [true, { cha: 1 }]);
+});
+test('l’accueil ajoute les trains vendus avec les coffrets, une seule fois', () => {
+  const a = accueillir(DEFAUT, { cha: 1, gar: 0 }, 3);
+  assert.deepEqual([a.pret, a.trains.map((t) => t.id), a.piste], [true, ['t3', 't5'], ['t3', 't5']]);
+  assert.deepEqual(accueillir(a, { cha: 1 }, 3).trains, a.trains);
+  for (const t of TRAINS.filter((t) => t.set))
+    assert.ok(
+      SETS.some((s) => s.id === t.set),
+      t.id,
+    );
 });
 test('le coffret Ville suffit pour La Grande Ville', () => {
   const p = SETS.find((s) => s.id === 'vil').p;

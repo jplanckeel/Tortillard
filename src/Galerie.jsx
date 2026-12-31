@@ -10,7 +10,7 @@ const FILTRES = {
   presque: (m) => m > 0 && m <= 3,
 };
 // Tous les circuits en un coup d'œil. `manque` donne le nombre de rails qui manquent au bac.
-export default function Galerie({ v: { circuits, actuel, manque, choisir, construire, fermer } }) {
+export default function Galerie({ v: { circuits, actuel, manque, vide, choisir, construire, fermer } }) {
   const [filtre, setFiltre] = useState('tous'),
     liste = circuits.map((c, i) => [c, i, manque[i]]).filter(([c, , m]) => FILTRES[filtre](m, c));
   return (
@@ -38,7 +38,7 @@ export default function Galerie({ v: { circuits, actuel, manque, choisir, constr
             <span>
               {c.pieces.length} rails, {c.age}, {c.espace.l} × {c.espace.p} cm
             </span>
-            <span>{m ? `Il manque ${m} ${m > 1 ? 'rails' : 'rail'}` : 'Rails au complet'}</span>
+            {!vide && <span>{m ? `Il manque ${m} ${m > 1 ? 'rails' : 'rail'}` : 'Rails au complet'}</span>}
           </button>
         ))}
       </div>
