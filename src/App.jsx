@@ -82,6 +82,7 @@ export default class App extends Component {
     this.sc = new Scene(this.el);
     this.sc.onnez = (nez) => this.setState({ nez });
     this.sc.garage = this.enPiste();
+    this.sc.station = this.stock().SE > 0;
     this.sc.load(this.liste()[this.state.i]);
     this.sc.onload = () => this.aim();
     this.finInst = ecouterInstallation(() => this.setState({ inst: installable() }));
@@ -127,6 +128,7 @@ export default class App extends Component {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
+    this.sc.station = this.stock(b).SE > 0;
     this.histo.suivre();
     const ecran = (s) => (s.atelier ? 'atelier' : s.screen);
     // Clavier et lecteurs d'écran repartent du titre du nouvel écran.
@@ -727,6 +729,13 @@ export default class App extends Component {
             return 'La photo ne tient pas dans la mémoire de cet appareil. Retire-la ou supprimes-en une autre.';
           this.setState({ trains });
         },
+        // Ajoute d'un coup des modèles tout faits. La station essence va dans le bac et décore les circuits.
+        ajouter: (l, station) =>
+          this.setState((e) => ({
+            trains: [...e.trains, ...l.filter((t) => !e.trains.some((x) => x.id === t.id))],
+            ...(station && { extra: { ...e.extra, SE: (e.extra.SE || 0) + 1 } }),
+          })),
+        station: st.SE > 0,
         supprimer: (id) =>
           this.setState({
             trains: s.trains.filter((x) => x.id !== id),

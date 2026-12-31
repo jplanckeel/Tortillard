@@ -759,7 +759,7 @@ export class Scene {
     const temps = now / 1000,
       fige = this.rm.matches,
       v = fige ? 0 : vent(temps),
-      d = decorer(c),
+      d = decorer(c, !!this.station),
       eau = TEINTES[this.saison].eau,
       tend = (k, but) => (this[k] += (but - this[k]) * (fige ? 1 : 1 - Math.exp(-dt * 4)));
     tend('nu', this.vie && step == null ? 1 : 0);

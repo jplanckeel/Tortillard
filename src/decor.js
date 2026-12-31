@@ -81,8 +81,9 @@ export function obstacles(c) {
   return o;
 }
 
-export function decorer(c) {
-  if (c.decor) return c.decor;
+// `station` : la famille a une station essence, posée au bord de la route.
+export function decorer(c, station = false) {
+  if (c.decor?.station === station) return c.decor;
   const des = hasard(c.id || c.flat),
     fond = obstacles(c),
     R = c.rad + 62 - BORD,
@@ -188,6 +189,18 @@ export function decorer(c) {
       break chemin;
     }
 
+  const pompes = [];
+  if (station)
+    for (const min of [62, 58]) {
+      const axes = routes.flatMap((r) => semer([r.W(-r.L / 2, 0), r.W(r.L / 2, 0)], 25)),
+        q = chercher(min, (p, d) => (axes.length ? loin(axes, p) : 0) + d * 0.1);
+      if (!q) continue;
+      // Pompes tournées vers la vue de départ.
+      pompes.push({ x: q[0], y: q[1], h: Math.PI / 4 });
+      occuper([[...q, 57]]);
+      break;
+    }
+
   const maisons = [],
     nm = Math.min(5, Math.max(1, Math.round(c.rad / 230))),
     rang = des() < 0.5 ? 1 : 0; // les moulins alternent avec les maisons
@@ -263,5 +276,5 @@ export function decorer(c) {
       q = [c.cx + d * Math.cos(a), c.cy + d * Math.sin(a)];
     if (libre(...q) > 9 && loin(semis, q) > 26) semis.push([...q, des()]);
   }
-  return (c.decor = { eaux, routes, maisons, arbres, bonshommes, semis });
+  return (c.decor = { station, eaux, routes, pompes, maisons, arbres, bonshommes, semis });
 }

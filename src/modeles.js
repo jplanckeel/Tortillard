@@ -1,68 +1,8 @@
-// Modèles de trains, dessinés d'après les photos des vrais jouets. Repère d'une voiture, en mm :
-// u vers l'avant, v vers la gauche, z vers le haut, 0 au milieu et sur le rail.
-// Une voiture = liste de volumes {p: profil [u, z] convexe, w: demi-largeur ou f(z), v: décalage en largeur, c, n: couche, d: motifs des flancs, x: motifs posés sur une face}.
+// Modèles de trains, dessinés d'après les photos des vrais jouets. Le repère est décrit dans volumes.js.
 import { INK, RED, YEL } from '../shared/data.js';
 import { mix } from '../shared/geometry.js';
-
-const NOIR = '#24202B',
-  GRIS = '#4A4754',
-  VITRE = '#2E3440',
-  CLAIR = '#DCEBF2',
-  OR = '#F2B632';
-const hex = (m) =>
-  '#' +
-  m
-    .match(/\d+/g)
-    .map((v) => (+v).toString(16).padStart(2, '0'))
-    .join('');
-const mel = (a, b, t) => hex(mix(a, b, t));
-const R = (a, b, c, d) => [
-  [a, c],
-  [b, c],
-  [b, d],
-  [a, d],
-];
-// Motifs sur le dessus, sur une face avant (inclinée de u0 à u1) et sur une face arrière.
-const T = (a, b, c, d, z) => [
-  [a, c, z],
-  [b, c, z],
-  [b, d, z],
-  [a, d, z],
-];
-const F = (u0, u1, a, b, z0, z1) => [
-  [u0, a, z0],
-  [u0, b, z0],
-  [u1, b, z1],
-  [u1, a, z1],
-];
-const rond = (u, z, r, n = 14) =>
-  Array.from({ length: n }, (_, i) => [
-    u + r * Math.cos((i * 2 * Math.PI) / n),
-    z + r * Math.sin((i * 2 * Math.PI) / n),
-  ]);
-// Une roue de chaque côté : celle du fond passe derrière la caisse (couche -1).
-const roues = (us, r, c = NOIR, m = '#D9D4DE') =>
-  us.flatMap((u) =>
-    [-1, 1].map((s) => ({
-      p: rond(u, r, r),
-      w: 2.6,
-      v: s * 15,
-      c,
-      n: 1,
-      d: [
-        { p: rond(u, r, r * 0.62, 10), c: mel(c, '#ffffff', 0.12) },
-        { p: rond(u, r, r * 0.36, 8), c: m },
-      ],
-    })),
-  );
-const attache = (h) =>
-  [-1, 1].map((s) => ({
-    p: s > 0 ? R(h - 4, h + 4, 9, 16) : R(-h - 4, -h + 4, 9, 16),
-    w: 4,
-    c: NOIR,
-    n: 0,
-  }));
-const voiture = (l, ...v) => ({ l, v: v.flat() });
+import { ENGINS, WAGONS_PHOTO } from './vehicules.js';
+import { CLAIR, F, GRIS, NOIR, OR, R, T, VITRE, attache, mel, rond, roues, voiture } from './volumes.js';
 
 // Tramway LUPILU : caisse verte à filets dorés, vitres sombres, toit rouge débordant.
 const tramway = (c1, c2, ouvert) => {
@@ -601,9 +541,22 @@ const RAMES = {
   camion: (a, b, n) => [camion(a, b), ...suite(n, () => benne(b))],
   vapeur: (a, b, n) => [vapeur(a, b), ...suite(n, (i) => (i % 2 ? wagon(a, b, 1) : wagon(b, a, 0)))],
 };
+// Wagons au choix derrière n'importe quel modèle aimanté. Sans choix, chaque train garde les siens.
+export const WAGONS = {
+  bois: ['Marchandises', (a, b) => wagon(b, a, 0)],
+  voyageurs: ['Voyageurs', (a, b) => wagon(a, b, 1)],
+  benne: ['Benne', () => benne('#FFCB1F')],
+  plateau: ['Plateau', (a) => plateau(a)],
+  ...WAGONS_PHOTO,
+};
 // Voitures d'un train, de la tête à la queue. `o` = distance entre le nez du train et le milieu de la voiture.
 export function rame(t) {
-  const l = (RAMES[t.f] || RAMES.vapeur)(t.c1 || RED, t.c2 || YEL, Math.max(0, Math.min(4, t.w || 0)));
+  const [a, b, n] = [t.c1 || RED, t.c2 || YEL, Math.max(0, Math.min(4, t.w || 0))],
+    e = ENGINS[t.f],
+    w = WAGONS[t.wag]?.[1] || (e && !RAMES[t.f] && WAGONS.bois[1]),
+    l = !w
+      ? (RAMES[t.f] || RAMES.vapeur)(a, b, n)
+      : [e ? e(a, b) : RAMES[t.f in RAMES ? t.f : 'vapeur'](a, b, 0)[0], ...suite(n, (i) => w(a, b, i))];
   let o = 0;
   return l.map((v) => {
     const q = { ...v, o: o + v.l / 2 };
@@ -671,11 +624,12 @@ export function facettes(v, monde, P) {
       );
     });
     [-1, 1].forEach((s) => {
-      const cote = (p) => {
-        const l = p.map(([u, z]) => [u, e + s * w(z), z]);
-        return s < 0 ? l : l.reverse();
+      // `m` : milieu d'un texte, retourné sur le flanc gauche pour se lire des deux côtés.
+      const cote = (p, m) => {
+        const l = p.map(([u, z]) => [s > 0 && m != null ? 2 * m - u : u, e + s * w(z), z]);
+        return s < 0 || m != null ? l : l.reverse();
       };
-      if (face(cote(q.p), q.c)) (q.d || []).forEach((m) => face(cote(m.p), m.c, 1));
+      if (face(cote(q.p), q.c)) (q.d || []).forEach((m) => face(cote(m.p, m.m), m.c, 1));
     });
     (q.x || []).forEach((m) => face(m.p, m.c, 1));
   });
