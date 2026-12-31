@@ -2,25 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CIRCUITS, TRAINS } from '../shared/data.ts';
 import '../shared/geometry.ts';
-import { FORMES, longueur, portrait, rame } from '../src/modeles.ts';
-import { MAX_TRAINS, avancer, placer, position, quiTient, tour } from '../src/trafic.ts';
+import { FORMES, portrait, rame } from '../src/modeles.ts';
+import { MAX_TRAINS, avancer, placer, quiTient, tour } from '../src/trafic.ts';
+import { ecart, train } from './aide.ts';
 
-const train = (t) => {
-  const voitures = rame(t);
-  return { ...t, voitures, long: longueur(voitures) };
-};
-const ecart = (c, a, b) => {
-  let m = 1e9;
-  for (const u of a.voitures)
-    for (const v of b.voitures)
-      for (const x of [-0.4, 0, 0.4])
-        for (const y of [-0.4, 0, 0.4]) {
-          const p = position(c, a.d - u.o + x * u.l),
-            q = position(c, b.d - v.o + y * v.l);
-          if (Math.abs(p[2] - q[2]) < 45) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]));
-        }
-  return m;
-};
 for (const c of CIRCUITS)
   test(`${c.flat} : trois trains roulent sans se toucher ni se bloquer`, () => {
     for (const l of [
@@ -53,7 +38,7 @@ for (const c of CIRCUITS)
 test('pas plus de trois trains, et moins si le circuit est court', () => {
   const ts = [...TRAINS, ...TRAINS].map(train);
   for (const c of CIRCUITS) assert.ok(quiTient(c, ts).length <= MAX_TRAINS);
-  assert.equal(quiTient({ len: 1000 }, ts).length, 1);
+  assert.equal(quiTient({ path: [], len: 1000 }, ts).length, 1);
 });
 test('chaque forme de train se dessine, avec ou sans wagons', () => {
   for (const f of Object.keys(FORMES))

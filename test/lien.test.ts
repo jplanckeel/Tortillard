@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SETS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import { versCircuit } from '../shared/atelier.ts';
 import { inventer } from '../shared/generateur.ts';
 import { RECU, adresse, circuitDemande, ecrire, lirePartage } from '../src/lien.ts';
+import type { Perso } from '../shared/types.ts';
+import { coffret, sur } from './aide.ts';
 
 const rond = 'E.E.E.E.E.E.E.E'.split('.').map((t) => ({ t, s: 1 }));
-const ouvrir = (url, persos) => circuitDemande(persos, new URL(url));
+const ouvrir = (url: string, persos?: Perso[]) => circuitDemande(persos, new URL(url));
 const O = 'https://exemple.fr';
 
 test('un circuit de la famille fait l’aller-retour par le lien', () => {
@@ -17,9 +18,7 @@ test('un circuit de la famille fait l’aller-retour par le lien', () => {
   assert.deepEqual(recu, { ...p, id: RECU });
 });
 test('les circuits inventés, aiguillages compris, font l’aller-retour', () => {
-  const stock = {};
-  for (const id of ['cha', 'gar', 'vil'])
-    for (const [k, n] of Object.entries(SETS.find((s) => s.id === id).p)) stock[k] = (stock[k] || 0) + n;
+  const stock = coffret('cha', 'gar', 'vil');
   const l = [[], ['L'], ['N']].flatMap((avec) => inventer({ stock, age: 2, avec }));
   assert.ok(l.some(({ m }) => m.some((p) => p.b?.length)));
   for (const { m } of l) {
@@ -28,7 +27,7 @@ test('les circuits inventés, aiguillages compris, font l’aller-retour', () =>
       { recu } = ouvrir(url);
     assert.ok(url.length < 400, url);
     assert.deepEqual(recu, { ...p, id: RECU });
-    assert.equal(versCircuit(recu).d, versCircuit(p).d);
+    assert.equal(versCircuit(sur(recu))?.d, sur(versCircuit(p)).d);
   }
 });
 test('un circuit de l’application garde son adresse courte', () => {
@@ -60,8 +59,8 @@ test('un lien abîmé est refusé sans planter', () => {
     );
 });
 test('un nom ou une couleur imprévus sont corrigés', () => {
-  const p = lirePartage(`#nom=${'a%0A'.repeat(90)}&ton=constructor&rails=${ecrire(rond)}`);
+  const p = sur(lirePartage(`#nom=${'a%0A'.repeat(90)}&ton=constructor&rails=${ecrire(rond)}`));
   assert.equal(p.ton, 'jaune');
   assert.ok(p.nom.length <= 40 && !p.nom.includes('\n'));
-  assert.equal(lirePartage('#rails=' + ecrire(rond)).nom, 'Circuit reçu');
+  assert.equal(lirePartage('#rails=' + ecrire(rond))?.nom, 'Circuit reçu');
 });

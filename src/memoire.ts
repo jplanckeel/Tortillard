@@ -1,9 +1,25 @@
 // Le bac et la collection restent sur l'appareil, dans le stockage du navigateur.
 import { nettoyer } from '../shared/atelier.ts';
 import { NAMES, TRAINS } from '../shared/data.ts';
+import type { Occasion, Perso, Quantites, Rail, Train } from '../shared/types.ts';
+
+// Ce qui est gardé sur l'appareil.
+export interface Memoire {
+  pret: boolean;
+  sets: Quantites;
+  extra: Quantites;
+  occ: Occasion[];
+  trains: Train[];
+  piste: string[];
+  persos: Perso[];
+  brouillon: Rail[];
+}
+// Contenu relu : d'une ancienne version, ou abîmé. Rien n'y est sûr.
+type Relu = { [K in keyof Memoire]?: Memoire[K] | null } & { v?: number };
+type Boite = Pick<Storage, 'getItem' | 'setItem'>;
 
 const CLE = 'tortillard.v1';
-export const DEFAUT = {
+export const DEFAUT: Memoire = {
   pret: false, // vrai dès que la famille a répondu à « Quels coffrets as-tu ? »
   sets: {},
   extra: {},
@@ -15,13 +31,13 @@ export const DEFAUT = {
 };
 const V = 2;
 
-export function charger(boite = globalThis.localStorage) {
+export function charger(boite: Pick<Boite, 'getItem'> | undefined = globalThis.localStorage): Memoire {
   try {
-    const d = JSON.parse(boite.getItem(CLE)) || {};
-    const objet = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+    const d: Relu = JSON.parse(boite!.getItem(CLE)!) || {};
+    const objet = (o?: Quantites | null) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
     // Avant la version 2, les trains de départ étaient moins ressemblants et un seul roulait.
     if (Array.isArray(d.trains) && d.v !== V) {
-      const neuf = (t) => TRAINS.find((x) => x.id === t.id);
+      const neuf = (t: Train) => TRAINS.find((x) => x.id === t.id);
       d.trains = [
         ...d.trains.map((t) => neuf(t) || { ...t, f: t.f === 'tram' ? 'navette' : t.f }),
         ...TRAINS.filter((t) => t.id === 't5'),
@@ -45,7 +61,7 @@ export function charger(boite = globalThis.localStorage) {
   }
 }
 // Renvoie false si l'appareil refuse d'enregistrer (mémoire pleine, navigation privée).
-export function enregistrer(etat, boite = globalThis.localStorage) {
+export function enregistrer(etat: Memoire, boite: Pick<Boite, 'setItem'> = globalThis.localStorage) {
   const { pret, sets, extra, occ, trains, piste, persos, brouillon } = etat;
   try {
     boite.setItem(CLE, JSON.stringify({ v: V, pret, sets, extra, occ, trains, piste, persos, brouillon }));
@@ -55,8 +71,12 @@ export function enregistrer(etat, boite = globalThis.localStorage) {
   }
 }
 // Répond à la question de l'accueil : garde les coffrets et ajoute les trains vendus avec.
-export function accueillir({ trains, piste }, sets, max) {
-  const neufs = TRAINS.filter((t) => sets[t.set] > 0 && !trains.some((x) => x.id === t.id));
+export function accueillir(
+  { trains, piste }: Pick<Memoire, 'trains' | 'piste'>,
+  sets: Quantites,
+  max: number,
+) {
+  const neufs = TRAINS.filter((t) => sets[t.set!] > 0 && !trains.some((x) => x.id === t.id));
   return {
     pret: true,
     sets,

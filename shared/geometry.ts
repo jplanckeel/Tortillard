@@ -1,13 +1,27 @@
 // Géométrie des rails : pose, fermeture des boucles, icônes et plans.
 import { ACC, CIRCUITS, RAD, RAY, dim } from './data.ts';
-import { SPECIALES } from './extensions.ts';
+import { SPECIALES, type Depart, type TraceVoie } from './extensions.ts';
+import type {
+  Accessoire,
+  Code,
+  Curseur,
+  Espace,
+  Icone,
+  Ligne,
+  Point,
+  Pose,
+  RailBrut,
+  RailPose,
+  Trace,
+  XY,
+} from './types.ts';
 
 // Aiguillage pris par la pointe (la voie se sépare) ou par le talon (les voies se rejoignent).
-export const depart = (t) => t[0] === 'L' || t === 'O1';
-export const arrivee = (t) => t[0] === 'M' || t === 'P1';
+export const depart = (t: Code) => t[0] === 'L' || t === 'O1';
+export const arrivee = (t: Code) => t[0] === 'M' || t === 'P1';
 export const HAUT = 72;
-export const arcPts = (x, y, h, r, a, s, z = 0) => {
-  const o = [];
+export const arcPts = (x: number, y: number, h: number, r: number, a: number, s: number, z = 0): Ligne => {
+  const o: Ligne = [];
   for (let i = 0; i <= 8; i++) {
     const t = (a * i) / 8,
       l = r * Math.sin(t),
@@ -16,8 +30,8 @@ export const arcPts = (x, y, h, r, a, s, z = 0) => {
   }
   return o;
 };
-export const linePts = (x, y, h, l, z0, z1) => {
-  const o = [],
+export const linePts = (x: number, y: number, h: number, l: number, z0: number, z1: number): Ligne => {
+  const o: Ligne = [],
     n = z0 === z1 ? 1 : 8;
   for (let i = 0; i <= n; i++) {
     const t = i / n,
@@ -26,9 +40,9 @@ export const linePts = (x, y, h, l, z0, z1) => {
   }
   return o;
 };
-export const outline = (p) => {
-  const a = [],
-    b = [];
+export const outline = (p: Ligne): Ligne => {
+  const a: Ligne = [],
+    b: Ligne = [];
   p.forEach((q, i) => {
     const u = p[Math.max(0, i - 1)],
       v = p[Math.min(p.length - 1, i + 1)],
@@ -40,17 +54,17 @@ export const outline = (p) => {
   });
   return a.concat(b.reverse());
 };
-export const offset = (p, k) =>
+export const offset = (p: Ligne, k: number): Ligne =>
   p.map((q, i) => {
     const u = p[Math.max(0, i - 1)],
       v = p[Math.min(p.length - 1, i + 1)],
       d = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
     return [q[0] - ((v[1] - u[1]) / d) * k, q[1] + ((v[0] - u[0]) / d) * k, q[2]];
   });
-export const toD = (ls) =>
+export const toD = (ls: Ligne[]) =>
   ls.map((l) => 'M' + l.map((p) => p[0].toFixed(1) + ' ' + (-p[1]).toFixed(1)).join('L')).join('');
-export const boxOf = (ls, m) => {
-  const f = [].concat(...ls),
+export const boxOf = (ls: Ligne[], m: number) => {
+  const f = ls.flat(),
     x = f.map((p) => p[0]),
     y = f.map((p) => -p[1]),
     a = Math.min(...x) - m,
@@ -59,8 +73,8 @@ export const boxOf = (ls, m) => {
 };
 
 // Pont levant avec ses deux rampes : monte, passe à plat, redescend.
-const levant = (c, L) => {
-  const at = (u) => [c.x + u * Math.cos(c.h), c.y + u * Math.sin(c.h)],
+const levant = (c: Curseur, L: number): Ligne => {
+  const at = (u: number): XY => [c.x + u * Math.cos(c.h), c.y + u * Math.sin(c.h)],
     m = (L - 432) / 2 + 216;
   return [
     ...linePts(c.x, c.y, c.h, 216, 0, HAUT),
@@ -69,7 +83,7 @@ const levant = (c, L) => {
   ];
 };
 // Place d'un accessoire le long de son rail : [u0, u1, v0, v1] en mm depuis le milieu du rail, v vers la gauche.
-export const EMPRISE = {
+export const EMPRISE: Record<Code, [u0: number, u1: number, v0: number, v1: number]> = {
   TU: [-85, 85, -68, 68],
   GR: [-45, 45, -45, 45],
   GB: [-105, 105, 32, 152],
@@ -78,7 +92,8 @@ export const EMPRISE = {
   CA: [-65, 65, 40, 150],
 };
 // Repère local d'un rail : (u le long de la voie, v vers la gauche) donne [x, y].
-export const repere = (p) => {
+export type Repere = (u: number, v: number) => XY;
+export const repere = (p: Pick<RailBrut, 'lines'>): Repere => {
   const l = p.lines[0],
     a = l[0],
     b = l[l.length - 1],
@@ -89,15 +104,15 @@ export const repere = (p) => {
     my = (a[1] + b[1]) / 2;
   return (u, v) => [mx + u * C - v * S, my + u * S + v * C];
 };
-export const coins = (a) => {
+export const coins = (a: Pick<Accessoire, 't' | 's' | 'sur'>): XY[] => {
   const [u0, u1, v0, v1] = EMPRISE[a.t],
     W = repere(a.sur);
   return [W(u0, v0 * a.s), W(u1, v0 * a.s), W(u1, v1 * a.s), W(u0, v1 * a.s)];
 };
 // Arbres posés d'office dans les plus grands vides, loin des rails et des accessoires.
-function arbres(c) {
-  const pris = [...c.all, ...c.acc.flatMap((a) => [...coins(a), repere(a.sur)(0, 90 * a.s)])],
-    o = [];
+function arbres(c: Pose): Ligne {
+  const pris: Ligne = [...c.all, ...c.acc.flatMap((a) => [...coins(a), repere(a.sur)(0, 90 * a.s)])],
+    o: Ligne = [];
   if (c.eau != null)
     pris.push(
       ...berge(c).flatMap(([a, b]) =>
@@ -105,7 +120,7 @@ function arbres(c) {
       ),
     );
   for (let n = 0; n < 4; n++) {
-    let best,
+    let best: Point | undefined,
       bd = 78;
     for (let x = -c.rad; x <= c.rad; x += 24)
       for (let y = -c.rad; y <= c.rad; y += 24) {
@@ -124,8 +139,8 @@ function arbres(c) {
   return o;
 }
 // Ruisseau sous un pont : du bord du tapis jusqu'à une mare à l'intérieur du circuit.
-export function berge(c) {
-  const p = c.posees[c.eau],
+export function berge(c: Pick<Pose, 'posees' | 'eau' | 'cx' | 'cy' | 'rad'>): [XY, XY][] {
+  const p = c.posees[c.eau!],
     W = repere(p),
     m = W(0, 0),
     g = W(0, 1),
@@ -134,9 +149,9 @@ export function berge(c) {
   while (Math.hypot(W(0, -s * f)[0] - c.cx, W(0, -s * f)[1] - c.cy) < c.rad + 20) f += 8;
   return [[W(0, -s * f), W(0, s * 105)]];
 }
-export function place(t, s, z1, c) {
+export function place(t: Code, s: number, z1: number, c: Curseur): RailBrut {
   const h = c.h,
-    p = { t, s, lines: [] };
+    p: RailBrut = { t, s, lines: [] };
   if (RAY[t]) {
     const l = arcPts(c.x, c.y, h, dim(t, c), 45 * RAD, s, c.z);
     p.lines = [l];
@@ -165,8 +180,8 @@ export function place(t, s, z1, c) {
 }
 // Plus petit rectangle qui contient le circuit posé, bords des rails et bâtiment de la gare compris, en cm.
 // Arrondi aux 5 cm supérieurs. `jeu` ajoute 50 cm de chaque côté pour s'asseoir autour.
-export function espace(ps, acc = []) {
-  const pts = [];
+export function espace(ps: Pick<RailBrut, 't' | 'lines'>[], acc: Accessoire[] = []): Espace {
+  const pts: Ligne = [];
   ps.forEach((p) => {
     p.lines.forEach((l) => pts.push(...outline(l)));
     if (p.t === 'GA') {
@@ -177,7 +192,7 @@ export function espace(ps, acc = []) {
     }
   });
   acc.forEach((a) => pts.push(...coins(a)));
-  let best;
+  let best: XY | undefined;
   for (let i = 0; i < 36; i++) {
     const t = i * 5 * RAD,
       u = pts.map((q) => q[0] * Math.cos(t) + q[1] * Math.sin(t)),
@@ -186,20 +201,23 @@ export function espace(ps, acc = []) {
       h = Math.max(...v) - Math.min(...v);
     if (!best || w * h < best[0] * best[1] - 1) best = [w, h];
   }
-  const [l, p] = best.sort((a, b) => b - a).map((q) => Math.ceil(q / 50) * 5);
+  const [l, p] = best!.sort((a, b) => b - a).map((q) => Math.ceil(q / 50) * 5);
   return { l, p, jeu: [l + 100, p + 100] };
 }
-const pres = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 12;
+const pres = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 12;
 // Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
 // `ouvert` : circuit en cours de construction, dont la boucle n'est pas encore refermée.
-export function build(c) {
-  const lu = c.lu,
-    k = { x: 0, y: 0, h: 0, z: 0, lu },
-    ps = [],
-    path = [],
-    posees = [];
+// Les champs calculés sont ajoutés à l'objet reçu, qui est aussi renvoyé.
+export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
+  const c = source as unknown as Omit<T, keyof Pose> & Pose,
+    { side, sides, acc, center, ouvert } = source,
+    lu = source.lu,
+    k: Curseur = { x: 0, y: 0, h: 0, z: 0, lu },
+    ps: RailPose[] = [],
+    path: Ligne[] = [],
+    posees: RailPose[] = [];
   // L'écart de fermeture est réparti sur les joints, comme le jeu réel des rails.
-  const spread = (list, dx, dy) =>
+  const spread = (list: Pick<RailPose, 'lines'>[], dx: number, dy: number) =>
     list.forEach((p, i) =>
       p.lines.forEach((l) =>
         l.forEach((q) => {
@@ -209,7 +227,7 @@ export function build(c) {
       ),
     );
   c.seq.forEach(([t, s = 1, z = 0, ref]) => {
-    const p = place(t, s, z, k);
+    const p = place(t, s, z, k) as RailPose;
     p.ref = ref;
     path.push(p.lines[0]);
     p.hi = p.lines[0].every((q) => q[2] > 60);
@@ -217,43 +235,43 @@ export function build(c) {
     if (t !== 'h') ps.push(p);
   });
   c.gap = Math.hypot(k.x, k.y);
-  if (!c.ouvert && !c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
+  if (!ouvert && !c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
   // Voies secondaires. `de` : rang de l'aiguillage de départ, `vers` : rang de celui d'arrivée.
   // Avec un seul des deux, la voie finit en cul-de-sac et le train n'y va pas de lui-même.
   const laps = [path],
-    rangs = (f) => c.seq.map((q, i) => i).filter((i) => f(c.seq[i][0])),
+    rangs = (f: (t: Code) => boolean) => c.seq.map((_, i) => i).filter((i) => f(c.seq[i][0])),
     [iL, iM] = [rangs(depart), rangs(arrivee)];
-  c.sides = c.sides || (c.side ? [{ de: 0, vers: 0, seq: c.side }] : []);
+  c.sides = sides || (side ? [{ de: 0, vers: 0, seq: side }] : []);
   c.gap2 = 0;
   c.sides.forEach((v) => {
     const boucle = v.de != null && v.vers != null,
-      a = posees[v.de != null ? iL[v.de] : iM[v.vers]],
+      a = posees[v.de != null ? iL[v.de] : iM[v.vers!]],
       l = v.de != null ? a.lines[1] : a.lines[1].slice().reverse(),
       e = l[8],
-      b = { x: e[0], y: e[1], z: 0, lu };
+      b: Curseur = { x: e[0], y: e[1], h: 0, z: 0, lu };
     b.h = Math.round(Math.atan2(e[1] - l[7][1], e[0] - l[7][0]) / RAD / 45) * 45 * RAD;
-    const sp = v.seq.map(([t, s = 1, z = 0, ref]) => Object.assign(place(t, s, z, b), { ref }));
+    const sp = v.seq.map(([t, s = 1, z = 0, ref]) => Object.assign(place(t, s, z, b) as RailPose, { ref }));
     sp.forEach((p) => (p.hi = p.lines[0].every((q) => q[2] > 60)));
     if (boucle) {
-      const m = posees[iM[v.vers]],
+      const m = posees[iM[v.vers!]],
         f = m.lines[1][0],
         k = (sp.length + 1) / sp.length;
       c.gap2 = Math.max(c.gap2, Math.hypot(b.x - f[0], b.y - f[1]));
       spread([{ lines: [] }, ...sp], (b.x - f[0]) * k, (b.y - f[1]) * k);
       laps.push([
-        ...path.slice(0, iL[v.de]),
+        ...path.slice(0, iL[v.de!]),
         a.lines[1],
         ...sp.map((p) => p.lines[0]),
         m.lines[1],
-        ...path.slice(iM[v.vers] + 1),
+        ...path.slice(iM[v.vers!] + 1),
       ]);
     }
     ps.splice(ps.indexOf(a) + 1, 0, ...sp);
   });
   c.posees = posees;
   c.pieces = ps;
-  const dense = [];
-  [].concat(...laps).forEach((l) =>
+  const dense: Ligne = [];
+  laps.flat().forEach((l) =>
     l.forEach((q) => {
       const u = dense[dense.length - 1],
         d = u ? Math.hypot(q[0] - u[0], q[1] - u[1]) : 0;
@@ -272,8 +290,8 @@ export function build(c) {
   c.len = s;
   c.tours = laps.length;
   // Accessoires : [nom, rang du rail dans la suite, côté]. Ils ne changent pas le tracé.
-  c.acc = (c.acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i] }));
-  const all = [].concat(...ps.map((p) => [].concat(...p.lines)), ...c.acc.map(coins)),
+  c.acc = (acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i], st: 0 }));
+  const all = [...ps.flatMap((p) => p.lines.flat()), ...c.acc.flatMap(coins)],
     xs = all.map((q) => q[0]),
     ys = all.map((q) => q[1]);
   c.cx = (Math.min(...xs) + Math.max(...xs)) / 2;
@@ -286,7 +304,8 @@ export function build(c) {
     if (p.t === 'VI' || p.t === 'PL') return;
     const l = p.lines[0],
       n = l.length - 1,
-      vi = (q) => ps.some((o) => o.t === 'VI' && [o.lines[0][0], o.lines[0].at(-1)].some((r) => pres(q, r)));
+      vi = (q: Point) =>
+        ps.some((o) => o.t === 'VI' && [o.lines[0][0], o.lines[0].at(-1)!].some((r) => pres(q, r)));
     [
       [l[0], l[1]],
       [l[n], l[n - 1]],
@@ -294,7 +313,7 @@ export function build(c) {
       if (a[2] <= 60 || vi(a) || c.piles.some((q) => pres(a, q))) return;
       // En haut d'une rampe, la pile se place entièrement sous le rail suivant, pas à cheval sur la rampe.
       const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
-        k = ps.some((o) => !o.hi && [o.lines[0][0], o.lines[0].at(-1)].some((r) => r[2] > 60 && pres(a, r)))
+        k = ps.some((o) => !o.hi && [o.lines[0][0], o.lines[0].at(-1)!].some((r) => r[2] > 60 && pres(a, r)))
           ? (p.hi ? 11.5 : -11.5) / d
           : 0;
       c.piles.push([
@@ -304,8 +323,8 @@ export function build(c) {
       ]);
     });
   });
-  if (!c.trees && !c.center) c.trees = arbres(c);
-  if (c.center)
+  if (!c.trees && !center) c.trees = arbres(c);
+  if (center)
     c.trees = [
       [c.cx, c.cy + 40],
       [c.cx - 60, c.cy - 30],
@@ -318,13 +337,13 @@ export function build(c) {
   // Chaque rail connaît ses piles, pour les faire apparaître avec lui.
   ps.forEach((p) => {
     const l = p.lines[0];
-    p.piles = c.piles.map((_, k) => k).filter((k) => [l[0], l.at(-1)].some((q) => pres(q, c.piles[k])));
+    p.piles = c.piles.map((_, k) => k).filter((k) => [l[0], l.at(-1)!].some((q) => pres(q, c.piles[k])));
   });
   c.need = {};
   ps.forEach((p) => {
     c.need[p.t] = (c.need[p.t] || 0) + 1;
     p.out = p.lines.map(outline);
-    p.gr = [].concat(...p.lines.map((l) => [offset(l, 13), offset(l, -13)]));
+    p.gr = p.lines.flatMap((l) => [offset(l, 13), offset(l, -13)]);
   });
   c.acc.forEach((a) => (c.need[a.t] = (c.need[a.t] || 0) + 1));
   if (c.piles.length) c.need.PI = c.piles.length;
@@ -351,9 +370,14 @@ export function build(c) {
   c.flat = c.title.replace('\n', ' ');
   return c;
 }
-const CADRE = { GA: '-6 -172 227 206', PL: '-10 -110 685 190', VI: '-10 -30 380 136', BU: '-30 -40 100 80' };
+const CADRE: Record<Code, string> = {
+  GA: '-6 -172 227 206',
+  PL: '-10 -110 685 190',
+  VI: '-10 -30 380 136',
+  BU: '-30 -40 100 80',
+};
 // Dessins des accessoires : [corps, partie bleue], dans un cadre de 200 × 120.
-const DESSIN = {
+const DESSIN: Record<Code, [corps: string, bleu: string]> = {
   TU: ['M10 110V80A90 72 0 0 1 190 80V110Z', 'M62 110V88A38 38 0 0 1 138 88V110Z'],
   GR: ['M60 110V40H76V110ZM40 110H120V98H40Z', 'M52 22H180V38H52ZM160 38H166V76H160ZM150 76H176V94H150Z'],
   GB: ['M20 110V56H180V110Z', 'M8 56L46 20H154L192 56Z'],
@@ -362,14 +386,16 @@ const DESSIN = {
   CA: ['M40 110V44H136V110ZM136 110V14H166V110Z', 'M54 110V66H122V110Z'],
   PI: ['M70 110V34H130V110Z', 'M58 34V18H142V34Z'],
 };
-CIRCUITS.forEach(build);
+// Les circuits de data.ts ne sont pas encore construits : c'est ici qu'ils le deviennent.
+(CIRCUITS as unknown as Trace[]).forEach((c) => build(c));
 // Tracé d'une pièce particulière : chaque voie est une suite de droits, d'arcs et de décalages.
-const tracer = (voie) => {
-  let [x, y, h] = typeof voie[0][0] === 'number' ? voie[0] : [0, 0, 0];
+const tracer = (voie: TraceVoie): Ligne => {
+  let [x, y, h] = typeof voie[0][0] === 'number' ? (voie[0] as Depart) : [0, 0, 0];
   h *= RAD;
-  const o = [];
-  for (const [g, a, b] of voie) {
-    if (typeof g === 'number') continue;
+  const o: Ligne = [];
+  for (const q of voie) {
+    if (typeof q[0] === 'number') continue;
+    const [g, a, b = 0] = q as ['l' | 'a' | 's', number, number?];
     const l =
       g === 'a'
         ? arcPts(x, y, h, a, Math.abs(b) * RAD, Math.sign(b))
@@ -384,7 +410,7 @@ const tracer = (voie) => {
   }
   return o;
 };
-export const icon = (t, s = 1) => {
+export const icon = (t: Code, s = 1): Icone => {
   if (SPECIALES[t]) {
     const { voies, pa = 'M0 0', pb = 'M0 0' } = SPECIALES[t][2],
       l = voies && voies.map(tracer);
@@ -433,14 +459,14 @@ export const icon = (t, s = 1) => {
   const p = place(t, s, 0, { x: 0, y: 0, h: 0, z: 0 });
   return { wo, gr, pa, pb, d: toD(p.lines), vb: CADRE[t] || boxOf(p.lines, 26) };
 };
-export const mix = (a, b, t) => {
-  const f = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
+export const mix = (a: string, b: string, t: number) => {
+  const f = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
     p = f(a),
     q = f(b);
   return 'rgb(' + p.map((v, i) => Math.round(v + (q[i] - v) * t)).join() + ')';
 };
-export const rr = (x0, x1, w, r) => {
-  const o = [];
+export const rr = (x0: number, x1: number, w: number, r: number): XY[] => {
+  const o: XY[] = [];
   [
     [x1 - r, w - r, 0],
     [x0 + r, w - r, 90],
@@ -454,8 +480,8 @@ export const rr = (x0, x1, w, r) => {
   });
   return o;
 };
-export const circ = (x, y, r, n = 14) =>
-  Array.from({ length: n }, (_, i) => [
+export const circ = (x: number, y: number, r: number, n = 14) =>
+  Array.from({ length: n }, (_, i): XY => [
     x + r * Math.cos((i * 2 * Math.PI) / n),
     y + r * Math.sin((i * 2 * Math.PI) / n),
   ]);

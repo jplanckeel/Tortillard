@@ -1,8 +1,19 @@
 // Klaxons et petites musiques, fabriqués par le navigateur : aucun fichier à charger.
 // Une musique = suite de [note MIDI, durée en temps]. Airs traditionnels ou tombés dans le domaine public.
-const suite = (t) => t.split(' ').map((q) => q.split(':').map(Number));
+type Note = [midi: number, temps: number];
+export interface Musique {
+  n: string;
+  t: number; // durée d'un temps, en secondes
+  m: Note[];
+}
+type Timbre = OscillatorType | 'cloche';
+export interface Klaxon {
+  n: string;
+  c: [depart: number, duree: number, frequences: number[], timbre: Timbre, volume: number][];
+}
+const suite = (t: string) => t.split(' ').map((q) => q.split(':').map(Number) as Note);
 
-export const MUSIQUES = {
+export const MUSIQUES: Record<string, Musique> = {
   tramway: {
     n: 'Frère Jacques',
     t: 0.36,
@@ -45,7 +56,7 @@ export const MUSIQUES = {
   },
 };
 // Klaxon = suite de coups [départ, durée, fréquences, timbre, volume].
-export const KLAXONS = {
+export const KLAXONS: Record<string, Klaxon> = {
   vapeur: {
     n: 'Tchou tchou !',
     c: [
@@ -86,20 +97,22 @@ export const KLAXONS = {
     ],
   },
 };
-export const hertz = (m) => 440 * 2 ** ((m - 69) / 12);
-export const duree = (q) => q.m.reduce((a, [, d]) => a + d, 0) * q.t;
+export const hertz = (m: number) => 440 * 2 ** ((m - 69) / 12);
+export const duree = (q: Pick<Musique, 'm' | 't'>) => q.m.reduce((a, [, d]) => a + d, 0) * q.t;
 
-let ctx, enCours;
+let ctx: AudioContext | undefined, enCours: { g: GainNode; fin: ReturnType<typeof setTimeout> } | null;
 function contexte() {
-  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  // Ancien nom, encore le seul sur de vieux iPad.
+  const ancien = window as Window & { webkitAudioContext?: typeof AudioContext };
+  ctx = ctx || new (window.AudioContext || ancien.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
-function note(sortie, t, l, f, timbre, vol) {
-  const o = ctx.createOscillator(),
-    g = ctx.createGain(),
+function note(sortie: AudioNode, t: number, l: number, f: number, timbre: Timbre, vol: number) {
+  const o = sortie.context.createOscillator(),
+    g = sortie.context.createGain(),
     cloche = timbre === 'cloche';
-  o.type = cloche ? 'sine' : timbre;
+  o.type = timbre === 'cloche' ? 'sine' : timbre;
   o.frequency.setValueAtTime(cloche ? f : f * 0.97, t);
   o.frequency.linearRampToValueAtTime(f, t + 0.06);
   g.gain.setValueAtTime(0.0001, t);
@@ -113,7 +126,7 @@ function note(sortie, t, l, f, timbre, vol) {
   o.start(t);
   o.stop(t + l + 0.02);
 }
-export function klaxonner(f) {
+export function klaxonner(f: string) {
   try {
     const A = contexte(),
       t = A.currentTime + 0.01;
@@ -130,7 +143,7 @@ export function arreterMusique() {
   if (!enCours) return;
   clearTimeout(enCours.fin);
   try {
-    enCours.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    enCours.g.gain.setTargetAtTime(0, enCours.g.context.currentTime, 0.03);
     const g = enCours.g;
     setTimeout(() => g.disconnect(), 250);
   } catch {
@@ -139,7 +152,7 @@ export function arreterMusique() {
   enCours = null;
 }
 // Joue l'air une fois. Renvoie false si l'appareil ne peut pas jouer de son.
-export function jouer(f, fini) {
+export function jouer(f: string, fini: () => void) {
   arreterMusique();
   try {
     const A = contexte(),

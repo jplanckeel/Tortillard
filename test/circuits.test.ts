@@ -4,6 +4,8 @@ import { ACC, CIRCUITS, MISSIONS, NAMES, SETS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import { voie } from '../shared/voie.ts';
 import { defauts } from '../shared/controle.ts';
+import type { Circuit, Coffret } from '../shared/types.ts';
+import { coffret } from './aide.ts';
 
 // Jeu réel admis entre des rails en bois, réparti sur tous les joints de la boucle.
 const JEU_MAX = 20;
@@ -23,9 +25,7 @@ for (const c of CIRCUITS) {
 }
 
 test('le coffret Chantier et la gare suffisent pour les quatre circuits LUPILU', () => {
-  const bac = {};
-  for (const s of SETS.filter((q) => ['cha', 'gar'].includes(q.id)))
-    for (const [k, n] of Object.entries(s.p)) bac[k] = (bac[k] || 0) + n;
+  const bac = coffret('cha', 'gar');
   const lupilu = CIRCUITS.filter((c) => c.lu);
   assert.equal(lupilu.length, 4);
   for (const c of lupilu)
@@ -40,9 +40,8 @@ test('45 circuits différents, avec des noms uniques', () => {
   assert.equal(new Set(CIRCUITS.map((c) => JSON.stringify([c.seq, c.sides.map((v) => v.seq)]))).size, 45);
 });
 test('les dix très grands circuits ont au moins 28 rails et tiennent dans tous les coffrets réunis', () => {
-  const tout = {},
+  const tout = coffret(...SETS.map((s) => s.id)),
     grands = CIRCUITS.filter((c) => c.grand);
-  for (const s of SETS) for (const [k, n] of Object.entries(s.p)) tout[k] = (tout[k] || 0) + n;
   assert.equal(grands.length, 10);
   for (const c of grands) {
     assert.ok(c.pieces.length >= 28, `${c.flat} : ${c.pieces.length} rails`);
@@ -51,7 +50,7 @@ test('les dix très grands circuits ont au moins 28 rails et tiennent dans tous 
   }
 });
 test('chaque circuit courant se monte avec trois coffrets au plus parmi ceux de l’application', () => {
-  const suffit = (c, l) =>
+  const suffit = (c: Circuit, l: Coffret[]) =>
     Object.entries(c.need).every(
       ([k, n]) => ACC.includes(k) || l.reduce((a, s) => a + (s.p[k] || 0), 0) >= n,
     );

@@ -13,7 +13,9 @@ test('reconnaît les téléphones et tablettes, iPad compris', () => {
   assert.equal(appareil({ userAgent: 'Mozilla/5.0 (Windows NT 10.0)', maxTouchPoints: 10 }), null);
 });
 test('le manifeste contient ce qu’il faut pour installer, et ses icônes ont la bonne taille', () => {
-  const m = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
+  const m: { display: string; icons: { src: string; sizes: string; purpose?: string }[] } = JSON.parse(
+    readFileSync('public/manifest.webmanifest', 'utf8'),
+  );
   assert.equal(m.display, 'standalone');
   for (const t of ['192x192', '512x512'])
     assert.ok(

@@ -1,36 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUITS, TRAINS } from '../shared/data.ts';
-import '../shared/geometry.ts';
-import { FORMES, aDesFeux, longueur, rame } from '../src/modeles.ts';
+import { TRAINS } from '../shared/data.ts';
+import { FORMES, aDesFeux } from '../src/modeles.ts';
 import { KLAXONS, MUSIQUES, duree, hertz } from '../src/sons.ts';
-import { avancer, nezANez, placer, position, quiTient } from '../src/trafic.ts';
+import { avancer, nezANez, placer, quiTient } from '../src/trafic.ts';
+import type { Convoi, Parcours } from '../src/trafic.ts';
+import { circuit, ecart, sur, train } from './aide.ts';
 
-const train = (t) => {
-  const voitures = rame(t);
-  return { ...t, voitures, long: longueur(voitures) };
-};
-const cours = (id) => CIRCUITS.find((c) => c.id === id);
-const rouler = (c, ts, s, voir = () => {}) => {
+const rouler = (c: Parcours, ts: Convoi, s: number, voir: (i: number) => void = () => {}) => {
   for (let i = 0; i < s * 30; i++) {
     avancer(c, ts, 420, 1 / 30);
     voir(i);
   }
 };
-const ecart = (c, a, b) => {
-  let m = 1e9;
-  for (const u of a.voitures)
-    for (const v of b.voitures)
-      for (const x of [-0.4, 0, 0.4])
-        for (const y of [-0.4, 0, 0.4]) {
-          const p = position(c, a.d - u.o + x * u.l),
-            q = position(c, b.d - v.o + y * v.l);
-          if (Math.abs(p[2] - q[2]) < 45) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]));
-        }
-  return m;
-};
 test('un train obéit : arrêt, marche arrière, marche avant', () => {
-  const c = cours('tour'),
+  const c = circuit('tour'),
     [t] = placer(c, [train(TRAINS[0])]);
   rouler(c, [t], 3);
   t.sens = 0;
@@ -51,7 +35,7 @@ test('un train obéit : arrêt, marche arrière, marche avant', () => {
   assert.equal(t.dir, 1);
 });
 test('deux trains face à face s’arrêtent avant de se toucher, puis repartent', () => {
-  const c = cours('tour'),
+  const c = circuit('tour'),
     ts = placer(c, [train(TRAINS[0]), train(TRAINS[2])]);
   ts[1].sens = -1;
   rouler(c, ts, 15);
@@ -64,7 +48,7 @@ test('deux trains face à face s’arrêtent avant de se toucher, puis repartent
 });
 for (const id of ['chantier', 'huit', 'voie', 'ville', 'fleur', 'russes'])
   test(`${id} : ordres au hasard à trois trains, jamais de contact`, () => {
-    const c = cours(id),
+    const c = circuit(id),
       ts = placer(
         c,
         quiTient(
@@ -74,7 +58,7 @@ for (const id of ['chantier', 'huit', 'voie', 'ville', 'fleur', 'russes'])
       );
     let g = 7,
       min = 1e9;
-    const hasard = (n) => (g = (g * 16807) % 2147483647) % n;
+    const hasard = (n: number) => (g = (g * 16807) % 2147483647) % n;
     rouler(c, ts, 150, (i) => {
       if (i % 75 === 0) ts[hasard(ts.length)].sens = hasard(3) - 1;
       if (i % 3 === 0)
@@ -83,7 +67,7 @@ for (const id of ['chantier', 'huit', 'voie', 'ville', 'fleur', 'russes'])
     assert.ok(min > 34, `écart minimal de ${min.toFixed(0)} mm`);
   });
 test('un train à l’arrêt loin du croisement ne bloque pas les autres', () => {
-  const c = cours('huit'),
+  const c = circuit('huit'),
     ts = placer(c, [train(TRAINS[0]), train(TRAINS[2])]);
   ts[0].sens = 0;
   rouler(c, ts, 4);
@@ -91,8 +75,8 @@ test('un train à l’arrêt loin du croisement ne bloque pas les autres', () =>
   assert.ok(ts[1].v > 0);
 });
 test('phares : trains à piles ou télécommandés, sauf réglage contraire', () => {
-  assert.equal(aDesFeux(TRAINS.find((t) => t.id === 't1')), true);
-  assert.equal(aDesFeux(TRAINS.find((t) => t.id === 't2')), false);
+  assert.equal(aDesFeux(sur(TRAINS.find((t) => t.id === 't1'))), true);
+  assert.equal(aDesFeux(sur(TRAINS.find((t) => t.id === 't2'))), false);
   assert.equal(aDesFeux({ pow: 'push', feux: true }), true);
 });
 test('chaque modèle a un klaxon et une courte musique', () => {

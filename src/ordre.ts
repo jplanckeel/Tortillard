@@ -1,13 +1,22 @@
 // Ordre de peinture de la scène : ce qui est devant se dessine après.
 // Un volume = { pts: emprise au sol convexe [[x, y], …], z0, z1 }. On cherche un plan qui sépare deux volumes :
 // celui qui est du côté du regard se peint en dernier. Trier par distance ne suffit pas pour des volumes longs.
+import type { Point } from '../shared/types.ts';
+
+export interface Volume {
+  pts: Point[];
+  z0: number;
+  z1: number;
+  // Avis du volume lui-même : 1 devant l'autre, -1 derrière, 0 sans avis.
+  avec?(autre: Volume): number;
+}
 const TOL = 2; // mm de recouvrement admis entre deux volumes qui se touchent
 
 // Enveloppe convexe, pour les courbes.
-export function enveloppe(pts) {
+export function enveloppe(pts: Point[]): Point[] {
   const l = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]),
-    tour = (q) => {
-      const o = [];
+    tour = (q: Point[]) => {
+      const o: Point[] = [];
       q.forEach((p) => {
         while (o.length > 1) {
           const [a, b] = o.slice(-2);
@@ -20,7 +29,7 @@ export function enveloppe(pts) {
     };
   return [...tour(l), ...tour(l.reverse())];
 }
-const etendue = (pts, x, y) => {
+const etendue = (pts: Point[], x: number, y: number) => {
   let a = Infinity,
     b = -Infinity;
   for (const p of pts) {
@@ -31,16 +40,16 @@ const etendue = (pts, x, y) => {
   return [a, b];
 };
 // 1 : A passe devant B. -1 : B passe devant A. 0 : peu importe. `oeil` = direction du regard au sol, vers nous.
-export function devant(A, B, oeil) {
+export function devant(A: Volume, B: Volume, oeil: Point) {
   if (A.avec || B.avec) {
-    const r = A.avec ? A.avec(B) : -B.avec(A);
+    const r = A.avec ? A.avec(B) : -B.avec!(A);
     if (r) return r;
   }
   let pour = 0,
     contre = 0,
     mieux = -Infinity,
     choix = 0;
-  const voir = (ecart, sens) => {
+  const voir = (ecart: number, sens: number) => {
     if (ecart > -TOL) {
       if (sens > 0) pour = 1;
       else if (sens < 0) contre = 1;
@@ -72,8 +81,15 @@ export function devant(A, B, oeil) {
   return pour ? 1 : contre ? -1 : choix;
 }
 // Range les volumes du fond vers l'avant. `P` projette [x, y, z] en [x écran, y écran, profondeur].
-export function ranger(volumes, P, oeil) {
-  const l = volumes.map((v) => {
+interface Case<V> {
+  v: V;
+  b: number[];
+  d: number;
+  derriere: Case<V>[];
+  vu?: boolean;
+}
+export function ranger<V extends Volume>(volumes: V[], P: (p: Point) => Point, oeil: Point): V[] {
+  const l = volumes.map((v): Case<V> => {
     const c = v.pts.flatMap(([x, y]) => [P([x, y, v.z0]), P([x, y, v.z1])]),
       xs = c.map((q) => q[0]),
       ys = c.map((q) => q[1]);
@@ -94,10 +110,10 @@ export function ranger(volumes, P, oeil) {
       if (r > 0) l[i].derriere.push(l[j]);
       else if (r < 0) l[j].derriere.push(l[i]);
     }
-  const o = [];
-  const poser = (q) => {
+  const o: V[] = [];
+  const poser = (q: Case<V>) => {
     if (q.vu) return;
-    q.vu = 1;
+    q.vu = true;
     q.derriere.forEach(poser);
     o.push(q.v);
   };

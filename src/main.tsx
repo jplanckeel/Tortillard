@@ -10,4 +10,4 @@ import { preparer } from './installation.ts';
 
 preparer();
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')!).render(<App />);

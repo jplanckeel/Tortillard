@@ -1,9 +1,15 @@
 // Saison du jour, couleurs qui vont avec, et vent.
-export const SAISONS = ['printemps', 'ete', 'automne', 'hiver'];
-export const NOMS = { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver' };
+export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
+export const SAISONS: Saison[] = ['printemps', 'ete', 'automne', 'hiver'];
+export const NOMS: Record<Saison, string> = {
+  printemps: 'Printemps',
+  ete: 'Été',
+  automne: 'Automne',
+  hiver: 'Hiver',
+};
 
 // Saisons de l'hémisphère nord, aux dates du calendrier français (à un jour près selon les années).
-export function saisonDu(date = new Date()) {
+export function saisonDu(date = new Date()): Saison {
   const j = (date.getMonth() + 1) * 100 + date.getDate();
   if (j < 320 || j >= 1221) return 'hiver';
   if (j < 621) return 'printemps';
@@ -11,7 +17,13 @@ export function saisonDu(date = new Date()) {
 }
 
 // feuilles : [ombre, lumière] de chaque arbre, à tour de rôle. semis : ce qui est posé dans l'herbe.
-export const TEINTES = {
+export interface Teintes {
+  feuilles: [ombre: string, lumiere: string][];
+  semis: string[];
+  eau: string;
+  vole: string[];
+}
+export const TEINTES: Record<Saison, Teintes> = {
   printemps: {
     feuilles: [
       ['#0F7A48', '#4CCB83'],
@@ -51,7 +63,7 @@ export const TEINTES = {
 
 const PERIODE = 15; // secondes entre deux coups de vent
 // Force du vent au temps `t` (en secondes) : 0 au calme, 1 au plus fort d'une rafale de quatre à cinq secondes.
-export function vent(t) {
+export function vent(t: number) {
   const u = (((t % PERIODE) + PERIODE) % PERIODE) / PERIODE,
     a = Math.max(0, 1 - Math.abs(u - 0.6) / 0.16);
   return a * a * (3 - 2 * a);

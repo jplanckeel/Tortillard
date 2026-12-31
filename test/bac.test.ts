@@ -4,13 +4,14 @@ import { ACC, CIRCUITS, NAMES, PRODUITS, SETS, TRAINS, mesure } from '../shared/
 import { GENRES, SPECIALES } from '../shared/extensions.ts';
 import { espace, icon } from '../shared/geometry.ts';
 import { DEFAUT, accueillir, charger, enregistrer } from '../src/memoire.ts';
+import { circuit, coffret, sur } from './aide.ts';
 
-const boite = (v = null) => ({
+const boite = (v: string | null = null) => ({
   v,
   getItem() {
     return this.v;
   },
-  setItem(_, x) {
+  setItem(_: string, x: string) {
     this.v = x;
   },
 });
@@ -58,9 +59,8 @@ test('l’accueil ajoute les trains vendus avec les coffrets, une seule fois', (
     );
 });
 test('le coffret Ville suffit pour La Grande Ville', () => {
-  const p = SETS.find((s) => s.id === 'vil').p;
-  for (const [k, n] of Object.entries(CIRCUITS.find((c) => c.id === 'ville').need))
-    if (!ACC.includes(k)) assert.ok(p[k] >= n, k);
+  const p = coffret('vil');
+  for (const [k, n] of Object.entries(circuit('ville').need)) if (!ACC.includes(k)) assert.ok(p[k] >= n, k);
 });
 test('les coffrets ne contiennent que des pièces connues et mesurables', () => {
   for (const s of SETS) for (const k of Object.keys(s.p)) assert.ok(NAMES[k], k);
@@ -87,7 +87,7 @@ test('chaque pièce particulière a un dessin et une taille', () => {
   }
 });
 test('les aiguillages mécaniques BRIO 33344 servent dans les circuits', () => {
-  const p = PRODUITS.find((t) => t.ref === '33344').p;
+  const { p } = sur(PRODUITS.find((t) => t.ref === '33344'));
   assert.ok(CIRCUITS.some((c) => c.need.L <= p.L && c.need.M <= p.M));
 });
 test('la place à prévoir contient le circuit', () => {

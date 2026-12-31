@@ -1,6 +1,8 @@
 // Voitures, camions et engins de shared/vehicules.ts, dessinés d'après photo. Le repère est décrit dans volumes.ts.
 // Beaucoup sont de simples blocs de bois : les détails sont peints sur les flancs, l'avant et l'arrière sont unis.
 import { CLAIR, F, GRIS, NOIR, OR, R, T, attache, mel, rond, roues, voiture } from './volumes.ts';
+import type { Bloc, Motif, Voiture } from './volumes.ts';
+import type { XY } from '../shared/types.ts';
 
 const BLANC = '#FFFFFF',
   METAL = '#D9D4DE',
@@ -10,7 +12,7 @@ const BLANC = '#FFFFFF',
 const ARRIERE = [-1];
 
 // Lettres de 3 × 5 cases : un chiffre par rangée, du haut vers le bas, dont les trois bits sont les cases.
-const GLYPHES = {
+const GLYPHES: Record<string, string> = {
   0: '75557',
   1: '26227',
   2: '71747',
@@ -35,16 +37,16 @@ const GLYPHES = {
   X: '55255',
 };
 // Texte centré en (u, z), haut de `h`. Les cases voisines d'une rangée ou d'une colonne ne font qu'un trait.
-const mot = (texte, u, z, h, c) => {
+const mot = (texte: string, u: number, z: number, h: number, c: string) => {
   const k = h / 5,
     large = (texte.length * 4 - 1) * k,
-    out = [];
+    out: Motif[] = [];
   [...texte].forEach((l, i) => {
     if (l === ' ') return;
-    const g = [...GLYPHES[l]].map((r) => [4, 2, 1].map((b) => (r & b ? 1 : 0))),
+    const g = [...GLYPHES[l]].map((r) => [4, 2, 1].map((b) => (+r & b ? 1 : 0))),
       x = u - large / 2 + i * 4 * k,
       haut = z + h / 2,
-      trait = (a, b, y0, y1) =>
+      trait = (a: number, b: number, y0: number, y1: number) =>
         out.push({ p: R(x + a * k, x + b * k, haut - y1 * k, haut - y0 * k), c, m: u });
     g.forEach((r, y) => {
       if (r[0] && r[1] && r[2]) trait(0, 3, y, y + 1);
@@ -61,15 +63,22 @@ const mot = (texte, u, z, h, c) => {
   });
   return out;
 };
-const pastille = (texte, u, z, r, h = r * 1.15) => [
+const pastille = (texte: string, u: number, z: number, r: number, h = r * 1.15): Motif[] => [
   { p: rond(u, z, r), c: BLANC },
   ...mot(texte, u, z, h, NOIR),
 ];
-const bloc = (p, c, d = [], o = {}) => ({ p, w: 12.5, c, n: 0, d, ...o });
+const bloc = (p: XY[], c: string, d: Motif[] = [], o: Partial<Bloc> = {}): Bloc => ({
+  p,
+  w: 12.5,
+  c,
+  n: 0,
+  d,
+  ...o,
+});
 // Cabine ou étage posé sur la caisse, peint après elle.
-const etage = (p, c, d, o) => bloc(p, c, d, { n: 2, ...o });
+const etage = (p: XY[], c: string, d?: Motif[], o?: Partial<Bloc>) => bloc(p, c, d, { n: 2, ...o });
 // Barre inclinée d'épaisseur `e`, du bas (a) vers le haut (b).
-const barre = (a, b, e, c, w, v = 0) => ({
+const barre = (a: XY, b: XY, e: number, c: string, w: number, v = 0): Bloc => ({
   p: [
     [a[0] - e, a[1]],
     [a[0] + e, a[1]],
@@ -81,13 +90,13 @@ const barre = (a, b, e, c, w, v = 0) => ({
   c,
   n: 3,
 });
-const paire = (f) => [-1, 1].map(f);
+const paire = <T>(f: (cote: number) => T) => [-1, 1].map((s) => f(s));
 // Conducteur en ombre derrière la vitre.
-const conducteur = (u, z, c) => [
+const conducteur = (u: number, z: number, c: string): Motif[] => [
   { p: rond(u, z + 5.5, 2.4, 10), c },
   { p: R(u - 3, u + 3, z, z + 4), c },
 ];
-const damier = (u0, z0, n, k) => [
+const damier = (u0: number, z0: number, n: number, k: number): Motif[] => [
   { p: R(u0, u0 + n * k, z0, z0 + 2 * k), c: BLANC },
   ...Array.from({ length: n }, (_, i) => ({
     p: R(u0 + i * k, u0 + (i + 1) * k, z0 + (i % 2) * k, z0 + ((i % 2) + 1) * k),
@@ -95,7 +104,7 @@ const damier = (u0, z0, n, k) => [
   })),
 ];
 
-const police = (c1, c2) =>
+const police = (c1: string, c2: string) =>
   voiture(
     72,
     roues([-21, 20], 10.5),
@@ -147,7 +156,7 @@ const police = (c1, c2) =>
     etage(R(-3, 5, 37, 40.5), '#D8553F', [], { w: 9 }),
   );
 
-const taxi = (c1, c2) =>
+const taxi = (c1: string, c2: string) =>
   voiture(
     72,
     roues([-20, 21], 10.5),
@@ -200,7 +209,7 @@ const taxi = (c1, c2) =>
     etage(R(-8, 5, 38, 43), c2, mot('TAXI', -1.5, 40.5, 3.2, NOIR), { w: 9 }),
   );
 
-const taxi2 = (c1, c2) =>
+const taxi2 = (c1: string, c2: string) =>
   voiture(
     80,
     roues([-23, 21], 10),
@@ -256,7 +265,7 @@ const taxi2 = (c1, c2) =>
     ),
   );
 
-const citadine = (c1, c2) =>
+const citadine = (c1: string, c2: string) =>
   voiture(
     68,
     roues([-19, 17], 10.5),
@@ -315,7 +324,7 @@ const citadine = (c1, c2) =>
     ),
   );
 
-const familiale = (c1, c2) =>
+const familiale = (c1: string, c2: string) =>
   voiture(
     82,
     roues([-19, 17], 10.5),
@@ -398,7 +407,7 @@ const familiale = (c1, c2) =>
     ),
   );
 
-const coupe = (c1, c2) =>
+const coupe = (c1: string, c2: string) =>
   voiture(
     76,
     roues([-19, 17], 10),
@@ -445,7 +454,7 @@ const coupe = (c1, c2) =>
     etage(R(-38, -31, 24, 26.5), c1),
   );
 
-const jeep = (c1, c2) =>
+const jeep = (c1: string, c2: string) =>
   voiture(
     80,
     attache(38, ARRIERE),
@@ -492,7 +501,7 @@ const jeep = (c1, c2) =>
     },
   );
 
-const pickup = (c1, c2) =>
+const pickup = (c1: string, c2: string) =>
   voiture(
     76,
     attache(37, ARRIERE),
@@ -561,7 +570,7 @@ const pickup = (c1, c2) =>
     ),
   );
 
-const course1 = (c1, c2) =>
+const course1 = (c1: string, c2: string) =>
   voiture(
     88,
     roues([-22, 24], 10.5),
@@ -625,7 +634,7 @@ const course1 = (c1, c2) =>
     ),
   );
 
-const course3 = (c1, c2) =>
+const course3 = (c1: string, c2: string) =>
   voiture(
     92,
     roues([-26, 22], 10.5),
@@ -694,7 +703,7 @@ const course3 = (c1, c2) =>
     ),
   );
 
-const course4 = (c1, c2) =>
+const course4 = (c1: string, c2: string) =>
   voiture(
     72,
     roues([-21, 22], 12, c2, METAL),
@@ -752,7 +761,7 @@ const course4 = (c1, c2) =>
     },
   );
 
-const formule1 = (c1, c2) =>
+const formule1 = (c1: string, c2: string) =>
   voiture(
     102,
     bloc(R(36, 50, 5, 8.5), c1, [], { w: 14, n: -1 }),
@@ -833,7 +842,7 @@ const formule1 = (c1, c2) =>
     etage(R(-43, -19, 39, 42), c1, [], { w: 14, n: 4 }),
   );
 
-const pompiers = (c1, c2) =>
+const pompiers = (c1: string, c2: string) =>
   voiture(
     74,
     roues([-21, 20], 10.5),
@@ -911,7 +920,7 @@ const pompiers = (c1, c2) =>
     ),
   );
 
-const echelle = (c1, c2) =>
+const echelle = (c1: string, c2: string) =>
   voiture(
     88,
     attache(43),
@@ -983,7 +992,7 @@ const echelle = (c1, c2) =>
     }),
   );
 
-const ambulance = (c1, c2) =>
+const ambulance = (c1: string, c2: string) =>
   voiture(
     86,
     roues([-21, 25], 10),
@@ -1035,7 +1044,7 @@ const ambulance = (c1, c2) =>
     etage(R(7, 14, 38, 41), c2, [], { w: 8 }),
   );
 
-const donut = (c1, c2) =>
+const donut = (c1: string, c2: string) =>
   voiture(
     70,
     roues([-19, 20], 10.5),
@@ -1115,7 +1124,7 @@ const donut = (c1, c2) =>
     ]),
   );
 
-const fleurs = (c1, c2) =>
+const fleurs = (c1: string, c2: string) =>
   voiture(
     78,
     roues([-23, 21], 10.5),
@@ -1166,7 +1175,7 @@ const fleurs = (c1, c2) =>
     ),
   );
 
-const scolaire = (c1, c2) =>
+const scolaire = (c1: string, c2: string) =>
   voiture(
     80,
     roues([-19, 22], 10.5),
@@ -1217,7 +1226,7 @@ const scolaire = (c1, c2) =>
     etage(R(-38, 25, 38, 40.5), c2, [], { n: 3 }),
   );
 
-const bus = (c1, c2) =>
+const bus = (c1: string, c2: string) =>
   voiture(
     82,
     roues([-21, 18], 11, NOIR, '#BDB8B2'),
@@ -1267,7 +1276,7 @@ const bus = (c1, c2) =>
     ),
   );
 
-const recyclage = (c1, c2) =>
+const recyclage = (c1: string, c2: string) =>
   voiture(
     66,
     roues([-19, 17], 11),
@@ -1296,7 +1305,7 @@ const recyclage = (c1, c2) =>
         { p: R(-8, 7, 6.5, 10), c: mel(c2, c1, 0.25) },
         // Trois flèches qui tournent.
         ...[0, 1, 2].flatMap((i) => {
-          const o = (r, a) => {
+          const o = (r: number, a: number): XY => {
             const t = ((a + i * 120) * Math.PI) / 180;
             return [-6 + r * Math.cos(t), 27.5 + r * Math.sin(t)];
           };
@@ -1334,7 +1343,7 @@ const recyclage = (c1, c2) =>
     ),
   );
 
-const camionnette = (c1, c2) =>
+const camionnette = (c1: string, c2: string) =>
   voiture(
     80,
     attache(37),
@@ -1372,7 +1381,7 @@ const camionnette = (c1, c2) =>
     ),
   );
 
-const chargeuse = (c1, c2) =>
+const chargeuse = (c1: string, c2: string) =>
   voiture(
     70,
     attache(33, ARRIERE),
@@ -1475,7 +1484,7 @@ const chargeuse = (c1, c2) =>
     ),
   );
 
-const rouleau = (c1, c2) =>
+const rouleau = (c1: string, c2: string) =>
   voiture(
     78,
     attache(35, ARRIERE),
@@ -1547,7 +1556,7 @@ const rouleau = (c1, c2) =>
     etage(R(-10, -2, 19, 24), NOIR, [], { w: 6 }),
   );
 
-const toupie = (c1, c2) =>
+const toupie = (c1: string, c2: string) =>
   voiture(
     90,
     attache(42, ARRIERE),
@@ -1640,7 +1649,7 @@ const toupie = (c1, c2) =>
     ),
   );
 
-const pt1001 = (c1, c2) =>
+const pt1001 = (c1: string, c2: string) =>
   voiture(
     90,
     attache(43),
@@ -1704,8 +1713,8 @@ const pt1001 = (c1, c2) =>
     etage(R(25.5, 34.5, 46, 50), c2, [], { w: 5, n: 4 }),
   );
 
-const express = (c1, c2) => {
-  const roue = (us, r) =>
+const express = (c1: string, c2: string) => {
+  const roue = (us: number[], r: number) =>
       us.flatMap((u) =>
         paire((s) => ({
           p: rond(u, r, r, 18),
@@ -1720,7 +1729,7 @@ const express = (c1, c2) => {
         })),
       ),
     // Le nez descend de (22, 45) à (54, 20).
-    nez = (z) => 54 - ((z - 20) * 20) / 17;
+    nez = (z: number) => 54 - ((z - 20) * 20) / 17;
   return voiture(
     114,
     attache(56, ARRIERE),
@@ -1778,7 +1787,7 @@ const express = (c1, c2) => {
 };
 
 // Voiture blanche en U : deux cabines et un creux pour poser une figurine.
-const creuse = (tours, bas) =>
+const creuse = (tours: Pick<Bloc, 'p' | 'd' | 'x'>[], bas: (Bloc | Bloc[])[]) =>
   voiture(
     90,
     attache(43),
@@ -1815,7 +1824,7 @@ const express1 = () =>
     ],
   );
 const express2 = () => {
-  const porte = (u) => [
+  const porte = (u: number) => [
     { p: R(u - 7, u + 7, 26, 45), c: '#B9B9C2' },
     { p: R(u - 6.2, u + 6.2, 26, 44.2), c: '#F7F5FA' },
     { p: R(u - 7, u + 7, 27, 30.5), c: '#2FA253' },
@@ -1899,7 +1908,7 @@ const citerne = () => {
   );
 };
 
-export const ENGINS = {
+export const ENGINS: Partial<Record<string, (c1: string, c2: string) => Voiture>> = {
   express,
   pt1001,
   police,
@@ -1927,7 +1936,9 @@ export const ENGINS = {
   rouleau,
   toupie,
 };
-export const WAGONS_PHOTO = {
+// Nom, puis dessin du wagon de rang `i` aux couleurs du train.
+export type Wagon = [nom: string, dessin: (c1: string, c2: string, i: number) => Voiture];
+export const WAGONS_PHOTO: Record<string, Wagon> = {
   citerne: ['Citerne', citerne],
-  blancs: ['Voitures blanches', (a, b, i) => (i % 2 ? express2() : express1())],
+  blancs: ['Voitures blanches', (_a, _b, i) => (i % 2 ? express2() : express1())],
 };

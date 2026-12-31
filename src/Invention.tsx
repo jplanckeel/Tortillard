@@ -1,42 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 import { versCircuit } from '../shared/atelier.ts';
 import { TONS } from '../shared/circuits.ts';
-import { SOUHAITS, atouts, courbes, nommer } from '../shared/generateur.ts';
+import { SOUHAITS, atouts, courbes, nommer, type Demande, type Trouvaille } from '../shared/generateur.ts';
+import type { Circuit, Code, Perso, Quantites } from '../shared/types.ts';
 import Feuille, { Choix } from './Feuille.tsx';
 import { Plan } from './Impression.tsx';
 import { nouvelId } from './memoire.ts';
 import Recherche from './invention.worker.ts?worker';
 
-const PLACES = [
+interface Idee {
+  p: Perso;
+  c: Circuit;
+}
+const PLACES: [string, string][] = [
   ['', 'Peu importe'],
   ['100x100', '1 × 1 m'],
   ['150x100', '1,5 × 1 m'],
   ['200x150', '2 × 1,5 m'],
 ];
 // Donne un nom, une couleur et une fiche complète à chaque circuit trouvé.
-const habiller = (l, noms) => {
+const habiller = (l: Trouvaille[], noms: string[]): Idee[] => {
   const pris = [...noms],
     tons = Object.keys(TONS),
     d = Math.floor(Math.random() * tons.length);
-  return l
-    .map(({ m, sig }, i) => {
-      const nom = nommer(m, pris);
-      pris.push(nom);
-      const p = { id: nouvelId(), nom, ton: tons[(d + i) % tons.length], m, inv: true };
-      return { p, sig, c: versCircuit(p) };
-    })
-    .filter((q) => q.c);
+  return l.flatMap(({ m }, i) => {
+    const nom = nommer(m, pris);
+    pris.push(nom);
+    const p = { id: nouvelId(), nom, ton: tons[(d + i) % tons.length], m, inv: true },
+      c = versCircuit(p);
+    return c ? [{ p, c }] : [];
+  });
 };
 
 // Invente des circuits avec les rails du bac. En toucher un le range avec les autres et l'ouvre.
-export default function Invention({ v: { stock, noms, age, setAge, coffrets, garder, fermer } }) {
+export default function Invention({
+  v: { stock, noms, age, setAge, coffrets, garder, fermer },
+}: {
+  v: {
+    stock: Quantites;
+    noms: string[];
+    age: number;
+    setAge: (age: number) => void;
+    coffrets: () => void;
+    garder: (p: Perso) => boolean;
+    fermer: () => void;
+  };
+}) {
   const [place, setPlace] = useState(''),
-    [avec, setAvec] = useState([]),
-    [liste, setListe] = useState(null),
+    [avec, setAvec] = useState<Code[]>([]),
+    [liste, setListe] = useState<Idee[] | null>(null),
     [cherche, setCherche] = useState(false),
     [err, setErr] = useState(''),
-    ouvrier = useRef(null),
-    deja = useRef([]),
+    ouvrier = useRef<Worker>(null),
+    deja = useRef<string[]>([]),
     possible = courbes(stock) >= 8,
     souhaits = Object.entries(SOUHAITS).filter(([, [, ok]]) => ok(stock));
   const lancer = () => {
@@ -44,7 +60,7 @@ export default function Invention({ v: { stock, noms, age, setAge, coffrets, gar
     const w = (ouvrier.current = new Recherche());
     setErr('');
     setCherche(true);
-    w.onmessage = (e) => {
+    w.onmessage = (e: MessageEvent<Trouvaille[]>) => {
       const l = habiller(e.data, noms);
       deja.current.push(...e.data.map((q) => q.sig));
       setListe(l);
@@ -61,16 +77,18 @@ export default function Invention({ v: { stock, noms, age, setAge, coffrets, gar
       place: place ? place.split('x').map(Number) : null,
       avec,
       sauf: deja.current,
-    });
+    } satisfies Demande);
   };
   useEffect(() => () => ouvrier.current?.terminate(), []);
-  const changer = (f) => (x) => {
-    ouvrier.current?.terminate();
-    deja.current = [];
-    setCherche(false);
-    setListe(null);
-    f(x);
-  };
+  const changer =
+    <T,>(f: (x: T) => void) =>
+    (x: T) => {
+      ouvrier.current?.terminate();
+      deja.current = [];
+      setCherche(false);
+      setListe(null);
+      f(x);
+    };
   if (!possible)
     return (
       <Feuille
@@ -134,7 +152,7 @@ export default function Invention({ v: { stock, noms, age, setAge, coffrets, gar
               : 'Aucun circuit ne tient avec ces choix. Essaie avec plus de place, ou retire un souhait.'}
           </p>
         )}
-        {liste?.length > 0 && (
+        {liste && liste.length > 0 && (
           <div className={'grille gp inv' + (cherche ? ' attend' : '')}>
             {liste.map(({ p, c }) => (
               <button

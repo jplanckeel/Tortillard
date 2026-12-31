@@ -1,38 +1,107 @@
 // Scène en relief dessinée sur un canvas 2D.
 import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.ts';
-import { berge, circ, mix, repere, rr, HAUT } from '../shared/geometry.ts';
-import { facettes, longueur, rame } from './modeles.ts';
-import { enveloppe, ranger } from './ordre.ts';
+import { berge, circ, mix, repere, rr, HAUT, type Repere } from '../shared/geometry.ts';
+import { facettes, longueur, rame, type Attelee, type Dessinable } from './modeles.ts';
+import type { Accessoire, Circuit, Point, RailPose, XY, XYZ } from '../shared/types.ts';
+import { enveloppe, ranger, type Volume } from './ordre.ts';
 import { decorer, LAC, RIVIERE } from './decor.ts';
-import { saisonDu, TEINTES, vent } from './saisons.ts';
-import { avancer, nezANez, placer, position, quiTient } from './trafic.ts';
-import { arbre, meteo, peupler, sol } from './vie.ts';
+import { saisonDu, TEINTES, vent, type Saison } from './saisons.ts';
+import { avancer, nezANez, placer, position, quiTient, type Convoi, type Roulant } from './trafic.ts';
+import { arbre, meteo, peupler, sol, type Vol } from './vie.ts';
+
+// Volume à peindre. `plein` : jamais transparent (rails et trains). `nu` : sans neige. `vit` : décor vivant.
+export interface Objet extends Volume {
+  f: () => void;
+  plein?: number;
+  nu?: number;
+  vit?: number;
+  cheminee?: () => Point;
+  rail?: (q: Point) => number | null; // altitude du rail sous ce point, s'il y en a un
+}
+// Voiture placée sur la voie. `W` : repère de la voiture.
+interface Caisse extends Objet {
+  W: (u: number, v: number, z: number) => XYZ;
+  l: number;
+  avec(o: Objet): number;
+  cheminee: () => Point;
+}
+interface Camera {
+  pitch: number;
+  yaw: number;
+  s: number;
+  cx: number;
+  cy: number;
+  x: number;
+  y: number;
+}
+// Ordres de la télécommande pour un train.
+export interface Ordre {
+  sens?: number;
+  feux?: boolean;
+}
+export type Ordres = Record<string, Ordre>;
+export type EnPiste = Dessinable & { id: string };
+type TrainPose = Roulant & { id: string; f: string; voitures: Attelee[]; feux?: boolean };
+interface Confetti {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  t: number;
+  r: number;
+  c: string;
+}
+type Pave = [u0: number, u1: number, v0: number, v1: number, h0: number, h1: number, c: string];
 
 export class Scene {
-  constructor(cv) {
-    this.W = 390;
-    this.H = 844;
-    this.x = cv.getContext('2d');
-    this.cam = { pitch: 40, s: 0.3, cx: 0, cy: 0, x: 195, y: 420 };
-    this.to = { ...this.cam };
-    this.trains = [];
-    this.ordres = {};
-    this.garage = [];
-    this.speed = 1;
-    this.smoke = [];
-    this.conf = [];
-    this.drag = 0;
-    this.orbit = 0;
-    this.tilt = 0;
-    this.saison = saisonDu();
-    this.vie = true; // décors vivants et météo, coupés pendant le montage et sur le plan
-    this.nu = 0; // de 0 (caché) à 1 (visible)
-    this.blanc = 0; // épaisseur de neige sur le tapis et les toits
-    this.ailes = 0.4;
-    this.vole = [];
+  x: CanvasRenderingContext2D;
+  rm: MediaQueryList;
+  W = 390;
+  H = 844;
+  cam: Camera = { pitch: 40, yaw: NaN, s: 0.3, cx: 0, cy: 0, x: 195, y: 420 };
+  to: Camera = { ...this.cam };
+  // Projection de l'image en cours : sinus et cosinus de la caméra, échelle.
+  k!: { cy: number; sy: number; sp: number; cp: number; s: number };
+  c!: Circuit;
+  next?: Circuit;
+  trains: Convoi<TrainPose> = [];
+  ordres: Ordres = {};
+  garage: EnPiste[] = [];
+  station = false;
+  speed = 1;
+  smoke: Point[] = []; // [x, y, z, rayon, âge]
+  conf: Confetti[] = [];
+  drag = 0;
+  orbit = 0;
+  tilt = 0;
+  sway = false;
+  held = 0;
+  user = 0;
+  fol = 0; // rang du train suivi, 0 pour aucun
+  step: number | null = null; // étape de montage
+  t0 = 0;
+  ts = 0;
+  out = 0;
+  dpr = 0;
+  sm = 0;
+  sc = 0;
+  puff = 0;
+  siffle?: string;
+  toits = 0;
+  nez?: boolean;
+  onnez?: (nez: boolean) => void;
+  onload?: () => void;
+  saison: Saison = saisonDu();
+  vie = true; // décors vivants et météo, coupés pendant le montage et sur le plan
+  nu = 0; // de 0 (caché) à 1 (visible)
+  blanc = 0; // épaisseur de neige sur le tapis et les toits
+  ailes = 0.4;
+  vole: Vol = [];
+  constructor(cv: HTMLCanvasElement) {
+    this.x = cv.getContext('2d')!;
     this.rm = matchMedia('(prefers-reduced-motion: reduce)');
   }
-  P(p, dz = 0) {
+  P(p: Point, dz = 0): XYZ {
     const X = p[0] - this.cam.cx,
       Y = p[1] - this.cam.cy,
       c = this.k;
@@ -44,7 +113,7 @@ export class Scene {
       b,
     ];
   }
-  poly(pts, dz) {
+  poly(pts: Point[], dz?: number) {
     const x = this.x;
     x.beginPath();
     pts.forEach((p, i) => {
@@ -53,7 +122,7 @@ export class Scene {
     });
   }
   // Solide convexe : seules les faces tournées vers nous sont peintes, puis le dessus.
-  ext(pts, h0, h1, side, top, up = pts) {
+  ext(pts: Point[], h0: number, h1: number, side: string, top: string, up = pts) {
     const x = this.x,
       n = pts.length,
       dark = mix(side, INK, 0.32);
@@ -91,7 +160,7 @@ export class Scene {
       }
     }
   }
-  load(c, inst) {
+  load(c: Circuit, inst?: boolean) {
     this.c = c;
     this.t0 = performance.now();
     this.out = 0;
@@ -99,13 +168,12 @@ export class Scene {
     this.smoke = [];
     if (inst || this.rm.matches) this.t0 -= 9999;
   }
-  change(c, dir) {
-    if (this.rm.matches || !this.c) return this.load(c, 1);
+  change(c: Circuit) {
+    if (this.rm.matches || !this.c) return this.load(c, true);
     this.next = c;
-    this.dir = dir;
     this.out = performance.now();
   }
-  best(w, h, pitch) {
+  best(w: number, h: number, pitch: number) {
     let b = 0,
       y0 = -35;
     for (let y = -68; y <= -22; y += 3) {
@@ -117,13 +185,13 @@ export class Scene {
     }
     return y0;
   }
-  fit(x, y, w, h, pitch, yaw, z = 1) {
+  fit(x: number, y: number, w: number, h: number, pitch: number, yaw: number | null, z = 1) {
     const c = this.c;
     if (yaw === null) yaw = this.best(w, h, pitch);
     const k = yaw * RAD,
       sp = Math.sin(pitch * RAD),
-      xs = [],
-      ys = [];
+      xs: number[] = [],
+      ys: number[] = [];
     c.all.forEach((q) => {
       const X = q[0] - c.cx,
         Y = q[1] - c.cy;
@@ -133,7 +201,7 @@ export class Scene {
     const s = Math.min(w / 2 / (Math.max(...xs) + 24), h / 2 / ((Math.max(...ys) + 24) * sp), 1) * z;
     Object.assign(this.to, { x, y, s, pitch, yaw, cx: c.cx, cy: c.cy });
   }
-  at(d) {
+  at(d: number) {
     return position(this.c, d);
   }
   // Prépare les trains choisis, ou une locomotive aux couleurs du circuit si la collection est vide.
@@ -141,7 +209,7 @@ export class Scene {
     this.garage = garage;
     if (!this.c) return;
     const c = this.c,
-      l = garage.length
+      l: EnPiste[] = garage.length
         ? garage
         : [{ id: 'c', f: 'vapeur', c1: c.loco, c2: c.loco === RED ? YEL : RED, w: 2 }];
     this.trains = placer(
@@ -158,7 +226,7 @@ export class Scene {
     this.commander(this.ordres);
     this.smoke = [];
   }
-  piece(p, dz, al, hot, now) {
+  piece(p: RailPose, dz: number, al: number, hot: number, now: number) {
     const x = this.x,
       s = this.k.s;
     x.globalAlpha = al;
@@ -171,7 +239,7 @@ export class Scene {
     if (p.t === 'GA') {
       const l = p.lines[0],
         h = Math.atan2(l[1][1] - l[0][1], l[1][0] - l[0][0]),
-        W = (q) =>
+        W = (q: XY[]) =>
           q.map(([u, v]) => [
             l[0][0] + u * Math.cos(h) - v * Math.sin(h),
             l[0][1] + u * Math.sin(h) + v * Math.cos(h),
@@ -253,7 +321,7 @@ export class Scene {
     if (p.t.startsWith('PN')) {
       const [a, b] = p.lines[0],
         m = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2,
-        at = (k, o) => {
+        at = (k: number, o: number) => {
           const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
             ux = (b[0] - a[0]) / d,
             uy = (b[1] - a[1]) / d;
@@ -282,8 +350,8 @@ export class Scene {
     x.fill();
     x.globalAlpha = 1;
   }
-  tower([X, Y, w, h, c]) {
-    const sq = (k) => [
+  tower([X, Y, w, h, c]: NonNullable<Circuit['towers']>[number]): Objet {
+    const sq = (k: number) => [
       [X - k, Y - k],
       [X + k, Y - k],
       [X + k, Y + k],
@@ -304,7 +372,7 @@ export class Scene {
     };
   }
   // Ordres de la télécommande, par train : { sens, feux }.
-  commander(ordres) {
+  commander(ordres: Ordres) {
     this.ordres = ordres;
     this.trains.forEach((t) => {
       t.sens = ordres[t.id]?.sens ?? 1;
@@ -312,8 +380,8 @@ export class Scene {
     });
   }
   // Faisceau posé devant le bout qui mène, rangé avec les autres volumes pour passer derrière les décors.
-  faisceau(q, dir) {
-    const W = (u, w) => q.W(dir * u, dir * w, 3),
+  faisceau(q: Caisse, dir: number): Objet {
+    const W = (u: number, w: number) => q.W(dir * u, dir * w, 3),
       b = q.l / 2,
       pts = [W(b, -9), W(b + 115, -24), W(b + 115, 24), W(b, 9)],
       z = q.W(0, 0, 0)[2];
@@ -336,7 +404,7 @@ export class Scene {
       },
     };
   }
-  halo(q, dir) {
+  halo(q: Caisse, dir: number) {
     const m = q.W(0, 0, 20),
       n = q.W((dir * q.l) / 2, 0, 20);
     if (this.P(n)[2] > this.P(m)[2] + 2) return;
@@ -352,7 +420,7 @@ export class Scene {
     x.arc(p[0], p[1], r, 0, 7);
     x.fill();
   }
-  voiture(t, v) {
+  voiture(t: TrainPose, v: Attelee): Caisse {
     const e = v.l * 0.27,
       a = this.at(t.d - v.o - e),
       b = this.at(t.d - v.o + e),
@@ -362,7 +430,11 @@ export class Scene {
       m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
       z = (a[2] + b[2]) / 2 + 13,
       sl = (b[2] - a[2]) / (2 * e),
-      W = (u, w, k) => [m[0] + u * C - w * S, m[1] + u * S + w * C, z + u * sl + k],
+      W = (u: number, w: number, k: number): XYZ => [
+        m[0] + u * C - w * S,
+        m[1] + u * S + w * C,
+        z + u * sl + k,
+      ],
       pente = Math.abs(sl) * (v.l / 2),
       cadre = {
         pts: [W(-v.l / 2, -18, 0), W(v.l / 2, -18, 0), W(v.l / 2, 18, 0), W(-v.l / 2, 18, 0)],
@@ -378,7 +450,7 @@ export class Scene {
         if (!o.rail) return 0;
         for (const u of [0, -0.5, 0.5, -0.25, 0.25]) {
           const q = W(u * v.l, 0, 0),
-            zr = o.rail(q);
+            zr = o.rail!(q);
           if (zr != null) return q[2] > zr - 20 ? 1 : -1;
         }
         return 0;
@@ -399,7 +471,7 @@ export class Scene {
     };
   }
   // Gare LUPILU : voûte bleue, pignons en brique, porte tournante et panneaux.
-  gare(W) {
+  gare(W: Repere): Objet {
     const pf = [
         [78, 0],
         [78, 66],
@@ -411,12 +483,12 @@ export class Scene {
         [206, 66],
         [206, 0],
       ],
-      q = (u, v, z) => {
+      q = (u: number, v: number, z: number) => {
         const w = W(u, v);
         return [w[0], w[1], z];
       },
-      deep = (a, b) => this.P(a)[2] > this.P(b)[2];
-    const f = (pts, col) => {
+      deep = (a: Point, b: Point) => this.P(a)[2] > this.P(b)[2];
+    const f = (pts: Point[], col: string) => {
       this.x.fillStyle = this.x.strokeStyle = col;
       this.x.lineWidth = 0.7;
       this.poly(pts, 0);
@@ -431,7 +503,7 @@ export class Scene {
       f: () => {
         const e = deep(W(-90, 142), W(90, 142)) ? 1 : -1,
           sd = deep(W(0, 300), W(0, 0)) ? 1 : -1,
-          wall = (u, col, d) => {
+          wall = (u: number, col: string, d: string) => {
             f(
               pf.map(([v, z]) => q(u, v, z + 12)),
               col,
@@ -459,7 +531,7 @@ export class Scene {
             [218, 70],
           ],
           cl = ['#1677C4', '#2389D8', '#2E9BE6', '#45ACF0', '#2E9BE6', '#2389D8'],
-          R = rf.slice(1).map((b, i) => [rf[i], b, cl[i]]);
+          R = rf.slice(1).map((b, i): [Point, Point, string] => [rf[i], b, cl[i]]);
         (sd > 0 ? R.reverse() : R).forEach(([a, b, k]) =>
           f(
             [q(-94, a[0], a[1]), q(94, a[0], a[1]), q(94, b[0], b[1]), q(-94, b[0], b[1])],
@@ -488,7 +560,7 @@ export class Scene {
     };
   }
   // Décors du coffret Chantier : grue, travaux, échafaudage, et barrières du passage à niveau.
-  props(p, out, near) {
+  props(p: RailPose, out: Objet[], near: boolean) {
     const l = p.lines[0],
       a = l[0],
       b = l[l.length - 1],
@@ -497,12 +569,12 @@ export class Scene {
       S = Math.sin(h),
       mx = (a[0] + b[0]) / 2,
       my = (a[1] + b[1]) / 2,
-      W = (u, v) => [mx + u * C - v * S, my + u * S + v * C];
-    const box = (u0, u1, v0, v1, h0, h1, c) => {
+      W = (u: number, v: number): XY => [mx + u * C - v * S, my + u * S + v * C];
+    const box = (...[u0, u1, v0, v1, h0, h1, c]: Pave) => {
       const pts = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
       out.push({ pts, z0: h0, z1: h1, f: () => this.ext(pts, h0, h1, c, mix(c, '#ffffff', 0.25)) });
     };
-    const cone = (u, v) => {
+    const cone = (u: number, v: number) => {
       const q = W(u, v);
       out.push({
         pts: circ(q[0], q[1], 9, 8),
@@ -513,7 +585,7 @@ export class Scene {
         },
       });
     };
-    const legs = (c, t) =>
+    const legs = (c: string, t: number) =>
       [
         [-34, 34],
         [34, 34],
@@ -561,7 +633,7 @@ export class Scene {
     }
     if (p.k === 0) {
       legs('#F0C48C', 80);
-      [
+      const grue: Pave[] = [
         [-42, 42, -44, 44, 80, 90, YEL],
         [-16, 16, -16, 16, 90, 124, '#746C84'],
         [-6, 6, -6, 6, 124, 158, YEL],
@@ -569,14 +641,15 @@ export class Scene {
         [84, 104, -10, 10, 92, 106, RED],
         [-52, 122, -5, 5, 158, 168, YEL],
         [-62, -40, -10, 10, 146, 166, INK],
-      ].forEach((q) => box(...q));
+      ];
+      grue.forEach((q) => box(...q));
     }
     if (p.k === 1) {
       [
         [-34, 50],
         [-10, 56],
         [14, 50],
-      ].forEach((q) => cone(...q));
+      ].forEach(([u, v]) => cone(u, v));
       box(-30, 24, -58, -52, 0, 24, '#FFFFFF');
       box(-30, -12, -59, -51, 10, 25, RED);
       box(4, 24, -59, -51, 10, 25, RED);
@@ -594,11 +667,11 @@ export class Scene {
     }
   }
   // Accessoires posés sur un rail ou à côté. `v` compte vers le côté choisi.
-  accessoire(a, out) {
+  accessoire(a: Accessoire, out: Objet[]) {
     const R = repere(a.sur),
-      W = (u, v) => R(u, v * a.s);
+      W = (u: number, v: number) => R(u, v * a.s);
     if (a.t === 'TU') return this.tunnel(R, out);
-    const box = (u0, u1, v0, v1, h0, h1, c, k = 1) => {
+    const box = (...[u0, u1, v0, v1, h0, h1, c, k = 1]: [...Pave, k?: number]) => {
         const q = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)],
           pts = a.s > 0 ? q : [...q].reverse(),
           m = W((u0 + u1) / 2, (v0 + v1) / 2),
@@ -612,7 +685,8 @@ export class Scene {
       },
       // Côté de la voie tourné vers nous : les portes ne se dessinent que si on les voit.
       face = this.P(W(0, 0))[2] < this.P(W(0, 100))[2],
-      porte = (u0, u1, v, h, c, bas = 0) => face && box(u0, u1, v - 3, v + 1, bas, h, c);
+      porte = (u0: number, u1: number, v: number, h: number, c: string, bas = 0) =>
+        face && box(u0, u1, v - 3, v + 1, bas, h, c);
     if (a.t === 'GR') {
       [-34, 34].forEach((u) => [-36, 36].forEach((v) => box(u - 5, u + 5, v - 5, v + 5, 0, 104, YEL)));
       box(-42, 42, -44, 44, 104, 114, YEL);
@@ -646,14 +720,14 @@ export class Scene {
     box(-41, 41, 63, 129, 104, 122, '#8A5428', 0.25);
   }
   // Voûte découpée en douze voussoirs, pour que le train passe entre eux : visible à l'entrée, caché à l'intérieur.
-  tunnel(W, out) {
+  tunnel(W: Repere, out: Objet[]) {
     const n = 12,
       L = 82,
-      pr = (k, hh, i) => {
+      pr = (k: number, hh: number, i: number): XY => {
         const t = (Math.PI * i) / n;
         return [Math.cos(t) * k, Math.pow(Math.sin(t), 0.7) * hh];
       },
-      face = (pts, c) => {
+      face = (pts: Point[], c: string) => {
         const x = this.x,
           q = pts.map(([u, v, z]) => this.P([...W(u, v), z]));
         let ar = 0;
@@ -679,7 +753,7 @@ export class Scene {
         vs = coupe.map((q) => q[0]),
         zs = coupe.map((q) => q[1]),
         [v0, v1] = [Math.min(...vs), Math.max(...vs)],
-        long = (p, q, k) =>
+        long = (p: XY, q: XY, k: string) =>
           face(
             [
               [-L, ...p],
@@ -709,14 +783,14 @@ export class Scene {
       });
     }
   }
-  frame(now, dt) {
+  frame(now: number, dt: number) {
     const x = this.x,
       c0 = this.cam,
       t = this.to;
     if (!this.c) return;
     if (this.out && now - this.out > 330) {
       const n = this.next;
-      this.load(n);
+      this.load(n!);
       this.drag = 0;
       this.onload && this.onload();
     }
@@ -727,7 +801,7 @@ export class Scene {
       t.cx = loc[0];
       t.cy = loc[1];
     }
-    ['yaw', 'pitch', 's', 'cx', 'cy', 'x', 'y'].forEach((k) => {
+    (['yaw', 'pitch', 's', 'cx', 'cy', 'x', 'y'] as const).forEach((k) => {
       const g =
         k === 'yaw'
           ? t.yaw + this.orbit + (this.sway && !this.rm.matches ? Math.sin(now / 2600) * 5 : 0)
@@ -761,11 +835,12 @@ export class Scene {
       v = fige ? 0 : vent(temps),
       d = decorer(c, !!this.station),
       eau = TEINTES[this.saison].eau,
-      tend = (k, but) => (this[k] += (but - this[k]) * (fige ? 1 : 1 - Math.exp(-dt * 4)));
+      tend = (k: 'nu' | 'blanc', but: number) =>
+        (this[k] += (but - this[k]) * (fige ? 1 : 1 - Math.exp(-dt * 4)));
     tend('nu', this.vie && step == null ? 1 : 0);
     tend('blanc', this.saison === 'hiver' && this.vie && step == null ? 1 : 0);
     this.ailes += fige ? 0 : dt * (0.7 + v * 3.5);
-    const neige = (k) => (this.blanc > 0.01 ? mix(k, '#ffffff', this.blanc * 0.82) : k);
+    const neige = (k: string) => (this.blanc > 0.01 ? mix(k, '#ffffff', this.blanc * 0.82) : k);
     x.globalAlpha = ga;
     const rug = circ(c.cx, c.cy, rs, 64);
     x.fillStyle = c.rug2;
@@ -833,7 +908,8 @@ export class Scene {
       sol(this, d, now);
     }
     x.globalAlpha = 1;
-    const st = c.pieces.map((p, i) => {
+    // Chaque rail : [hauteur, opacité, surligné], ou null s'il n'est pas encore posé.
+    const st = c.pieces.map((p, i): XYZ | null => {
       if (step != null) {
         if (p.st > step) return null;
         if (p.st < step) return [0, 1, 0];
@@ -872,18 +948,18 @@ export class Scene {
       x.globalAlpha = 1;
     });
     // Les rails au sol se peignent d'abord ; rampes et ponts sont rangés avec les décors et les trains.
-    const haut = (p) => p.lines[0].some((q) => q[2] > 0);
+    const haut = (p: RailPose) => p.lines[0].some((q) => q[2] > 0);
     const idx = c.pieces
-      .map((p, i) => i)
+      .map((_, i) => i)
       .sort((a, b) => this.P(c.pieces[b].lines[0][0])[2] - this.P(c.pieces[a].lines[0][0])[2]);
     idx.forEach((i) => {
       if (!haut(c.pieces[i]) && st[i] && st[i][1] > 0)
         this.piece(c.pieces[i], Math.max(0, st[i][0]), st[i][1], st[i][2], now);
     });
-    const items = [],
+    const items: Objet[] = [],
       built = step == null && !this.out && age > 700 + c.pieces.length * 48;
     c.piles.forEach(([X, Y, h], k) => {
-      if (!c.pieces.some((p, i) => p.piles.includes(k) && st[i] && st[i][0] < 30)) return;
+      if (!c.pieces.some((p, i) => p.piles.includes(k) && (st[i]?.[0] ?? 30) < 30)) return;
       const C = Math.cos(h),
         S = Math.sin(h);
       const pts = [
@@ -895,7 +971,8 @@ export class Scene {
       items.push({ pts, z0: 0, z1: 72, f: () => this.ext(pts, 0, 72, RED, RED) });
     });
     c.pieces.forEach((p, i) => {
-      if (!haut(p) || !st[i] || st[i][1] <= 0) return;
+      const pose = st[i];
+      if (!haut(p) || !pose || pose[1] <= 0) return;
       const l = p.lines.flat();
       items.push({
         pts: enveloppe(p.out.flat()),
@@ -905,7 +982,7 @@ export class Scene {
         // Altitude du dessus du rail au point q, si q est sur ce rail.
         rail: (q) => {
           let d = 26,
-            z = null;
+            z: number | null = null;
           p.lines.forEach((g) =>
             g.forEach((b, j) => {
               if (!j) return;
@@ -921,7 +998,7 @@ export class Scene {
           );
           return z;
         },
-        f: () => this.piece(p, Math.max(0, st[i][0]), st[i][1], st[i][2], now),
+        f: () => this.piece(p, Math.max(0, pose[0]), pose[1], pose[2], now),
       });
     });
     if (deco > 0) {
@@ -953,9 +1030,9 @@ export class Scene {
       }
     } else this.trains.forEach((t) => (t.v = 0));
     const tunnels = c.acc.filter((a) => a.t === 'TU').map((a) => repere(a.sur)(0, 0)),
-      couvert = (p) => tunnels.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 84);
-    const cars = [],
-      fumee = [];
+      couvert = (p: Point) => tunnels.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 84);
+    const cars: Caisse[] = [],
+      fumee: [TrainPose, Caisse][] = [];
     if (built)
       this.trains.forEach((t) =>
         t.voitures.forEach((v, j) => {
@@ -1029,12 +1106,12 @@ export class Scene {
       q[0] += v * 150 * K.cy * dt;
       q[1] -= v * 150 * K.sy * dt;
       const l = q[4] / 1.3;
-      if (l > 1) return 0;
+      if (l > 1) return false;
       const p = this.P(q);
       x.beginPath();
       x.arc(p[0] + l * 6, p[1], (q[3] + 15 * l) * (1 - l * l) * K.s * 1.1, 0, 7);
       x.fill();
-      return 1;
+      return true;
     });
     if (this.nu > 0.01) {
       x.globalAlpha = this.nu;
@@ -1046,14 +1123,14 @@ export class Scene {
       q.vy += 620 * dt;
       q.x += q.vx * dt;
       q.y += q.vy * dt;
-      if (q.y > this.H + 40) return 0;
+      if (q.y > this.H + 40) return false;
       x.save();
       x.translate(q.x, q.y);
       x.rotate(q.t * q.r);
       x.fillStyle = q.c;
       x.fillRect(-8, -6, 16, 12 * (0.35 + 0.65 * Math.abs(Math.cos(q.t * 7))));
       x.restore();
-      return 1;
+      return true;
     });
   }
   party() {

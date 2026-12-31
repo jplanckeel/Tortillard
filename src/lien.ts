@@ -4,15 +4,24 @@
 import { TONS } from '../shared/circuits.ts';
 import { analyser, nettoyer, versCircuit } from '../shared/atelier.ts';
 import { CIRCUITS } from '../shared/data.ts';
+import type { Perso, Rail } from '../shared/types.ts';
+
+// Ce que l'adresse demande à l'application, à fondre dans son état de départ.
+export interface Demande {
+  screen?: 'home' | 'detail';
+  casse?: boolean;
+  lien?: string;
+  recu?: Perso;
+}
 
 const MAX = 300; // rails lus dans un lien
 export const RECU = 'recu'; // identifiant du circuit reçu tant qu'il n'est pas gardé
 
 // Rails séparés par des points, « d » pour ceux qui tournent à droite. La voie d'un aiguillage suit, après des virgules.
-const mot = (p) => p.t + (p.s === -1 ? 'd' : '');
-const rail = (x) => (x.endsWith('d') ? { t: x.slice(0, -1), s: -1 } : { t: x, s: 1 });
-export const ecrire = (m) => m.map((p) => [p, ...(p.b || [])].map(mot).join()).join('.');
-const lireRails = (texte) => {
+const mot = (p: Rail) => p.t + (p.s === -1 ? 'd' : '');
+const rail = (x: string): Rail => (x.endsWith('d') ? { t: x.slice(0, -1), s: -1 } : { t: x, s: 1 });
+export const ecrire = (m: Rail[]) => m.map((p) => [p, ...(p.b || [])].map(mot).join()).join('.');
+const lireRails = (texte: string) => {
   const l = texte.split('.').map((x) => x.split(','));
   if (l.flat().length > MAX) return null;
   const m = nettoyer(l.map(([a, ...b]) => ({ ...rail(a), b: b.map(rail) })));
@@ -20,39 +29,42 @@ const lireRails = (texte) => {
   return ecrire(m) === texte ? m : null;
 };
 
-export const estPartage = (ancre) => new URLSearchParams(ancre?.replace(/^#/, '')).has('rails');
+export const estPartage = (ancre?: string) => new URLSearchParams(ancre?.replace(/^#/, '')).has('rails');
 
 // Circuit contenu dans un lien, ou null si le lien est abîmé ou si le circuit ne se monte pas.
-export function lirePartage(ancre) {
+export function lirePartage(ancre: string): Perso | null {
   const q = new URLSearchParams(ancre.replace(/^#/, '')),
     m = lireRails(q.get('rails') || ''),
-    ton = q.get('ton');
+    ton = q.get('ton') ?? '';
   if (!m || !analyser(m).bon) return null;
-  const p = {
+  const p: Perso = {
     id: RECU,
     nom: (q.get('nom') || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Circuit reçu',
     ton: Object.hasOwn(TONS, ton) ? ton : 'jaune',
     m,
     ...(q.has('inv') && { inv: true }),
   };
-  return versCircuit(p) && p;
+  return versCircuit(p) ? p : null;
 }
 
 // Adresse à envoyer. `p` est un circuit de la famille ; sans lui, `id` est celui d'un circuit de l'application.
-export function adresse(id, p, origine = globalThis.location?.origin) {
+export function adresse(id: string, p?: Perso | null, origine = globalThis.location?.origin) {
   if (!p) return `${origine}/?circuit=${id}`;
-  const q = new URLSearchParams({ nom: p.nom, ton: p.ton, ...(p.inv && { inv: 1 }) });
+  const q = new URLSearchParams({ nom: p.nom, ton: p.ton, ...(p.inv && { inv: '1' }) });
   return `${origine}/#${q}&rails=${ecrire(p.m)}`;
 }
 
 // Ce que l'adresse demande d'ouvrir : `lien` est le circuit à montrer, `recu` un circuit pas encore gardé.
-export function circuitDemande(persos = [], { search, hash } = globalThis.location || {}) {
-  if (estPartage(hash)) {
+export function circuitDemande(
+  persos: Perso[] = [],
+  { search, hash }: { search?: string; hash?: string } = globalThis.location || {},
+): Demande {
+  if (hash && estPartage(hash)) {
     const recu = lirePartage(hash);
     if (!recu) return { screen: 'home', casse: true };
     const deja = persos.find((p) => p.nom === recu.nom && ecrire(p.m) === ecrire(recu.m));
     return deja ? { screen: 'detail', lien: deja.id } : { screen: 'detail', lien: RECU, recu };
   }
   const id = new URLSearchParams(search).get('circuit');
-  return CIRCUITS.some((c) => c.id === id) ? { screen: 'detail', lien: id } : {};
+  return id && CIRCUITS.some((c) => c.id === id) ? { screen: 'detail', lien: id } : {};
 }

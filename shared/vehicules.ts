@@ -1,7 +1,9 @@
 // Petits véhicules en bois ou en plastique qui roulent sur les rails, relevés sur les photos d'une vraie collection.
-// Ce fichier n'importe rien. f : dessin dans src/vehicules.ts. aimant : 1 s'il peut tirer des wagons.
+// f : dessin dans src/vehicules.ts. aimant : 1 s'il peut tirer des wagons.
 // Cotes et parfois avant ou arrière estimés sur photo. La marque n'est donnée que si elle est écrite sur le jouet.
-export const FAMILLES = {
+import type { Train } from './types.ts';
+
+export const FAMILLES: Record<string, string> = {
   train: 'Trains',
   voiture: 'Voitures',
   course: 'Course',
@@ -9,7 +11,12 @@ export const FAMILLES = {
   camion: 'Camions et bus',
   chantier: 'Chantier',
 };
-export const VEHICULES = [
+export interface Vehicule extends Train {
+  g: string;
+  aimant?: number;
+}
+type Ligne = [f: string, n: string, g: string, c1: string, c2: string, o?: Partial<Vehicule>];
+const LIGNES: Ligne[] = [
   // [f, nom, famille, couleur principale, seconde couleur, options]
   [
     'express',
@@ -51,9 +58,21 @@ export const VEHICULES = [
   ['chargeuse', 'Chargeuse verte', 'chantier', '#7CCB3F', '#F3DE2E', { aimant: 1 }],
   ['rouleau', 'Rouleau compresseur', 'chantier', '#F7DA22', '#E3BE93', { aimant: 1 }],
   ['toupie', 'Camion toupie', 'chantier', '#F57F20', '#D9B51E', { aimant: 1 }],
-].map(([f, n, g, c1, c2, o]) => ({ id: 'v-' + f, n, b: 'Autre', f, g, pow: 'push', c1, c2, w: 0, ...o }));
+];
+export const VEHICULES: Vehicule[] = LIGNES.map(([f, n, g, c1, c2, o]) => ({
+  id: 'v-' + f,
+  n,
+  b: 'Autre',
+  f,
+  g,
+  pow: 'push',
+  c1,
+  c2,
+  w: 0,
+  ...o,
+}));
 // Peut-il tirer des wagons ? Oui pour tous les trains, et pour les véhicules aimantés.
-export const tracte = (t) => {
+export const tracte = (t: Pick<Train, 'f'>) => {
   const v = VEHICULES.find((x) => x.f === t.f);
   return !v || !!v.aimant;
 };

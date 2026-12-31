@@ -1,13 +1,35 @@
 // Atelier : on touche ou on glisse un rail, il se raccroche au bout de la voie.
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { TONS } from '../shared/circuits.ts';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DOMAttributes,
+  type MouseEvent,
+  type RefObject,
+} from 'react';
+import { TONS, type Teinte } from '../shared/circuits.ts';
 import { NAMES } from '../shared/data.ts';
 import { icon, repere, toD } from '../shared/geometry.ts';
 import * as at from '../shared/atelier.ts';
+import type { Code, Perso, Point, Pose, Quantites, Rail as Piece, RailPose, Ref } from '../shared/types.ts';
 import Feuille, { Choix, Rail } from './Feuille.tsx';
 import { nouvelId } from './memoire.ts';
 
-const NOMS_TONS = {
+// Circuit ouvert dans l'atelier : sans identifiant, c'est une nouvelle construction.
+export type Depart = Partial<Perso> & Pick<Perso, 'm'>;
+export interface VueAtelier {
+  depart: Depart;
+  stock: Quantites;
+  numero: number;
+  large: boolean;
+  brouillon: (m: Piece[]) => void;
+  garder: (p: Perso) => boolean;
+  supprimer: (id: string) => void;
+  fermer: () => void;
+}
+
+const NOMS_TONS: Record<string, string> = {
   jaune: 'Jaune',
   rose: 'Rose',
   bleu: 'Bleu',
@@ -21,7 +43,7 @@ const TRACES = {
   annuler: 'M9 7H15a5 5 0 0 1 0 10H8M9 7l4-4M9 7l4 4',
   vider: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
 };
-const Trait = ({ d }) => (
+const Trait = ({ d }: { d: string }) => (
   <svg
     width="22"
     height="22"
@@ -36,8 +58,8 @@ const Trait = ({ d }) => (
     <path d={d} />
   </svg>
 );
-const pl = (n, k) => `${n} ${NAMES[k][n > 1 ? 1 : 0].toLowerCase()}`;
-const couleur = (p, rouge) =>
+const pl = (n: number, k: Code) => `${n} ${NAMES[k][n > 1 ? 1 : 0].toLowerCase()}`;
+const couleur = (p: RailPose, rouge?: boolean) =>
   rouge
     ? '#FF4A2B'
     : p.t === 'N'
@@ -49,7 +71,7 @@ const couleur = (p, rouge) =>
           : '#F0C48C';
 
 // Cadre qui contient tout le circuit, jamais trop serré pour qu'un premier rail ne remplisse pas l'écran.
-const cadre = (a) => {
+const cadre = (a: at.Analyse) => {
   const pts = [[0, 0], ...(a.c?.all || []), ...a.bouts.map((b) => [b.x, b.y])],
     x = pts.map((p) => p[0]),
     y = pts.map((p) => -p[1]),
@@ -59,13 +81,29 @@ const cadre = (a) => {
 };
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
-  const vue = useRef(null),
+function Tapis({
+  a,
+  sel,
+  actif,
+  tons,
+  choisirRail,
+  choisirBout,
+  svg,
+}: {
+  a: at.Analyse;
+  sel: Ref | null;
+  actif?: number | null;
+  tons: Teinte;
+  choisirRail: (r: Ref | null) => void;
+  choisirBout: (voie: number | null) => void;
+  svg: RefObject<SVGSVGElement | null>;
+}) {
+  const vue = useRef<number[]>(null),
     but = cadre(a),
     cle = but.map(Math.round).join(' ');
   useEffect(() => {
     const v = cle.split(' ').map(Number);
-    let id;
+    let id = 0;
     const pas = () => {
       const u = vue.current || v,
         fini = calme() || u.every((q, i) => Math.abs(q - v[i]) < 1);
@@ -77,20 +115,20 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
     return () => cancelAnimationFrame(id);
   }, [cle, svg]);
   // On vise le rail ou le bout le plus proche du doigt : sur un grand circuit, un rail est tout petit.
-  const toucher = (e) => {
-    const m = svg.current.getScreenCTM(),
+  const toucher = (e: MouseEvent) => {
+    const m = svg.current!.getScreenCTM()!,
       x = (e.clientX - m.e) / m.a,
       y = -(e.clientY - m.f) / m.d,
-      d = (p) => Math.hypot(p[0] - x, p[1] - y) * m.a;
-    const b = a.bouts.map((q) => [d([q.x, q.y]), q]).sort((p, q) => p[0] - q[0])[0];
+      d = (p: Point) => Math.hypot(p[0] - x, p[1] - y) * m.a;
+    const b = a.bouts.map((q): [number, at.Bout] => [d([q.x, q.y]), q]).sort((p, q) => p[0] - q[0])[0];
     if (b && b[0] < 24 && a.bouts.length > 1) return choisirBout(b[1].voie);
-    let best = [26, null];
+    let best: [number, Ref | null] = [26, null];
     a.c?.pieces.forEach((p) =>
       p.lines.forEach((l) =>
         l.slice(1).forEach((q, i) => {
           for (let t = 0.1; t < 1; t += 0.2) {
             const k = d([l[i][0] + (q[0] - l[i][0]) * t, l[i][1] + (q[1] - l[i][1]) * t]) - (p.hi ? 2 : 0);
-            if (k < best[0]) best = [k, p.ref];
+            if (k < best[0]) best = [k, p.ref!];
           }
         }),
       ),
@@ -103,9 +141,9 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
           .slice()
           .sort(
             (p, q) =>
-              (p.ref.join() === sel?.join()) - (q.ref.join() === sel?.join()) ||
-              !!p.hi - !!q.hi ||
-              (p.t === 'N') - (q.t === 'N'),
+              +(p.ref!.join() === sel?.join()) - +(q.ref!.join() === sel?.join()) ||
+              +p.hi - +q.hi ||
+              +(p.t === 'N') - +(q.t === 'N'),
           )
       : [],
     r = 19;
@@ -119,7 +157,8 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
       <rect x="-20000" y="-20000" width="40000" height="40000" fill={tons[2]} />
       <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#at-p)" />
       {ordre.map((p) => {
-        const id = p.ref.join(),
+        const ref = p.ref!,
+          id = ref.join(),
           pris = sel?.join() === id,
           W = p.t === 'GA' && repere(p),
           o = toD(p.out);
@@ -127,14 +166,14 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
           <g
             key={id + p.t}
             className="at-r"
-            tabIndex="0"
+            tabIndex={0}
             role="button"
             aria-pressed={pris}
-            aria-label={`${NAMES[p.t][0]}, rail ${p.ref.map((q) => q + 1).join(', voie ')}`}
+            aria-label={`${NAMES[p.t][0]}, rail ${ref.map((q) => q + 1).join(', voie ')}`}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
               e.preventDefault();
-              choisirRail(pris ? null : p.ref);
+              choisirRail(pris ? null : ref);
             }}
           >
             {W && (
@@ -162,12 +201,12 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
             <path d={o} fill={pris ? '#FFD02E' : couleur(p, a.rouges.includes(id))} />
             <path d={toD(p.gr)} fill="none" stroke="#7A4A1E" opacity=".6" strokeWidth="4" />
             {p.out.map((q, i) => (
-              <path key={i} d={toD([[q[0], q.at(-1)]])} stroke="#2A1036" strokeWidth="4" />
+              <path key={i} d={toD([[q[0], q.at(-1)!]])} stroke="#2A1036" strokeWidth="4" />
             ))}
           </g>
         );
       })}
-      {a.bon && !calme() && <Petittrain c={c} tons={tons} />}
+      {c && a.bon && !calme() && <Petittrain c={c} tons={tons} />}
       {!a.ferme && c && (
         <g>
           <circle r={r} fill="#4CCB83" stroke="#2A1036" strokeWidth="6" />
@@ -192,7 +231,7 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
     </svg>
   );
 }
-function Petittrain({ c, tons }) {
+function Petittrain({ c, tons }: { c: Pose; tons: Teinte }) {
   const d = toD([c.path]),
     dur = c.len / 420;
   return ['#FFD02E', '#8FD3FF', tons[4]].map((f, i) => (
@@ -210,7 +249,21 @@ function Petittrain({ c, tons }) {
   ));
 }
 
-function Enregistrer({ nom, ton, garder, supprimer, fermer, deja }) {
+function Enregistrer({
+  nom,
+  ton,
+  garder,
+  supprimer,
+  fermer,
+  deja,
+}: {
+  nom: string;
+  ton: string;
+  garder: (nom: string, ton: string) => void;
+  supprimer: () => void;
+  fermer: () => void;
+  deja: boolean;
+}) {
   const [n, setN] = useState(nom),
     [t, setT] = useState(ton),
     [sur, setSur] = useState(false);
@@ -226,7 +279,7 @@ function Enregistrer({ nom, ton, garder, supprimer, fermer, deja }) {
     >
       <label className="champ">
         Comment s’appelle-t-il ?
-        <input value={n} maxLength="26" onChange={(e) => setN(e.target.value)} />
+        <input value={n} maxLength={26} onChange={(e) => setN(e.target.value)} />
       </label>
       <Choix titre="Sa couleur" options={Object.entries(NOMS_TONS)} v={t} set={setT} />
       {deja && (
@@ -240,20 +293,22 @@ function Enregistrer({ nom, ton, garder, supprimer, fermer, deja }) {
 
 export default function Atelier({
   v: { depart, stock, numero, large, brouillon, garder, supprimer, fermer },
+}: {
+  v: VueAtelier;
 }) {
   const [m, setM] = useState(depart.m),
-    [passe, setPasse] = useState([]),
-    [actif, setActif] = useState(null),
-    [sel, setSel] = useState(null),
+    [passe, setPasse] = useState<Piece[][]>([]),
+    [actif, setActif] = useState<number | null>(null),
+    [sel, setSel] = useState<Ref | null>(null),
     [cote, setCote] = useState(1),
     [tout, setTout] = useState(false),
-    [mot, setMot] = useState(null),
+    [mot, setMot] = useState<string | null>(null),
     [fin, setFin] = useState(false),
     [cherche, setCherche] = useState(false),
-    [tire, setTire] = useState(null),
-    svg = useRef(null),
-    geste = useRef(null),
-    minuteur = useRef(0),
+    [tire, setTire] = useState<{ t: Code; x: number; y: number } | null>(null),
+    svg = useRef<SVGSVGElement>(null),
+    geste = useRef<{ t: Code; x: number; y: number; tire?: boolean }>(null),
+    minuteur = useRef<ReturnType<typeof setTimeout>>(undefined),
     a = useMemo(() => at.analyser(m), [m]),
     ton = depart.ton || Object.keys(NOMS_TONS)[numero % 7],
     tons = TONS[ton],
@@ -263,24 +318,24 @@ export default function Atelier({
     piece = sel && at.lire(m, sel),
     manque = Object.entries({ ...pris }).filter(([k, n]) => n > (stock[k] || 0));
   useEffect(() => () => clearTimeout(minuteur.current), []);
-  const dire = (t) => {
+  const dire = (t: string) => {
     clearTimeout(minuteur.current);
     setMot(t);
     minuteur.current = setTimeout(() => setMot(null), 4200);
   };
-  const changer = (n) => {
+  const changer = (n: Piece[]) => {
     setPasse([...passe.slice(-60), m]);
     setM(n);
     setMot(null);
     // Un circuit déjà enregistré ne remplace pas la construction en cours.
     if (!depart.id) brouillon(n);
   };
-  const poser = (t, cible = voie) => {
+  const poser = (t: Code, cible = voie) => {
     if (sel && piece) {
       const non = at.refus(t, { fin: { z: 0 } }, sel.length > 1 ? sel[0] : null);
       if (non && !(t === 'VI' && sel.length < 2)) return dire(non);
       changer(at.inserer(m, sel, t, cote));
-      setSel([...sel.slice(0, -1), sel.at(-1) + 1]);
+      setSel([...sel.slice(0, -1), sel.at(-1)! + 1]);
       if (sel.length < 2) setActif(null);
       return;
     }
@@ -292,7 +347,7 @@ export default function Atelier({
   };
   const annuler = () => {
     if (!passe.length) return;
-    const n = passe.at(-1);
+    const n = passe.at(-1)!;
     setPasse(passe.slice(0, -1));
     setM(n);
     setSel(null);
@@ -315,7 +370,7 @@ export default function Atelier({
     }, 60);
   };
   // Glisser un rail vers le tapis : il va au bout de voie le plus proche du doigt.
-  const saisir = (t) => ({
+  const saisir = (t: Code): DOMAttributes<HTMLButtonElement> => ({
     onPointerDown: (e) => {
       geste.current = { t, x: e.clientX, y: e.clientY };
     },
@@ -332,11 +387,14 @@ export default function Atelier({
       const g = geste.current;
       if (!g?.tire) return;
       setTire(null);
-      const b = svg.current.getBoundingClientRect(),
-        k = svg.current.getScreenCTM();
+      const b = svg.current!.getBoundingClientRect(),
+        k = svg.current!.getScreenCTM()!;
       if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
       const l = a.bouts
-        .map((q) => [Math.hypot(q.x * k.a + k.e - e.clientX, -q.y * k.d + k.f - e.clientY), q.voie])
+        .map((q): [number, number | null] => [
+          Math.hypot(q.x * k.a + k.e - e.clientX, -q.y * k.d + k.f - e.clientY),
+          q.voie,
+        ])
         .sort((p, q) => p[0] - q[0])[0];
       poser(t, l ? l[1] : voie);
     },
@@ -350,7 +408,7 @@ export default function Atelier({
       if (!g?.tire) poser(t);
     },
   });
-  const dispo = (t) => stock[t] > 0 || pris[t],
+  const dispo = (t: Code) => stock[t] > 0 || pris[t],
     liste = at.POSABLES.filter((t) => tout || dispo(t)),
     dernier = a.fin,
     cm = Math.max(1, Math.round(a.gap / 10)),
@@ -384,7 +442,7 @@ export default function Atelier({
       aria-label="Construire mon circuit"
       data-ecran="atelier"
       data-titre
-      tabIndex="-1"
+      tabIndex={-1}
       style={{ background: tons[2] }}
     >
       <div className="at-g">
@@ -435,14 +493,14 @@ export default function Atelier({
           <div className="at-a">
             <strong>{NAMES[piece.t][0]}</strong>
             {at.orientable(piece.t) && (
-              <button className="leger" onClick={() => changer(at.tourner(m, sel))}>
+              <button className="leger" onClick={() => changer(at.tourner(m, sel!))}>
                 Retourner
               </button>
             )}
             <button
               className="leger rouge"
               onClick={() => {
-                changer(at.retirer(m, sel));
+                changer(at.retirer(m, sel!));
                 setSel(null);
                 setActif(null);
               }}
@@ -456,10 +514,12 @@ export default function Atelier({
         ) : (
           <div className="at-a">
             <div className="at-s" role="group" aria-label="Sens des courbes et des aiguillages">
-              {[
-                [1, 'À gauche'],
-                [-1, 'À droite'],
-              ].map(([k, n]) => (
+              {(
+                [
+                  [1, 'À gauche'],
+                  [-1, 'À droite'],
+                ] as [number, string][]
+              ).map(([k, n]) => (
                 <button key={k} aria-pressed={cote === k} onClick={() => setCote(k)}>
                   {n}
                 </button>
@@ -517,7 +577,7 @@ export default function Atelier({
           ton={ton}
           deja={!!depart.id}
           fermer={() => setFin(false)}
-          supprimer={() => supprimer(depart.id)}
+          supprimer={() => supprimer(depart.id!)}
           garder={(nom, t) => {
             const p = { id: depart.id || 'm' + nouvelId(), nom, ton: t, m };
             if (!garder(p)) {

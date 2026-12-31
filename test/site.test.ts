@@ -5,6 +5,7 @@ import { chemin, coffretsPour, faisables, slug } from '../site/contenu.ts';
 import { manquantes, mentions } from '../site/mentions.ts';
 import { adresse } from '../site/plugin.ts';
 import { circuitDemande } from '../src/lien.ts';
+import { circuit, sur } from './aide.ts';
 
 test('chaque circuit et chaque coffret a une adresse unique et propre', () => {
   assert.equal(new Set(CIRCUITS.map(chemin)).size, CIRCUITS.length);
@@ -13,9 +14,9 @@ test('chaque circuit et chaque coffret a une adresse unique et propre', () => {
   assert.equal(slug('Le Nœud papillon'), 'le-noeud-papillon');
 });
 test('les coffrets conseillés contiennent bien les rails', () => {
-  const chantier = SETS.find((s) => s.id === 'cha');
+  const chantier = sur(SETS.find((s) => s.id === 'cha'));
   assert.ok(faisables(chantier).some((c) => c.id === 'chantier'));
-  const gare = CIRCUITS.find((c) => c.id === 'quartier');
+  const gare = circuit('quartier');
   assert.ok(coffretsPour(gare).some((l) => l.map((s) => s.id).join() === 'cha,gar'));
 });
 test('un lien ouvre l’application sur son circuit', () => {

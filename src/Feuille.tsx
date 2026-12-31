@@ -1,13 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import type { Code, Icone } from '../shared/types.ts';
 
 // Fenêtre qui monte du bas sur téléphone et se centre sur grand écran.
-export default function Feuille({ titre, fermer, children, pied, large }) {
-  const ref = useRef(null);
+export default function Feuille({
+  titre,
+  fermer,
+  children,
+  pied,
+  large,
+}: {
+  titre: string;
+  fermer: () => void;
+  children: ReactNode;
+  pied?: ReactNode;
+  large?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const avant = document.activeElement;
-    ref.current.showModal();
+    const avant = document.activeElement as HTMLElement | null;
+    ref.current!.showModal();
     // La fenêtre fermée, on revient au bouton qui l'a ouverte.
-    return () => avant?.isConnected && avant.focus({ preventScroll: true });
+    return () => {
+      if (avant?.isConnected) avant.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -36,7 +51,7 @@ export default function Feuille({ titre, fermer, children, pied, large }) {
     </dialog>
   );
 }
-export function Rail({ k, l = 90, h = 50, icone }) {
+export function Rail({ k, l = 90, h = 50, icone }: { k: Code; l?: number; h?: number; icone: Icone }) {
   const p = icone;
   return (
     <svg width={l} height={h} viewBox={p.vb} aria-hidden="true" data-rail={k}>
@@ -49,7 +64,19 @@ export function Rail({ k, l = 90, h = 50, icone }) {
     </svg>
   );
 }
-export const Compteur = ({ q, set, min = 1, max = 99, nom }) => (
+export const Compteur = ({
+  q,
+  set,
+  min = 1,
+  max = 99,
+  nom,
+}: {
+  q: number;
+  set: (q: number) => void;
+  min?: number;
+  max?: number;
+  nom: string;
+}) => (
   <div className="cpt">
     <button className="rond" onClick={() => set(Math.max(min, q - 1))} aria-label={`Moins : ${nom}`}>
       −
@@ -60,11 +87,21 @@ export const Compteur = ({ q, set, min = 1, max = 99, nom }) => (
     </button>
   </div>
 );
-export const Choix = ({ titre, options, v, set }) => (
+export const Choix = <T extends string | number | boolean>({
+  titre,
+  options,
+  v,
+  set,
+}: {
+  titre: string;
+  options: [valeur: T, nom: string][];
+  v: T;
+  set: (v: T) => void;
+}) => (
   <fieldset className="chx">
     <legend>{titre}</legend>
     {options.map(([k, n]) => (
-      <button key={k} type="button" aria-pressed={v === k} onClick={() => set(k)}>
+      <button key={String(k)} type="button" aria-pressed={v === k} onClick={() => set(k)}>
         {n}
       </button>
     ))}

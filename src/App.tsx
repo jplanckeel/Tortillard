@@ -1,13 +1,16 @@
-import { Component } from 'react';
+import { Component, type ChangeEvent, type PointerEvent } from 'react';
 import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.ts';
 import { SPECIALES } from '../shared/extensions.ts';
+import type { Circuit, Code, Perso, Quantites, Train } from '../shared/types.ts';
+import type { Depart, VueAtelier } from './Atelier.tsx';
+import type { PieceDuBac } from './Extensions.tsx';
 import { arrivee, depart, icon } from '../shared/geometry.ts';
 import { versCircuit } from '../shared/atelier.ts';
 import { courbes } from '../shared/generateur.ts';
-import { ecouterInstallation, installable, installer } from './installation.ts';
-import { accueillir, charger, enregistrer, nouvelId } from './memoire.ts';
-import { NOMS, SAISONS, saisonDu } from './saisons.ts';
-import { Scene } from './scene.ts';
+import { ecouterInstallation, installable, installer, type Appareil } from './installation.ts';
+import { accueillir, charger, enregistrer, nouvelId, type Memoire } from './memoire.ts';
+import { NOMS, SAISONS, saisonDu, type Saison } from './saisons.ts';
+import { Scene, type EnPiste, type Ordre, type Ordres } from './scene.ts';
 import { aDesFeux, longueur, rame } from './modeles.ts';
 import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.ts';
 import { Historique } from './retour.ts';
@@ -15,7 +18,42 @@ import { MAX_TRAINS, quiTient } from './trafic.ts';
 import { RECU, adresse, circuitDemande, estPartage } from './lien.ts';
 import View from './View.tsx';
 
-const AIDE = {
+export type Ecran = 'splash' | 'home' | 'detail' | 'build' | 'play' | 'bac' | 'trains';
+export interface Etat extends Memoire {
+  screen: Ecran;
+  i: number; // rang du circuit affiché
+  lien: string | null; // circuit ouvert par un lien
+  recu: Perso | null; // circuit reçu, pas encore gardé
+  casse: boolean; // lien illisible
+  plein: boolean; // l'appareil refuse de garder le circuit reçu
+  partage: { nom: string; url: string } | null;
+  print: { depart: string | null } | null;
+  atelier: Depart | null;
+  galerie: boolean;
+  accueil: Quantites | null; // coffrets cochés pendant la première visite
+  invente: boolean;
+  inst: boolean;
+  aideInst: Appareil | null;
+  W: number;
+  H: number;
+  step: number;
+  view: '3d' | 'plan';
+  tab: 'p' | 'm';
+  age: number;
+  n: number;
+  dice: number;
+  speed: number;
+  fol: number;
+  ordres: Ordres; // télécommande, par train
+  pilote: string | null;
+  air: string | null;
+  nez: boolean;
+  saison: Saison; // le bouton la change pour la visite, sans l'enregistrer
+}
+// Ce que values() prépare pour les vues.
+export type Vue = ReturnType<App['values']> & { annonce: string };
+
+const AIDE: Record<Code, string> = {
   TU: 'Pose le tunnel par-dessus ce rail',
   GR: 'Pose la grue au-dessus de la voie',
   GB: 'Pose la gare au bord de la voie',
@@ -28,26 +66,45 @@ const AIDE = {
 };
 
 // Téléphone couché, ou fenêtre basse : la scène passe à gauche et le panneau à droite. Même seuil dans styles.css.
-const couche = (W, H) => W >= 560 && H < 560;
+const couche = (W: number, H: number) => W >= 560 && H < 560;
 
-export default class App extends Component {
-  constructor(p) {
+export default class App extends Component<object, Etat> {
+  // Posés par componentDidMount.
+  sc!: Scene;
+  ro!: ResizeObserver;
+  histo!: Historique;
+  finInst!: () => void;
+  el!: HTMLCanvasElement;
+  cv: (el: HTMLCanvasElement | null) => void;
+  ancre: () => void;
+  raf = 0;
+  until = 0;
+  last = 0;
+  // Dernière position du doigt, et départ du geste.
+  px = 0;
+  py = 0;
+  sx = 0;
+  // Liste gardée tant que les circuits de la famille ne changent pas.
+  tous: Circuit[] = [];
+  vusPersos?: Perso[];
+  vuRecu?: Perso | null;
+  constructor(p: object) {
     super(p);
     const memoire = charger();
-    this.state = {
+    const debut: Etat = {
       screen: 'splash',
       i: 0,
-      lien: null, // circuit ouvert par un lien
-      recu: null, // circuit reçu, pas encore gardé
-      casse: false, // lien illisible
-      plein: false, // l'appareil refuse de garder le circuit reçu
+      lien: null,
+      recu: null,
+      casse: false,
+      plein: false,
       partage: null,
       ...memoire,
       ...circuitDemande(memoire.persos),
       print: null,
       atelier: null,
       galerie: false,
-      accueil: null, // coffrets cochés pendant la première visite
+      accueil: null,
       invente: false,
       inst: installable(),
       aideInst: null,
@@ -61,24 +118,31 @@ export default class App extends Component {
       dice: 0,
       speed: 45,
       fol: 0,
-      ordres: {}, // télécommande : { idTrain: { sens, feux } }
+      ordres: {},
       pilote: null,
       air: null,
       nez: false,
-      saison: saisonDu(), // le bouton la change pour la visite, sans l'enregistrer
+      saison: saisonDu(),
     };
-    if (this.state.lien)
-      this.state.i = Math.max(
+    if (debut.lien)
+      debut.i = Math.max(
         0,
-        this.liste().findIndex((c) => c.id === this.state.lien),
+        this.liste(debut).findIndex((c) => c.id === debut.lien),
       );
+    this.state = debut;
     this.cv = (el) => {
-      this.el = el;
+      this.el = el!;
     };
     // Lien collé dans un onglet où l'application est déjà ouverte.
-    this.ancre = () => estPartage(location.hash) && location.reload();
+    this.ancre = () => {
+      if (estPartage(location.hash)) location.reload();
+    };
   }
-  componentDidMount() {
+  // Zone de l'écran qui contient la scène et tout le reste.
+  get zone() {
+    return this.el.parentNode as HTMLElement;
+  }
+  override componentDidMount() {
     this.sc = new Scene(this.el);
     this.sc.onnez = (nez) => this.setState({ nez });
     this.sc.garage = this.enPiste();
@@ -91,11 +155,11 @@ export default class App extends Component {
     this.aim();
     Object.assign(this.sc.cam, this.sc.to);
     this.ro = new ResizeObserver(() => this.size());
-    this.ro.observe(this.el.parentNode);
+    this.ro.observe(this.zone);
     this.sc.t0 += this.state.screen === 'splash' ? 9e9 : 0;
     this.until = performance.now() + 2600;
     this.last = 0;
-    const tick = (now) => {
+    const tick = (now: number) => {
       this.raf = requestAnimationFrame(tick);
       const { screen: s, atelier, galerie, print, accueil, invente, partage, casse } = this.state;
       // Sans action depuis un moment, 30 images par seconde suffisent et ménagent la batterie.
@@ -113,38 +177,42 @@ export default class App extends Component {
     );
     if (this.state.screen === 'build') this.setState({ step: 2 }, () => this.aim());
   }
-  componentWillUnmount() {
+  override componentWillUnmount() {
     cancelAnimationFrame(this.raf);
     this.ro && this.ro.disconnect();
     this.finInst();
     removeEventListener('hashchange', this.ancre);
     this.histo.fin();
   }
-  componentDidUpdate(_, a) {
+  override componentDidUpdate(_: object, a: Etat) {
     const b = this.state;
     if (
-      ['pret', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'].some((k) => a[k] !== b[k])
+      (['pret', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'] as const).some(
+        (k) => a[k] !== b[k],
+      )
     ) {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
     this.sc.station = this.stock(b).SE > 0;
     this.histo.suivre();
-    const ecran = (s) => (s.atelier ? 'atelier' : s.screen);
+    const ecran = (s: Etat) => (s.atelier ? 'atelier' : s.screen);
     // Clavier et lecteurs d'écran repartent du titre du nouvel écran.
     if (ecran(a) !== ecran(b))
-      this.el.parentNode
-        .querySelector(`[data-ecran="${ecran(b)}"] [data-titre], [data-ecran="${ecran(b)}"][data-titre]`)
+      this.zone
+        .querySelector<HTMLElement>(
+          `[data-ecran="${ecran(b)}"] [data-titre], [data-ecran="${ecran(b)}"][data-titre]`,
+        )
         ?.focus({ preventScroll: true });
   }
-  enPiste(s = this.state) {
-    return s.piste.map((id) => s.trains.find((t) => t.id === id)).filter(Boolean);
+  enPiste(s: Etat = this.state): Train[] {
+    return s.piste.flatMap((id) => s.trains.find((t) => t.id === id) || []);
   }
   wake() {
     this.until = performance.now() + 9000;
   }
   size() {
-    const b = this.el.parentNode,
+    const b = this.zone,
       W = b.clientWidth || 390,
       H = b.clientHeight || 844,
       sc = this.sc;
@@ -165,57 +233,56 @@ export default class App extends Component {
       sc = this.sc;
     if (!sc) return;
     this.wake();
-    const y = null,
-      { W, H } = sc,
+    const { W, H } = sc,
       md = couche(W, H) ? 3 : W >= 1000 ? 2 : W >= 740 ? 1 : 0,
-      css = getComputedStyle(this.el.parentNode),
+      css = getComputedStyle(this.zone),
       // Encoche et barre d'accueil des téléphones.
       [mh, mb, mg, mr] = ['--haut', '--bas', '--gauche', '--droite'].map(
         (k) => parseFloat(css.getPropertyValue(k)) || 0,
       );
-    sc.fol = false;
+    sc.fol = 0;
     sc.step = null;
     sc.orbit = sc.tilt = 0;
     sc.sway = s.screen === 'home';
     sc.vie = !(s.screen === 'detail' && s.view === 'plan');
     // Zone libre [x0, x1, y0, y1] pour la scène : téléphone, tablette debout, tablette couchée ou ordinateur, téléphone couché.
-    const Z =
-        {
-          home: [
-            [0, W, 236, H - 246],
-            [0, W, 340, H - 345],
-            [W < 1280 ? 430 : 440, W - 10, 146, H - 222],
-            [Math.max(330, W * 0.44), W - 10, 72, H - 12],
-          ],
-          detail: [
-            [0, W, 92, H - 466],
-            [0, W, 110, H - 518],
-            [0, W - 444, 100, H - 40],
-            [0, W / 2 - 12, 72, H - 12],
-          ],
-          build: [
-            [0, W, 96, H - 262],
-            [0, W, 110, H - 300],
-            [0, W - 500, 90, H - 40],
-            [0, W / 2 - 12, 76, H - 12],
-          ],
-          play: [
-            [0, W, 130, H - 440],
-            [0, W, 180, H - 500],
-            [0, W - 500, 130, H - 40],
-            [0, W / 2 - 12, 76, H - 12],
-          ],
-        }[s.screen] || 0,
+    const zones: Partial<Record<Ecran, number[][]>> = {
+        home: [
+          [0, W, 236, H - 246],
+          [0, W, 340, H - 345],
+          [W < 1280 ? 430 : 440, W - 10, 146, H - 222],
+          [Math.max(330, W * 0.44), W - 10, 72, H - 12],
+        ],
+        detail: [
+          [0, W, 92, H - 466],
+          [0, W, 110, H - 518],
+          [0, W - 444, 100, H - 40],
+          [0, W / 2 - 12, 72, H - 12],
+        ],
+        build: [
+          [0, W, 96, H - 262],
+          [0, W, 110, H - 300],
+          [0, W - 500, 90, H - 40],
+          [0, W / 2 - 12, 76, H - 12],
+        ],
+        play: [
+          [0, W, 130, H - 440],
+          [0, W, 180, H - 500],
+          [0, W - 500, 130, H - 40],
+          [0, W / 2 - 12, 76, H - 12],
+        ],
+      },
+      Z = zones[s.screen],
       [a, b, c, d] = (Z ? Z[md] : [0, W, 236, H - 246]).map((q, k) => q + [mg, -mr, mh, -mb][k]);
     const x = (a + b) / 2,
       v = (c + d) / 2,
       w = (b - a) * (md === 2 && s.screen === 'home' ? 0.84 : md ? 0.86 : 0.955),
       h = Math.max(120, d - c);
     if (s.screen === 'detail' && s.view === 'plan') sc.fit(x, v, w * 0.94, h * 0.94, 90, 0);
-    else sc.fit(x, v, w, h, s.screen === 'build' ? 56 : 41, y);
-    const hs = this.el.parentNode.querySelector('.hs'),
-      hk = hs && hs.children[s.i];
-    if (hk && hs.scrollWidth > hs.clientWidth)
+    else sc.fit(x, v, w, h, s.screen === 'build' ? 56 : 41, null);
+    const hs = this.zone.querySelector('.hs'),
+      hk = hs && (hs.children[s.i] as HTMLElement | undefined);
+    if (hs && hk && hs.scrollWidth > hs.clientWidth)
       hs.scrollTo({
         left: hk.offsetLeft - hs.clientWidth / 2 + 86,
         behavior: this.sc.rm.matches ? 'auto' : 'smooth',
@@ -232,34 +299,35 @@ export default class App extends Component {
     }
     sc.speed = s.screen === 'play' ? s.speed / 45 : 1;
   }
-  go(o) {
+  go(o: Partial<Etat>) {
     this.setState(
-      (s) => ({ n: s.n + 1, ...o }),
+      (s) => ({ ...s, n: s.n + 1, ...o }),
       () => this.aim(),
     );
   }
   // Les circuits de l'application, ceux construits dans l'atelier, puis celui reçu par un lien.
-  liste({ persos, recu = null } = this.state) {
+  liste({ persos, recu = null }: Pick<Etat, 'persos'> & Partial<Pick<Etat, 'recu'>> = this.state) {
     if (this.vusPersos !== persos || this.vuRecu !== recu) {
       this.vusPersos = persos;
       this.vuRecu = recu;
-      this.tous = [...CIRCUITS, ...[...persos, recu].filter(Boolean).map(versCircuit).filter(Boolean)];
+      this.tous = [...CIRCUITS, ...[...persos, recu].flatMap((p) => (p && versCircuit(p)) || [])];
     }
     return this.tous;
   }
   // Affiche le circuit `id` après un changement dans l'atelier, ou le premier s'il a été supprimé.
-  montrer(id, persos, o) {
+  montrer(id: string | null, persos: Perso[], o: Partial<Etat>) {
     const i = Math.max(
       0,
       this.liste({ persos }).findIndex((c) => c.id === id),
     );
-    this.setState({ persos, atelier: null, i, view: '3d', galerie: false, invente: false, ...o }, () => {
+    const suite = { persos, atelier: null, i, view: '3d', galerie: false, invente: false, ...o } as const;
+    this.setState(suite as Pick<Etat, keyof typeof suite>, () => {
       this.sc.load(this.liste()[i]);
       this.aim();
     });
   }
-  atelier() {
-    const { atelier, persos, brouillon } = this.state;
+  atelier(atelier: Depart): VueAtelier {
+    const { persos, brouillon } = this.state;
     return {
       depart: atelier,
       stock: this.stock(),
@@ -286,9 +354,9 @@ export default class App extends Component {
     };
   }
   // Envoie le circuit affiché : menu de partage du téléphone, sinon fenêtre avec le lien à copier.
-  async partager(c) {
+  async partager(c: Circuit) {
     const { persos, recu } = this.state,
-      p = c.perso && [...persos, recu].find((q) => q?.id === c.id),
+      p = c.perso ? [...persos, recu].find((q) => q?.id === c.id) : null,
       url = adresse(c.id, p),
       fenetre = () => this.setState({ partage: { nom: c.flat, url } });
     if (!navigator.share || !matchMedia('(pointer: coarse)').matches) return fenetre();
@@ -300,13 +368,13 @@ export default class App extends Component {
       });
     } catch (e) {
       // AbortError : le menu a été refermé sans rien envoyer.
-      if (e.name !== 'AbortError') fenetre();
+      if ((e as Error).name !== 'AbortError') fenetre();
     }
   }
   // Range le circuit reçu avec ceux de la famille.
   garder() {
     const { recu, persos } = this.state,
-      p = { ...recu, id: 'm' + nouvelId() },
+      p: Perso = { ...recu!, id: 'm' + nouvelId() },
       l = [...persos, p];
     if (!enregistrer({ ...this.state, persos: l })) return this.setState({ plein: true });
     this.oublierLien();
@@ -316,14 +384,14 @@ export default class App extends Component {
   oublierLien() {
     history.replaceState(history.state, '', location.pathname);
   }
-  accueil() {
-    const { accueil, extra, occ } = this.state,
+  accueil(accueil: Quantites) {
+    const { extra, occ } = this.state,
       st = this.stock({ sets: accueil, extra, occ }),
       rails = Object.keys(st).reduce((a, k) => a + (ACC.includes(k) ? 0 : st[k]), 0),
       faisables = CIRCUITS.filter((c) => !this.lack(c, st).length);
     return {
       sets: accueil,
-      changer: (sets) => this.setState({ accueil: sets }),
+      changer: (sets: Quantites) => this.setState({ accueil: sets }),
       pieces: this.pieces(st),
       accueil: {
         rails,
@@ -337,7 +405,7 @@ export default class App extends Component {
         const i = CIRCUITS.indexOf(faisables[0]);
         this.setState((s) => ({
           accueil: null,
-          ...(rails || s.pret ? accueillir(s, accueil, MAX_TRAINS) : { pret: true }),
+          ...(rails || s.pret ? accueillir(s, accueil, MAX_TRAINS) : { ...s, pret: true }),
           // Ouvert depuis un circuit reçu, on revient à ce circuit.
           invente: s.screen === 'home' && i < 0 && courbes(st) >= 8,
         }));
@@ -351,10 +419,10 @@ export default class App extends Component {
       stock: this.stock(),
       noms: this.liste().map((c) => c.flat),
       age,
-      setAge: (a) => this.setState({ age: a }),
+      setAge: (a: number) => this.setState({ age: a }),
       coffrets: () => this.setState({ invente: false, accueil: { ...this.state.sets } }),
       // Renvoie false si l'appareil refuse d'enregistrer, et ne change alors rien.
-      garder: (p) => {
+      garder: (p: Perso) => {
         const l = [...persos, p];
         if (!enregistrer({ ...this.state, persos: l })) return false;
         this.montrer(p.id, l, { screen: 'detail', tab: 'p' });
@@ -363,8 +431,9 @@ export default class App extends Component {
       fermer: () => this.setState({ invente: false }),
     };
   }
-  pieces(st) {
-    const plus = (k, n) => this.setState((s) => ({ extra: { ...s.extra, [k]: (s.extra[k] || 0) + n } }));
+  pieces(st: Quantites): PieceDuBac[] {
+    const plus = (k: Code, n: number) =>
+      this.setState((s) => ({ extra: { ...s.extra, [k]: (s.extra[k] || 0) + n } }));
     return Object.keys(NAMES).map((k) => ({
       ...icon(k),
       k,
@@ -373,11 +442,13 @@ export default class App extends Component {
       q: st[k] || 0,
       lm: 'Retirer : ' + NAMES[k][0],
       lp: 'Ajouter : ' + NAMES[k][0],
-      minus: () => st[k] > 0 && plus(k, -1),
+      minus: () => {
+        if (st[k] > 0) plus(k, -1);
+      },
       plus: () => plus(k, 1),
     }));
   }
-  jump(k) {
+  jump(k: number) {
     const i = (k + this.liste().length) % this.liste().length;
     if (i === this.state.i) return;
     this.sc.change(this.liste()[i]);
@@ -385,8 +456,8 @@ export default class App extends Component {
     this.setState((s) => ({ i, n: s.n + 1 }));
     if (this.sc.rm.matches) setTimeout(() => this.aim(), 0);
   }
-  stock(s = this.state) {
-    const o = {};
+  stock(s: Pick<Etat, 'sets' | 'occ' | 'extra'> = this.state) {
+    const o: Quantites = {};
     PRODUITS.forEach((t) => {
       const q = +s.sets[t.id] || 0;
       if (q > 0) for (const k in t.p) o[k] = (o[k] || 0) + t.p[k] * q;
@@ -395,18 +466,18 @@ export default class App extends Component {
     for (const k in s.extra) o[k] = Math.max(0, (o[k] || 0) + s.extra[k]);
     return o;
   }
-  lack(c, st) {
+  lack(c: Circuit, st: Quantites) {
     return Object.keys(c.need)
       .filter((k) => !ACC.includes(k))
-      .map((k) => [k, c.need[k] - (st[k] || 0)])
+      .map((k): [Code, number] => [k, c.need[k] - (st[k] || 0)])
       .filter((q) => q[1] > 0);
   }
   // Trains commandables : ceux de la collection, ou la locomotive d'office quand elle est vide.
-  aPiloter(s = this.state) {
+  aPiloter(s: Etat = this.state): (Train & EnPiste)[] {
     const l = this.enPiste(s);
     return l.length ? l : [{ id: 'c', n: 'Locomotive', f: 'vapeur', pow: 'pile' }];
   }
-  ordonner(id, o) {
+  ordonner(id: string, o: Ordre) {
     this.sc.user = 1;
     this.wake();
     this.setState(
@@ -437,7 +508,7 @@ export default class App extends Component {
       nez: s.nez,
       suivi: s.fol === rang,
       suivre: () => this.setState({ fol: s.fol === rang ? 0 : rang }, () => this.aim()),
-      aller: (sens) => {
+      aller: (sens: number) => {
         this.ordonner(t.id, { sens });
         if (sens && !s.speed) {
           this.sc.speed = 1;
@@ -461,7 +532,7 @@ export default class App extends Component {
         }
         if (jouer(t.f, () => this.setState({ air: null }))) this.setState({ air: t.id });
       },
-      choisir: (id) => {
+      choisir: (id: string) => {
         const rang = s.piste.indexOf(id) + 1;
         if (rang) return this.setState({ pilote: id, fol: s.fol ? rang : 0 }, () => this.aim());
         this.setState({ piste: [...s.piste, id].slice(0, MAX_TRAINS), pilote: id, fol: 0 }, () => this.aim());
@@ -490,11 +561,11 @@ export default class App extends Component {
       scr = s.screen,
       lk = this.lack(c, st),
       an = s.n % 2 ? 'ttA' : 'ttB',
-      nm = (k, n) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
-    const lay = (on, off) => ({
+      nm = (k: Code, n: number) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
+    const lay = (on: boolean, off: string) => ({
       o: on ? 1 : 0,
       t: on ? 'none' : off,
-      v: on ? 'visible' : 'hidden',
+      v: on ? ('visible' as const) : ('hidden' as const),
       d: on ? '0s' : '.7s',
     });
     const tot = Object.keys(st).reduce((a, k) => a + (ACC.includes(k) ? 0 : st[k]), 0),
@@ -588,7 +659,7 @@ export default class App extends Component {
       next: () => this.jump(s.i + 1),
       inventer: () => this.setState({ dice: s.dice + 1, invente: true }),
       invention: s.invente && this.invention(),
-      accueil: s.accueil && this.accueil(),
+      accueil: s.accueil && this.accueil(s.accueil),
       openDetail: () => this.go({ screen: 'detail' }),
       goHome: () => {
         this.ranger();
@@ -687,7 +758,7 @@ export default class App extends Component {
       },
       playAnim: an,
       speed: s.speed,
-      setSpeed: (e) => {
+      setSpeed: (e: ChangeEvent<HTMLInputElement>) => {
         const v = +e.target.value;
         this.sc.user = 1;
         this.sc.speed = v / 45;
@@ -700,16 +771,16 @@ export default class App extends Component {
         .split('')
         .map((d) => ({ y: -112 * +d, col: '0\n1\n2\n3\n4\n5\n6\n7\n8\n9' })),
       feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
-      sets: { sets: s.sets, changer: (sets) => this.setState({ sets }) },
+      sets: { sets: s.sets, changer: (sets: Quantites) => this.setState({ sets }) },
       stock: this.pieces(st),
-      occ: { occ: s.occ, changer: (occ) => this.setState({ occ }) },
+      occ: { occ: s.occ, changer: (occ: Memoire['occ']) => this.setState({ occ }) },
       trains: {
         ...this.telecommande(),
         liste: s.trains,
         piste: s.piste,
         max: MAX_TRAINS,
         plein: s.piste.length >= MAX_TRAINS,
-        rouler: (id) => {
+        rouler: (id: string) => {
           const piste = s.piste.includes(id)
             ? s.piste.filter((x) => x !== id)
             : [...s.piste, id].slice(0, MAX_TRAINS);
@@ -721,7 +792,7 @@ export default class App extends Component {
             ? `Ce circuit est court : ${nT > 1 ? nT + ' trains y roulent' : 'un seul train y roule'}.`
             : '',
         // Renvoie un message si l'appareil n'a plus de place, et ne change alors rien.
-        valider: (t) => {
+        valider: (t: Train): string | undefined => {
           const trains = s.trains.some((x) => x.id === t.id)
             ? s.trains.map((x) => (x.id === t.id ? t : x))
             : [...s.trains, t];
@@ -730,13 +801,13 @@ export default class App extends Component {
           this.setState({ trains });
         },
         // Ajoute d'un coup des modèles tout faits. La station essence va dans le bac et décore les circuits.
-        ajouter: (l, station) =>
+        ajouter: (l: Train[], station: boolean) =>
           this.setState((e) => ({
             trains: [...e.trains, ...l.filter((t) => !e.trains.some((x) => x.id === t.id))],
-            ...(station && { extra: { ...e.extra, SE: (e.extra.SE || 0) + 1 } }),
+            extra: station ? { ...e.extra, SE: (e.extra.SE || 0) + 1 } : e.extra,
           })),
         station: st.SE > 0,
-        supprimer: (id) =>
+        supprimer: (id: string) =>
           this.setState({
             trains: s.trains.filter((x) => x.id !== id),
             piste: s.piste.filter((x) => x !== id),
@@ -755,16 +826,16 @@ export default class App extends Component {
         construire: () => this.setState({ galerie: false, atelier: { m: s.brouillon } }),
         vide,
         manque: tous.map((q) => this.lack(q, st).reduce((a, k) => a + k[1], 0)),
-        choisir: (i) => {
+        choisir: (i: number) => {
           this.setState({ galerie: false });
           this.jump(i);
         },
         fermer: () => this.setState({ galerie: false }),
       },
-      atelier: s.atelier && this.atelier(),
+      atelier: s.atelier && this.atelier(s.atelier),
       construire: () => this.setState({ atelier: { m: s.brouillon } }),
       modifier:
-        c.perso && c.id !== RECU && (() => this.setState({ atelier: s.persos.find((p) => p.id === c.id) })),
+        c.perso && c.id !== RECU && (() => this.setState({ atelier: s.persos.find((p) => p.id === c.id)! })),
       partager: () => this.partager(c),
       partage: s.partage && { ...s.partage, fermer: () => this.setState({ partage: null }) },
       casse: s.casse && {
@@ -795,33 +866,37 @@ export default class App extends Component {
       printOne: () => this.setState({ print: { depart: c.id } }),
       place: `Circuit de ${c.espace.l} × ${c.espace.p} cm. Prévois ${c.espace.jeu.map((q) => (Math.ceil(q / 10) / 10).toFixed(1).replace('.', ',')).join(' × ')} m pour jouer autour.`,
       navT: nav ? 'none' : wd ? 'translateY(-120px)' : 'translateY(110px)',
-      navV: nav ? 'visible' : 'hidden',
+      navV: nav ? ('visible' as const) : ('hidden' as const),
       navD: nav ? '0s' : '.6s',
       navX: ti * 111.5,
-      tabs: [
-        ['Circuits', 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
-        ['Mon bac', 'M3 9h18l-2 11H5zM8 9V5h8v4', 'bac'],
+      tabs: (
         [
-          'Trains',
-          'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M8 14h.01M16 14h.01M7 17l-2 4M17 17l2 4',
-          'trains',
-        ],
-      ].map(([n, ic, k], i) => ({
+          ['Circuits', 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
+          ['Mon bac', 'M3 9h18l-2 11H5zM8 9V5h8v4', 'bac'],
+          [
+            'Trains',
+            'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M8 14h.01M16 14h.01M7 17l-2 4M17 17l2 4',
+            'trains',
+          ],
+        ] as [string, string, Ecran][]
+      ).map(([n, ic, k], i) => ({
         n,
         ic,
         fg: i === ti ? '#fff' : INK,
-        cur: i === ti ? 'page' : 'false',
+        cur: i === ti ? ('page' as const) : ('false' as const),
         go: () => {
           if (k === scr) return;
           this.go({ screen: k });
         },
       })),
-      cars: [
-        [46, YEL, 46.8],
-        [40, '#8FD3FF', 44.4],
-        [40, PINK, 42],
-      ].map(([w, k, at], i) => ({ w, c: k, at, dl: -4.6 + i * 0.27 })),
-      down: (e) => {
+      cars: (
+        [
+          [46, YEL, 46.8],
+          [40, '#8FD3FF', 44.4],
+          [40, PINK, 42],
+        ] as [number, string, number][]
+      ).map(([w, k, at], i) => ({ w, c: k, at, dl: -4.6 + i * 0.27 })),
+      down: (e: PointerEvent) => {
         this.px = e.clientX;
         this.py = e.clientY;
         this.sx = e.clientX;
@@ -833,7 +908,7 @@ export default class App extends Component {
           /* pointeur déjà relâché */
         }
       },
-      move: (e) => {
+      move: (e: PointerEvent) => {
         if (!this.sc.held) return;
         const dx = e.clientX - this.px,
           dy = e.clientY - this.py;
@@ -847,7 +922,7 @@ export default class App extends Component {
         }
         this.wake();
       },
-      up: (e) => {
+      up: (e: PointerEvent) => {
         if (!this.sc.held) return;
         this.sc.held = 0;
         // Geste repris par le navigateur, par exemple pour zoomer à deux doigts.
@@ -857,17 +932,17 @@ export default class App extends Component {
       },
     };
   }
-  render() {
+  override render() {
     const v = this.values(),
       { screen, atelier } = this.state;
     // Lu à voix haute quand on change de circuit ou d'étape.
-    v.annonce = atelier
+    const annonce = atelier
       ? ''
       : screen === 'build'
         ? `Étape ${v.stepOf} : ${v.st.q.slice(2)} ${v.st.n}. ${v.st.h}`
         : screen === 'home'
           ? `${v.c.flat}, ${v.meta}. ${v.okText}`
           : '';
-    return <View v={v} />;
+    return <View v={{ ...v, annonce }} />;
   }
 }

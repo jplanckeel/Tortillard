@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import Feuille from './Feuille.tsx';
+import type { Appareil } from './installation.ts';
 
 const trait = {
   fill: 'none',
@@ -6,9 +8,9 @@ const trait = {
   strokeWidth: 2.5,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
-};
+} as const;
 
-export function BoutonInstaller({ installer }) {
+export function BoutonInstaller({ installer }: { installer: false | (() => void) }) {
   if (!installer) return null;
   return (
     <button className="inst" onClick={installer}>
@@ -26,7 +28,7 @@ const Partager = () => (
   </svg>
 );
 
-const PAS = {
+const PAS: Record<Appareil, ReactNode[]> = {
   ios: [
     <>
       Dans Safari, touche Partager <Partager />. S’il n’est pas visible, touche d’abord le bouton « ··· ».
@@ -41,7 +43,7 @@ const PAS = {
   ],
 };
 
-export default function Installation({ quoi, fermer }) {
+export default function Installation({ quoi, fermer }: { quoi: Appareil; fermer: () => void }) {
   return (
     <Feuille
       titre="Installer Tortillard"

@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { devant, enveloppe, ranger } from '../src/ordre.ts';
+import type { Volume } from '../src/ordre.ts';
+import type { Point } from '../shared/types.ts';
 
-const boite = (n, x0, x1, y0, y1, z0, z1) => ({
+const boite = (n: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => ({
   n,
   z0,
   z1,
@@ -14,11 +16,11 @@ const boite = (n, x0, x1, y0, y1, z0, z1) => ({
   ],
 });
 // Caméra tournée de `a` degrés autour de la scène, inclinée de 40°.
-const vue = (a) => {
+const vue = (a: number) => {
   const [c, s] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
   return {
     oeil: [-s, -c],
-    P: ([x, y, z]) => {
+    P: ([x, y, z]: Point) => {
       const b = x * s + y * c;
       return [x * c - y * s, -b * 0.64 - z * 0.77, b];
     },
@@ -32,7 +34,7 @@ test('le train passe devant le mur du fond et derrière celui de devant, sous to
   for (let a = 0; a < 360; a += 15) {
     const { P, oeil } = vue(a),
       o = ranger([toit, train, droite, gauche], P, oeil).map((q) => q.n),
-      rang = (n) => o.indexOf(n);
+      rang = (n: string) => o.indexOf(n);
     assert.ok(rang('toit') > rang('train'), `toit, ${a}°`);
     if (a % 180 === 90) continue; // vu dans l'axe, aucun des murs ne cache le train
     const [loin, pres] = Math.cos((a * Math.PI) / 180) > 0 ? ['gauche', 'droite'] : ['droite', 'gauche'];
@@ -50,7 +52,7 @@ test('une pile reste derrière la longue rampe qui la cache, même si son centre
 test('le train passe sous le pont, et par-dessus le rail qui le porte', () => {
   const pont = boite('pont', -100, 100, -20, 20, 72, 86),
     sous = boite('sous', -18, 18, -44, 44, 14, 70),
-    sur = { ...boite('sur', -44, 44, -18, 18, 80, 140), avec: (o) => (o === pont ? 1 : 0) };
+    sur = { ...boite('sur', -44, 44, -18, 18, 80, 140), avec: (o: Volume) => (o === pont ? 1 : 0) };
   for (let a = 0; a < 360; a += 30) {
     const { P, oeil } = vue(a),
       o = ranger([sur, pont, sous], P, oeil).map((q) => q.n);

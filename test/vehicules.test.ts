@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { CIRCUITS, TRAINS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import { FAMILLES, VEHICULES, tracte } from '../shared/vehicules.ts';
+import type { Point } from '../shared/types.ts';
 import { decorer, obstacles } from '../src/decor.ts';
 import { WAGONS, portrait, rame } from '../src/modeles.ts';
 import { ENGINS } from '../src/vehicules.ts';
 import { surRoute } from '../src/vie.ts';
 
 // Profil convexe, points donnés dans le sens inverse des aiguilles d'une montre.
-const convexe = (p) =>
+const convexe = (p: Point[]) =>
   p.every((a, i) => {
     const b = p[(i + 1) % p.length],
       c = p[(i + 2) % p.length];

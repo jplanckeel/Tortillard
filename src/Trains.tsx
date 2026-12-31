@@ -1,12 +1,14 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { BLUE, MARQUES, PINK, POW, RED, TRAINS, YEL } from '../shared/data.ts';
 import { FAMILLES, VEHICULES, tracte } from '../shared/vehicules.ts';
 import { icon } from '../shared/geometry.ts';
+import type { Train } from '../shared/types.ts';
+import type { Vue } from './App.tsx';
 import { nouvelId } from './memoire.ts';
-import { FORMES, WAGONS, aDesFeux, portrait } from './modeles.ts';
+import { FORMES, WAGONS, aDesFeux, portrait, type Dessinable } from './modeles.ts';
 import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
 
-const COULEURS = [
+const COULEURS: [couleur: string, nom: string][] = [
   [RED, 'rouge'],
   [YEL, 'jaune'],
   ['#2FA050', 'vert'],
@@ -18,7 +20,7 @@ const COULEURS = [
   ['#FFFFFF', 'blanc'],
 ];
 // Le même modèle que sur les circuits, vu de trois quarts.
-export function Portrait({ t }) {
+export function Portrait({ t }: { t: Dessinable }) {
   const p = useMemo(() => portrait(t), [t]),
     w = Math.max(p.w, t.w ? 230 : 0);
   return (
@@ -41,47 +43,60 @@ export function Portrait({ t }) {
   );
 }
 // Réduit la photo avant de l'enregistrer : la mémoire du navigateur est petite.
-async function reduire(fichier) {
+async function reduire(fichier: File) {
   const img = await createImageBitmap(fichier),
     k = Math.min(1, 480 / Math.max(img.width, img.height)),
     c = document.createElement('canvas');
   c.width = Math.round(img.width * k);
   c.height = Math.round(img.height * k);
-  const x = c.getContext('2d');
+  const x = c.getContext('2d')!;
   x.fillStyle = '#fff';
   x.fillRect(0, 0, c.width, c.height);
   x.drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.75);
 }
-function Couleurs({ titre, v, set }) {
+function Couleurs({ titre, v, set }: { titre: string; v?: string; set: (c: string) => void }) {
   const [depart] = useState(v);
   return (
     <fieldset className="chx">
       <legend>{titre}</legend>
-      {[...(COULEURS.some(([c]) => c === depart) ? [] : [[depart, 'couleur d’origine']]), ...COULEURS].map(
-        ([c, n]) => (
-          <button
-            key={c}
-            type="button"
-            className="pastille"
-            aria-label={n}
-            aria-pressed={v === c}
-            style={{ backgroundColor: c }}
-            onClick={() => set(c)}
-          />
-        ),
-      )}
+      {[
+        ...(COULEURS.some(([c]) => c === depart) ? [] : [[depart, 'couleur d’origine'] as const]),
+        ...COULEURS,
+      ].map(([c, n]) => (
+        <button
+          key={c}
+          type="button"
+          className="pastille"
+          aria-label={n}
+          aria-pressed={v === c}
+          style={{ backgroundColor: c }}
+          onClick={() => c && set(c)}
+        />
+      ))}
     </fieldset>
   );
 }
 const MODELES = [...VEHICULES, ...TRAINS.map((t) => ({ ...t, g: 'train' }))];
 // Vitrine des modèles tout faits : on coche les siens, puis on les ajoute tous d'un coup.
-function Vitrine({ liste, station, ajouter, dessiner, fermer }) {
+function Vitrine({
+  liste,
+  station,
+  ajouter,
+  dessiner,
+  fermer,
+}: {
+  liste: Train[];
+  station: boolean;
+  ajouter: (l: Train[], station: boolean) => void;
+  dessiner: () => void;
+  fermer: () => void;
+}) {
   const [g, setG] = useState(''),
-    [pris, setPris] = useState([]),
-    basculer = (id) => setPris((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])),
+    [pris, setPris] = useState<string[]>([]),
+    basculer = (id: string) => setPris((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])),
     n = pris.length,
-    carte = (id, nom, deja, dessin) => (
+    carte = (id: string, nom: string, deja: boolean, dessin: ReactNode) => (
       <li key={id}>
         <button
           type="button"
@@ -140,14 +155,24 @@ function Vitrine({ liste, station, ajouter, dessiner, fermer }) {
     </Feuille>
   );
 }
-function Formulaire({ depart, valider, supprimer, fermer }) {
-  const [t, setT] = useState(
+function Formulaire({
+  depart,
+  valider,
+  supprimer,
+  fermer,
+}: {
+  depart: Train | null;
+  valider: (t: Train) => string | undefined;
+  supprimer: (id: string) => void;
+  fermer: () => void;
+}) {
+  const [t, setT] = useState<Train>(
       depart || { id: nouvelId(), n: '', b: 'BRIO', f: 'vapeur', pow: 'push', c1: RED, c2: YEL, w: 1 },
     ),
     [err, setErr] = useState(''),
     [sur, setSur] = useState(false),
-    f = useRef(null),
-    maj = (o) => setT((x) => ({ ...x, ...o }));
+    f = useRef<HTMLInputElement>(null),
+    maj = (o: Partial<Train>) => setT((x) => ({ ...x, ...o }));
   return (
     <Feuille
       titre={!depart ? 'Nouveau train' : FORMES[t.f] ? 'Modifier le train' : 'Modifier le véhicule'}
@@ -176,7 +201,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
         Son nom
         <input
           value={t.n}
-          maxLength="40"
+          maxLength={40}
           onChange={(e) => maj({ n: e.target.value })}
           placeholder="Le petit rapide"
         />
@@ -189,15 +214,15 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
       {tracte(t) && (
         <div className="ligne">
           <strong>Wagons</strong>
-          <Compteur q={t.w} set={(v) => maj({ w: v })} min={0} max={4} nom="wagons" />
+          <Compteur q={t.w || 0} set={(v) => maj({ w: v })} min={0} max={4} nom="wagons" />
         </div>
       )}
-      {tracte(t) && t.w > 0 && (
+      {tracte(t) && t.w! > 0 && (
         <Choix
           titre="Quels wagons ?"
           options={[
-            ...(FORMES[t.f] ? [['', 'Les siens']] : []),
-            ...Object.entries(WAGONS).map(([k, [n]]) => [k, n]),
+            ...(FORMES[t.f] ? [['', 'Les siens'] as [string, string]] : []),
+            ...Object.entries(WAGONS).map(([k, [n]]): [string, string] => [k, n]),
           ]}
           v={t.wag || (FORMES[t.f] ? '' : 'bois')}
           set={(v) => maj({ wag: v || undefined })}
@@ -206,7 +231,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
       <Choix
         titre="Il roule comment ?"
         options={Object.entries(POW)}
-        v={t.pow}
+        v={t.pow || ''}
         set={(v) => maj({ pow: v })}
       />
       <Choix
@@ -220,8 +245,10 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
       />
       <Choix
         titre="Marque"
-        options={[...new Set([...MARQUES.slice(0, 3), t.b, 'Autre'])].map((m) => [m, m])}
-        v={t.b}
+        options={[...new Set([...MARQUES.slice(0, 3), t.b || 'Autre', 'Autre'])].map(
+          (m): [string, string] => [m, m],
+        )}
+        v={t.b || 'Autre'}
         set={(v) => maj({ b: v })}
       />
       <input
@@ -230,7 +257,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
         accept="image/*"
         hidden
         onChange={async (e) => {
-          const g = e.target.files[0];
+          const g = e.target.files?.[0];
           e.target.value = '';
           if (!g) return;
           try {
@@ -242,7 +269,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
         }}
       />
       <div className="duo">
-        <button className="leger" onClick={() => f.current.click()}>
+        <button className="leger" onClick={() => f.current!.click()}>
           {t.photo ? 'Changer la photo' : 'Mettre une vraie photo'}
         </button>
         {t.photo && (
@@ -267,8 +294,9 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
   );
 }
 
-export default function Trains({ v }) {
-  const [form, setForm] = useState(null),
+export default function Trains({ v }: { v: Vue }) {
+  // 'neuf' : un train à créer.
+  const [form, setForm] = useState<Train | 'neuf' | null>(null),
     [vitrine, setVitrine] = useState(false),
     { liste, piste } = v.trains,
     q = liste.length;
@@ -284,7 +312,7 @@ export default function Trains({ v }) {
         transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.garage.d}`,
       }}
     >
-      <h2 data-titre tabIndex="-1">
+      <h2 data-titre tabIndex={-1}>
         Mes trains
       </h2>
       <p>
@@ -306,7 +334,7 @@ export default function Trains({ v }) {
             <span>
               {[
                 t.b !== 'Autre' && t.b,
-                POW[t.pow],
+                t.pow && POW[t.pow],
                 t.w ? t.w + (t.w > 1 ? ' wagons' : ' wagon') : tracte(t) && 'sans wagon',
               ]
                 .filter(Boolean)
@@ -339,13 +367,13 @@ export default function Trains({ v }) {
           fermer={() => setVitrine(false)}
           dessiner={() => {
             setVitrine(false);
-            setForm({});
+            setForm('neuf');
           }}
         />
       )}
       {form && (
         <Formulaire
-          depart={form.id ? form : null}
+          depart={form === 'neuf' ? null : form}
           fermer={() => setForm(null)}
           valider={v.trains.valider}
           supprimer={v.trains.supprimer}

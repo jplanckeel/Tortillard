@@ -13,12 +13,16 @@ function horsConnexion(): Plugin {
     generateBundle: {
       order: 'post',
       async handler(_, bundle) {
-        const { code } = await transformWithOxc(readFileSync('src/sw.ts', 'utf8'), 'sw.ts', { sourcemap: false });
+        const { code } = await transformWithOxc(readFileSync('src/sw.ts', 'utf8'), 'sw.ts', {
+          sourcemap: false,
+        });
         const publics = readdirSync('public', { recursive: true, withFileTypes: true })
           .filter((f) => f.isFile())
           .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/'));
         const contenus: [string, string | Uint8Array][] = [
-          ...Object.values(bundle).map((f) => [f.fileName, f.type === 'chunk' ? f.code : f.source] as [string, string | Uint8Array]),
+          ...Object.values(bundle).map(
+            (f) => [f.fileName, f.type === 'chunk' ? f.code : f.source] as [string, string | Uint8Array],
+          ),
           ...publics.map((f) => [f.slice('public/'.length), readFileSync(f)] as [string, Uint8Array]),
         ].sort(([a], [b]) => (a < b ? -1 : 1));
         const empreinte = createHash('sha256').update(code);

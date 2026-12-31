@@ -2,7 +2,7 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import react from '@vitejs/plugin-react';
-import { createServer } from 'vite';
+import { createServer, type Plugin } from 'vite';
 import { manquantes, mentions } from './mentions.ts';
 
 // Adresse publique sans barre finale. Vide tant que le nom de domaine n'est pas choisi.
@@ -13,14 +13,14 @@ export function adresse(v = process.env.SITE_URL) {
     throw new Error(`SITE_URL doit ressembler à https://exemple.fr, reçu : ${v}`);
   return u.origin;
 }
-const police = (fichiers, nom, famille, graisse) => {
+const police = (fichiers: string[], nom: string, famille: string, graisse: number) => {
   const f = fichiers.find((n) => n.startsWith(nom) && n.endsWith('.woff2'));
   if (!f) throw new Error(`Police absente du build : ${nom}`);
   return `@font-face{font-family:'${famille}';font-weight:${graisse};font-display:swap;src:url(/assets/${f}) format('woff2')}`;
 };
 
-export default function site() {
-  let racine, sortie, echec;
+export default function site(): Plugin {
+  let racine: string, sortie: string, echec: Error | undefined;
   return {
     name: 'tortillard-pages',
     apply: 'build',
@@ -36,7 +36,7 @@ export default function site() {
       const url = adresse(),
         legal = mentions(),
         trous = manquantes(legal),
-        ecrire = async (chemin, contenu) => {
+        ecrire = async (chemin: string, contenu: string | Uint8Array) => {
           const f = join(sortie, chemin);
           await mkdir(dirname(f), { recursive: true });
           await writeFile(f, contenu);
@@ -57,8 +57,8 @@ export default function site() {
           server: { middlewareMode: true, hmr: false, ws: false, watch: null },
         });
       try {
-        const { pages } = await serveur.ssrLoadModule('/site/pages.tsx'),
-          { affiche } = await serveur.ssrLoadModule('/site/image.ts'),
+        const { pages } = (await serveur.ssrLoadModule('/site/pages.tsx')) as typeof import('./pages.tsx'),
+          { affiche } = (await serveur.ssrLoadModule('/site/image.ts')) as typeof import('./image.ts'),
           { Resvg } = await import('@resvg/resvg-js'),
           p = pages({ site: url, css, mentions: legal });
         for (const [chemin, html] of Object.entries(p.indexees)) await ecrire(chemin + 'index.html', html);

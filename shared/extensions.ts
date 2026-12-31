@@ -1,18 +1,31 @@
 // Extensions BRIO, LILLABO et LUPILU : pièces particulières et produits vendus à part.
-// Ce fichier n'importe rien : data.ts et geometry.ts s'en servent tous les deux.
+// data.ts et geometry.ts s'en servent tous les deux : ce fichier ne les importe donc pas.
+import type { Code, Produit, Quantites } from './types.ts';
 
-const l = (L) => ['l', L], // droit
-  a = (R, d) => ['a', R, d], // arc, degrés positifs vers la gauche
-  s = (x, y) => ['s', x, y]; // décalage en S
-const voies = (...v) => ({ voies: v });
-const dessin = (pa, pb) => ({ pa, pb });
+// Un tronçon : droit, arc ou décalage. Une voie peut commencer par son départ [x, y, cap en degrés].
+export type Troncon =
+  ['l', longueur: number] | ['a', rayon: number, degres: number] | ['s', x: number, y: number];
+export type Depart = [x: number, y: number, cap: number];
+export type TraceVoie = [Depart | Troncon, ...Troncon[]];
+export interface Dessin {
+  voies?: TraceVoie[];
+  pa?: string;
+  pb?: string;
+}
+export type Speciale = [un: string, des: string, dessin: Dessin, taille?: string];
+
+const l = (L: number): Troncon => ['l', L], // droit
+  a = (R: number, d: number): Troncon => ['a', R, d], // arc, degrés positifs vers la gauche
+  s = (x: number, y: number): Troncon => ['s', x, y]; // décalage en S
+const voies = (...v: TraceVoie[]) => ({ voies: v });
+const dessin = (pa: string, pb: string) => ({ pa, pb });
 const DISQUE = 'M100 6A54 54 0 1 1 99.9 6Z';
 
 // Rails et ponts qu'aucun circuit de l'application n'utilise pour l'instant.
 // code : [singulier, pluriel, tracé ou dessin, taille à la règle si elle ne se déduit pas du tracé].
 // Tracé : une liste par voie, avec un départ facultatif [x, y, cap en degrés]. Cotes en mm, voir catalogue/.
 // Un code ne commence jamais par L ou M : ces lettres désignent les aiguillages des circuits.
-export const SPECIALES = {
+export const SPECIALES: Record<Code, Speciale> = {
   D4: ['Très grand droit', 'Très grands droits', voies([l(240)])],
   A3: ['Droit de 7,2 cm', 'Droits de 7,2 cm', voies([l(72)])],
   B2: ['Adaptateur 2 tenons', 'Adaptateurs 2 tenons', voies([l(54)]), '5 à 6 cm de long'],
@@ -228,7 +241,7 @@ export const SPECIALES = {
 };
 export const DESSINEES = Object.keys(SPECIALES).filter((k) => !SPECIALES[k][2].voies);
 
-export const GENRES = {
+export const GENRES: Record<string, string> = {
   rails: 'Rails',
   ponts: 'Ponts et tunnels',
   gares: 'Gares et bâtiments',
@@ -238,7 +251,7 @@ export const GENRES = {
 // Contenus relevés sur les fiches BRIO, IKEA et Lidl le 2026-12-31 (sources dans catalogue/).
 // Le kit de deux aiguillages mécaniques a la même forme que les aiguillages L et M : il sert dans les mêmes circuits.
 // `note` complète le contenu, `mots` aide la recherche.
-export const EXTENSIONS = [
+const FICHES: [b: string, ref: string, n: string, c: string, p: Quantites, note?: string, mots?: string][] = [
   // BRIO, rails
   [
     'BRIO',
@@ -400,7 +413,8 @@ export const EXTENSIONS = [
     { E1: 4, E: 4, A: 1, RJ: 3, RA: 2 },
     'rails tournant, puzzle et xylophone',
   ],
-].map(([b, ref, n, c, p, note, mots]) => ({
+];
+export const EXTENSIONS: Produit[] = FICHES.map(([b, ref, n, c, p, note, mots]) => ({
   id: (b.slice(0, 3) + ref).toLowerCase().replace(/[^a-z0-9]/g, ''),
   b,
   ref: ref.split(' ')[0],

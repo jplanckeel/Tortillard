@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { niveau, reculer } from '../src/retour.ts';
+import type { Niveau } from '../src/retour.ts';
 
-const suite = (s) => {
-  const o = [];
+const suite = (s: Niveau & { fol?: number }) => {
+  const o: string[] = [];
   while (niveau(s)) {
     const n = { ...s, ...reculer(s) };
     assert.equal(niveau(n), niveau(s) - 1);

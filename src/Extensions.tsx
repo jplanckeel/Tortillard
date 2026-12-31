@@ -2,18 +2,36 @@ import { useState } from 'react';
 import { ACC, MARQUES, NAMES, PRODUITS, mesure } from '../shared/data.ts';
 import { GENRES } from '../shared/extensions.ts';
 import { icon } from '../shared/geometry.ts';
+import type { Code, Icone, Produit as Article, Quantites } from '../shared/types.ts';
 import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
 
-const nommer = (k, q) => `${q} ${NAMES[k][q > 1 ? 1 : 0].toLowerCase()}`;
+// Pièce du bac, avec sa quantité et de quoi la changer.
+export interface PieceDuBac extends Icone {
+  k: Code;
+  speciale: boolean;
+  n: string;
+  q: number;
+  lm: string;
+  lp: string;
+  minus: () => void;
+  plus: () => void;
+}
+interface Props {
+  sets: Quantites;
+  changer: (sets: Quantites) => void;
+  pieces: PieceDuBac[];
+}
+
+const nommer = (k: Code, q: number) => `${q} ${NAMES[k][q > 1 ? 1 : 0].toLowerCase()}`;
 // Trois sortes de pièces au plus sont nommées. Au-delà, on donne le nombre de rails.
-const contenu = (t) => {
+const contenu = (t: Article) => {
   const l = Object.entries(t.p),
     rails = l.reduce((a, [k, q]) => a + (ACC.includes(k) ? 0 : q), 0),
     tout = t.estime || l.length > 3 ? `${rails} rails` : l.map(([k, q]) => nommer(k, q)).join(', ');
   if (t.estime) return tout + (t.estime[0] === ',' ? '' : ' ') + t.estime;
   return t.note ? `${tout}, ${t.note}` : tout;
 };
-const simple = (s) =>
+const simple = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
@@ -26,7 +44,7 @@ const TEXTES = new Map(
   ]),
 );
 
-const Produit = ({ t, q, set }) => (
+const Produit = ({ t, q, set }: { t: Article; q: number; set: (q: number) => void }) => (
   <li className={q ? 'pris' : ''}>
     <Rail k={Object.keys(t.p)[0]} icone={icon(Object.keys(t.p)[0])} l={64} h={40} />
     <span>
@@ -45,19 +63,25 @@ const Produit = ({ t, q, set }) => (
 );
 
 // `accueil` : première visite. On montre d'abord les coffrets, avec le nombre de circuits qu'ils permettent.
-export function Catalogue({ sets, changer, pieces, fermer, accueil }) {
+export function Catalogue({
+  sets,
+  changer,
+  pieces,
+  fermer,
+  accueil,
+}: Props & { fermer: () => void; accueil?: { rails: number; texte: string } }) {
   const [mot, setMot] = useState(''),
     [tout, setTout] = useState(!accueil),
     [b, setB] = useState(''),
     [c, setC] = useState(''),
     mots = simple(mot).split(/\s+/).filter(Boolean),
-    trouve = (x) => mots.every((m) => x.includes(m)),
+    trouve = (x: string) => mots.every((m) => x.includes(m)),
     liste = PRODUITS.filter(
       (t) =>
         (!b || t.b === b) &&
         (!c || t.c === c) &&
         (tout || mot || t.c === 'coffrets' || sets[t.id] > 0) &&
-        trouve(TEXTES.get(t.id)),
+        trouve(TEXTES.get(t.id)!),
     ),
     seules =
       tout && !b && (!c || c === 'unite') ? pieces.filter((p) => trouve(simple(NAMES[p.k].join(' ')))) : [];
@@ -90,7 +114,7 @@ export function Catalogue({ sets, changer, pieces, fermer, accueil }) {
       </label>
       <Choix
         titre="Marque"
-        options={[['', 'Toutes'], ...MARQUES.map((m) => [m, m])]}
+        options={[['', 'Toutes'], ...MARQUES.map((m): [string, string] => [m, m])]}
         v={b}
         set={(x) => {
           setB(x);
@@ -155,7 +179,7 @@ export function Catalogue({ sets, changer, pieces, fermer, accueil }) {
   );
 }
 
-export default function Extensions({ sets, changer, pieces }) {
+export default function Extensions({ sets, changer, pieces }: Props) {
   const [ouvert, setOuvert] = useState(false),
     miens = PRODUITS.filter((t) => +sets[t.id] > 0);
   return (

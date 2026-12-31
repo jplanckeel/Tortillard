@@ -1,6 +1,7 @@
+import type { Vue } from './App.tsx';
 import { Portrait } from './Trains.tsx';
 
-const Ic = ({ d, plein }) => (
+const Ic = ({ d, plein }: { d: string; plein?: boolean }) => (
   <svg
     width="22"
     height="22"
@@ -16,7 +17,7 @@ const Ic = ({ d, plein }) => (
   </svg>
 );
 // Télécommande des trains qui roulent : choix du train, sens de marche, phares, klaxon et musique.
-export default function Telecommande({ v }) {
+export default function Telecommande({ v }: { v: Vue['trains'] }) {
   const { t } = v;
   return (
     <div className="tel">
@@ -56,11 +57,13 @@ export default function Telecommande({ v }) {
             )}
           </div>
           <div className="tel-s" role="group" aria-label="Sens de marche">
-            {[
-              [-1, 'Arrière', 'M14 5l-8 7 8 7z'],
-              [0, 'Arrêt', 'M7 7h10v10H7z'],
-              [1, 'Avant', 'M10 5l8 7-8 7z'],
-            ].map(([s, n, d]) => (
+            {(
+              [
+                [-1, 'Arrière', 'M14 5l-8 7 8 7z'],
+                [0, 'Arrêt', 'M7 7h10v10H7z'],
+                [1, 'Avant', 'M10 5l8 7-8 7z'],
+              ] as [number, string, string][]
+            ).map(([s, n, d]) => (
               <button key={s} aria-pressed={v.sens === s} onClick={() => v.aller(s)}>
                 {s < 1 && <Ic d={d} plein />}
                 {n}

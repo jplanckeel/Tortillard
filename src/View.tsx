@@ -11,8 +11,14 @@ import Occasion from './Occasion.tsx';
 import Partage, { LienCasse } from './Partage.tsx';
 import Telecommande from './Telecommande.tsx';
 import Trains from './Trains.tsx';
+import type { Vue } from './App.tsx';
+import type { Saison as NomSaison } from './saisons.ts';
 
-const DESSINS_SAISON = {
+interface Props {
+  v: Vue;
+}
+
+const DESSINS_SAISON: Record<NomSaison, string> = {
   printemps:
     'M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M12 9.500c-3-3-2-6 0-6.500 2 .5 3 3.500 0 6.500M12 14.500c-3 3-2 6 0 6.500 2-.5 3-3.500 0-6.500M9.500 12c-3-3-6-2-6.500 0 .5 2 3.500 3 6.500 0M14.500 12c3-3 6-2 6.500 0-.5 2-3.500 3-6.500 0',
   ete: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19',
@@ -20,7 +26,7 @@ const DESSINS_SAISON = {
   hiver:
     'M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500M3 11l3.700-1.500L6 5.500M21 13l-3.700 1.500.7 4M3 13l3.700 1.500-.7 4M21 11l-3.700-1.500.7-4',
 };
-function Saison({ id, nom, changer }) {
+function Saison({ id, nom, changer }: { id: NomSaison; nom: string; changer: () => void }) {
   return (
     <button
       onClick={changer}
@@ -45,7 +51,7 @@ function Saison({ id, nom, changer }) {
   );
 }
 
-function Accueil({ v }) {
+function Accueil({ v }: Props) {
   // Bac vide : la pastille devient un bouton pour dire quels coffrets on a.
   const Pastille = v.choisir ? 'button' : 'div';
   return (
@@ -149,7 +155,7 @@ function Accueil({ v }) {
       <div className="ht">
         <h1
           data-titre
-          tabIndex="-1"
+          tabIndex={-1}
           style={{
             margin: '0',
             fontFamily: 'var(--titre)',
@@ -311,7 +317,7 @@ function Accueil({ v }) {
   );
 }
 
-function Detail({ v }) {
+function Detail({ v }: Props) {
   return (
     <section
       aria-label="Détail du circuit"
@@ -422,7 +428,7 @@ function Detail({ v }) {
         >
           <h2
             data-titre
-            tabIndex="-1"
+            tabIndex={-1}
             style={{
               margin: '0',
               fontFamily: 'var(--titre)',
@@ -482,7 +488,7 @@ function Detail({ v }) {
           <>
             <div
               className="sc dl"
-              tabIndex="0"
+              tabIndex={0}
               role="group"
               aria-label="Pièces du circuit"
               style={{ gridTemplateColumns: `repeat(${v.cols}, minmax(0, 1fr))` }}
@@ -600,7 +606,7 @@ function Detail({ v }) {
   );
 }
 
-function Montage({ v }) {
+function Montage({ v }: Props) {
   return (
     <section
       aria-label="Montage guidé"
@@ -696,7 +702,7 @@ function Montage({ v }) {
             </div>
             <h2
               data-titre
-              tabIndex="-1"
+              tabIndex={-1}
               style={{ fontSize: '19px', fontWeight: '800', lineHeight: '1.15', margin: '4px 0 0' }}
             >
               {v.st.n}
@@ -755,7 +761,7 @@ function Montage({ v }) {
   );
 }
 
-function Jeu({ v }) {
+function Jeu({ v }: Props) {
   return (
     <section
       aria-label="Faire rouler le train"
@@ -772,7 +778,7 @@ function Jeu({ v }) {
       <div className="ej">
         <h2
           data-titre
-          tabIndex="-1"
+          tabIndex={-1}
           style={{
             margin: '6px 0 0',
             fontFamily: 'var(--titre)',
@@ -830,7 +836,7 @@ function Jeu({ v }) {
   );
 }
 
-function Bac({ v }) {
+function Bac({ v }: Props) {
   return (
     <section
       aria-label="Mon bac"
@@ -844,7 +850,7 @@ function Bac({ v }) {
       }}
     >
       <div className="b1">
-        <h2 data-titre tabIndex="-1" style={{ margin: '0', fontSize: '18px', fontWeight: '800' }}>
+        <h2 data-titre tabIndex={-1} style={{ margin: '0', fontSize: '18px', fontWeight: '800' }}>
           Mon bac
         </h2>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '12px', marginTop: '4px' }}>
@@ -974,7 +980,7 @@ function Bac({ v }) {
   );
 }
 
-function Navigation({ v }) {
+function Navigation({ v }: Props) {
   return (
     <nav
       aria-label="Navigation"
@@ -1037,7 +1043,7 @@ function Navigation({ v }) {
   );
 }
 
-function Ouverture({ v }) {
+function Ouverture({ v }: Props) {
   return (
     <section
       aria-label="Accueil"
@@ -1195,7 +1201,7 @@ function Ouverture({ v }) {
   );
 }
 
-export default function View({ v }) {
+export default function View({ v }: Props) {
   return (
     <main
       className="tt"
@@ -1252,7 +1258,7 @@ export default function View({ v }) {
         {v.annonce}
       </p>
       {v.atelier && <Atelier v={v.atelier} />}
-      {v.print && <Impression v={v} />}
+      {v.print && <Impression v={v} print={v.print} />}
       {v.galerie && <Galerie v={v.galerie} />}
       {v.invention && <Invention v={v.invention} />}
       {v.partage && <Partage {...v.partage} />}

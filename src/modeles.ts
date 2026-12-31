@@ -1,11 +1,23 @@
 // Modèles de trains, dessinés d'après les photos des vrais jouets. Le repère est décrit dans volumes.ts.
 import { INK, RED, YEL } from '../shared/data.ts';
 import { mix } from '../shared/geometry.ts';
-import { ENGINS, WAGONS_PHOTO } from './vehicules.ts';
+import type { Point, Train, XYZ } from '../shared/types.ts';
+import { ENGINS, WAGONS_PHOTO, type Wagon } from './vehicules.ts';
 import { CLAIR, F, GRIS, NOIR, OR, R, T, VITRE, attache, mel, rond, roues, voiture } from './volumes.ts';
+import type { Bloc, Voiture } from './volumes.ts';
+
+// Voiture placée dans son train : `o` est la distance entre le nez du train et son milieu.
+export type Attelee = Voiture & { o: number };
+// Ce qui suffit pour dessiner un train.
+export type Dessinable = Partial<Train> & Pick<Train, 'f'>;
+// Aplat à peindre : sommets projetés et couleur.
+export interface Aplat {
+  s: Point[];
+  c: string;
+}
 
 // Tramway LUPILU : caisse verte à filets dorés, vitres sombres, toit rouge débordant.
-const tramway = (c1, c2, ouvert) => {
+const tramway = (c1: string, c2: string, ouvert: number) => {
   const fonce = mel(c1, INK, 0.45),
     f = [
       { p: R(-40, 40, 20, 21.2), c: OR },
@@ -15,11 +27,11 @@ const tramway = (c1, c2, ouvert) => {
       { p: R(30, 39, 14, 19), c: OR },
       { p: R(31, 38, 15, 18), c: c1 },
     ],
-    vit = (a, b) => [
+    vit = (a: number, b: number) => [
       { p: R(a, b, 26.5, 38.5), c: VITRE },
       { p: R(a + 1, b - 1, 33, 37.6), c: '#6B7683' },
     ],
-    bout = (s) =>
+    bout = (s: number) =>
       [
         [-14, -5.5],
         [-4.5, 4.5],
@@ -91,10 +103,10 @@ const tramway = (c1, c2, ouvert) => {
 };
 
 // Train jaune de la gare LUPILU : nez incliné souriant, filet bleu, portes grises, toit orange translucide.
-const navette = (c1, c2, nez) => {
+const navette = (c1: string, c2: string, nez: number) => {
   const creux = mel(c1, INK, 0.22),
     // Point de la face inclinée du nez à la hauteur z.
-    u = (z) => 43.2 - ((z - 24) * 12) / 19;
+    u = (z: number) => 43.2 - ((z - 24) * 12) / 19;
   return voiture(
     88,
     attache(43),
@@ -191,7 +203,7 @@ const navette = (c1, c2, nez) => {
 };
 
 // Train bleu WOOD N PLAY : bloc de bois au nez arrondi, bandeau blanc et petites vitres.
-const rapide = (c1, c2, nez) =>
+const rapide = (c1: string, c2: string, nez: number) =>
   voiture(88, attache(42), roues([-20, 20], 9.5), {
     p: nez
       ? [
@@ -241,7 +253,7 @@ const rapide = (c1, c2, nez) =>
   });
 
 // Locomotive rouge du Chantier : diesel à capot, bande de sécurité, trois essieux gris.
-const diesel = (c1, c2) =>
+const diesel = (c1: string, c2: string) =>
   voiture(
     82,
     attache(41),
@@ -323,7 +335,7 @@ const diesel = (c1, c2) =>
       n: 5,
     })),
   );
-const plateau = (c1) =>
+const plateau = (c1: string) =>
   voiture(
     108,
     attache(52),
@@ -347,7 +359,7 @@ const plateau = (c1) =>
   );
 
 // Camion-benne sur rails du Chantier, et son wagon basculant.
-const camion = (c1, c2) =>
+const camion = (c1: string, c2: string) =>
   voiture(
     84,
     attache(41),
@@ -407,7 +419,7 @@ const camion = (c1, c2) =>
       ],
     },
   );
-const benne = (c2) =>
+const benne = (c2: string) =>
   voiture(
     80,
     attache(39),
@@ -431,7 +443,7 @@ const benne = (c2) =>
   );
 
 // Locomotive à vapeur classique des coffrets en bois.
-const vapeur = (c1, c2) =>
+const vapeur = (c1: string, c2: string) =>
   voiture(
     84,
     attache(41),
@@ -480,7 +492,7 @@ const vapeur = (c1, c2) =>
     { p: R(22, 30, 41, 54), w: 4, c: NOIR, n: 3 },
     { p: R(20, 32, 54, 58), w: 6, c: c2, n: 4 },
   );
-const wagon = (c1, c2, voyageurs) =>
+const wagon = (c1: string, c2: string, voyageurs: number) =>
   voyageurs
     ? voiture(
         80,
@@ -519,7 +531,7 @@ const wagon = (c1, c2, voyageurs) =>
         })),
       );
 
-export const FORMES = {
+export const FORMES: Record<string, string> = {
   vapeur: 'Locomotive à vapeur',
   diesel: 'Locomotive diesel',
   navette: 'Train de voyageurs',
@@ -527,13 +539,13 @@ export const FORMES = {
   tramway: 'Tramway ancien',
   camion: 'Camion sur rails',
 };
-const DOS = (v) => ({ ...v, r: 1 });
-const suite = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-const deuxNez = (f) => (a, b, n) => [
-  f(a, b, 1),
-  ...suite(n, (i) => (i === n - 1 ? DOS(f(a, b, 1)) : f(a, b, 0))),
-];
-const RAMES = {
+const DOS = (v: Voiture): Voiture => ({ ...v, r: 1 });
+const suite = <T>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_, i) => f(i));
+type Rame = (c1: string, c2: string, wagons: number) => Voiture[];
+const deuxNez =
+  (f: (c1: string, c2: string, nez: number) => Voiture): Rame =>
+  (a, b, n) => [f(a, b, 1), ...suite(n, (i) => (i === n - 1 ? DOS(f(a, b, 1)) : f(a, b, 0)))];
+const RAMES: Record<string, Rame> = {
   tramway: (a, b, n) => [tramway(a, b, 0), ...suite(n, () => tramway(a, b, 1))],
   navette: deuxNez(navette),
   rapide: deuxNez(rapide),
@@ -542,7 +554,7 @@ const RAMES = {
   vapeur: (a, b, n) => [vapeur(a, b), ...suite(n, (i) => (i % 2 ? wagon(a, b, 1) : wagon(b, a, 0)))],
 };
 // Wagons au choix derrière n'importe quel modèle aimanté. Sans choix, chaque train garde les siens.
-export const WAGONS = {
+export const WAGONS: Record<string, Wagon> = {
   bois: ['Marchandises', (a, b) => wagon(b, a, 0)],
   voyageurs: ['Voyageurs', (a, b) => wagon(a, b, 1)],
   benne: ['Benne', () => benne('#FFCB1F')],
@@ -550,10 +562,10 @@ export const WAGONS = {
   ...WAGONS_PHOTO,
 };
 // Voitures d'un train, de la tête à la queue. `o` = distance entre le nez du train et le milieu de la voiture.
-export function rame(t) {
+export function rame(t: Dessinable): Attelee[] {
   const [a, b, n] = [t.c1 || RED, t.c2 || YEL, Math.max(0, Math.min(4, t.w || 0))],
     e = ENGINS[t.f],
-    w = WAGONS[t.wag]?.[1] || (e && !RAMES[t.f] && WAGONS.bois[1]),
+    w = WAGONS[t.wag!]?.[1] || (e && !RAMES[t.f] && WAGONS.bois[1]),
     l = !w
       ? (RAMES[t.f] || RAMES.vapeur)(a, b, n)
       : [e ? e(a, b) : RAMES[t.f in RAMES ? t.f : 'vapeur'](a, b, 0)[0], ...suite(n, (i) => w(a, b, i))];
@@ -564,25 +576,29 @@ export function rame(t) {
     return q;
   });
 }
-export const longueur = (voitures) => {
+export const longueur = (voitures: Attelee[]) => {
   const d = voitures[voitures.length - 1];
   return d.o + d.l / 2;
 };
 
 const LUM = [-0.42, -0.5, 0.76],
-  tons = new Map();
-const ton = (c, k) => {
+  tons = new Map<string, string>();
+const ton = (c: string, k: number) => {
   const q = Math.round(k * 12),
     id = c + q;
   if (!tons.has(id)) tons.set(id, q >= 0 ? mix(c, '#ffffff', q / 12) : mix(c, INK, -q / 12));
-  return tons.get(id);
+  return tons.get(id)!;
 };
 // Aplats à peindre, du fond vers l'avant. `monde` place un point de la voiture, `P` le projette en [x, y, profondeur].
-export function facettes(v, monde, P) {
-  const out = [],
-    pt = v.r ? (u, w, z) => monde(-u, -w, z) : monde;
-  const face = (pts, c, motif) => {
-    const m = pts.map((q) => pt(...q)),
+export function facettes(
+  v: Voiture,
+  monde: (u: number, v: number, z: number) => Point,
+  P: (p: Point) => Point,
+): Aplat[] {
+  const out: Aplat[] = [],
+    pt: typeof monde = v.r ? (u, w, z) => monde(-u, -w, z) : monde;
+  const face = (pts: Point[], c: string, motif?: number) => {
+    const m = pts.map((q) => pt(...(q as XYZ))),
       s = m.map((q) => P(q));
     let a = 0;
     s.forEach((q, i) => {
@@ -601,14 +617,15 @@ export function facettes(v, monde, P) {
     return true;
   };
   const devant = P(pt(0, -1, 0))[2] < P(pt(0, 1, 0))[2] ? -1 : 1,
-    couche = (q) => (q.v && Math.sign(q.v) !== devant ? -1 : q.n);
-  const vols = v.v.map((q) => {
+    couche = (q: Bloc) => (q.v && Math.sign(q.v) !== devant ? -1 : q.n);
+  const vols = v.v.map((q): [Bloc, number] => {
     const m = q.p.reduce((a, b) => a + b[0], 0) / q.p.length;
     return [q, P(pt(m, 0, 0))[2]];
   });
   vols.sort((a, b) => couche(a[0]) - couche(b[0]) || b[1] - a[1]);
   vols.forEach(([q]) => {
-    const w = typeof q.w === 'function' ? q.w : () => q.w,
+    const larg = q.w,
+      w = typeof larg === 'function' ? larg : () => larg,
       e = q.v || 0,
       N = q.p.length;
     q.p.forEach((a, i) => {
@@ -625,7 +642,7 @@ export function facettes(v, monde, P) {
     });
     [-1, 1].forEach((s) => {
       // `m` : milieu d'un texte, retourné sur le flanc gauche pour se lire des deux côtés.
-      const cote = (p, m) => {
+      const cote = (p: Point[], m?: number) => {
         const l = p.map(([u, z]) => [s > 0 && m != null ? 2 * m - u : u, e + s * w(z), z]);
         return s < 0 || m != null ? l : l.reverse();
       };
@@ -636,14 +653,14 @@ export function facettes(v, monde, P) {
   return out;
 }
 // Portrait fixe de trois quarts : aplats et cadre pour un SVG.
-export function portrait(t) {
+export function portrait(t: Dessinable) {
   const l = rame(t),
     L = longueur(l),
     a = -24 * (Math.PI / 180),
     [C, S] = [Math.cos(a), Math.sin(a)],
     [sp, cp] = [Math.sin(0.36), Math.cos(0.36)],
-    P = ([x, y, z]) => [x * C - y * S, -(x * S + y * C) * sp - z * cp, x * S + y * C],
-    faces = [];
+    P = ([x, y, z]: Point) => [x * C - y * S, -(x * S + y * C) * sp - z * cp, x * S + y * C],
+    faces: Aplat[] = [];
   [...l].reverse().forEach((v) => faces.push(...facettes(v, (u, w, z) => [L / 2 - v.o + u, w, z], P)));
   const xs = faces.flatMap((f) => f.s.map((q) => q[0])),
     ys = faces.flatMap((f) => f.s.map((q) => q[1])),
@@ -652,4 +669,4 @@ export function portrait(t) {
 }
 
 // Les phares existent sur les trains à piles ou télécommandés. `feux` permet de corriger pour un modèle précis.
-export const aDesFeux = (t) => t.feux ?? t.pow !== 'push';
+export const aDesFeux = (t: Pick<Train, 'feux' | 'pow'>) => t.feux ?? t.pow !== 'push';

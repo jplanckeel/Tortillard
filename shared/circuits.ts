@@ -1,12 +1,15 @@
 // Les 35 circuits ajoutés aux 10 premiers. L'écriture des rails est expliquée dans voie.ts.
 // `acc` : [accessoire, rang du rail dans la suite à partir de 0, côté (1 gauche, -1 droite)].
 // `eau` : rang du rail sous lequel coule le ruisseau.
+import type { CircuitSource, Mission, Voie } from './types.ts';
 import { voie } from './voie.ts';
+
+// Couleurs d'un circuit : [fond, texte, tapis, bord du tapis, train].
+export type Teinte = [bg: string, fg: string, rug: string, rug2: string, loco: string];
 
 const [INK, RED, YEL, PINK, BLUE] = ['#2A1036', '#FF4A2B', '#FFD02E', '#FFC2E2', '#2F3CFF'],
   [CIEL, VERT, MAUVE, CORAIL] = ['#8FD3FF', '#4CCB83', '#C9B2FF', '#FF7A59'],
-  // [fond, texte, tapis, bord du tapis, train]
-  TEINTES = {
+  TEINTES: Record<string, Teinte> = {
     jaune: [YEL, INK, BLUE, '#1F2ACB', RED],
     rose: [PINK, INK, '#23A566', '#1B8D55', BLUE],
     bleu: [BLUE, '#ffffff', PINK, '#F79CCB', RED],
@@ -17,14 +20,24 @@ const [INK, RED, YEL, PINK, BLUE] = ['#2A1036', '#FF4A2B', '#FFD02E', '#FFC2E2',
     corail: [CORAIL, INK, INK, '#43205A', YEL],
   };
 export const TONS = TEINTES;
-const circuit = (id, title, age, ton, seq, plus = {}) => {
+type Plus = Partial<Omit<CircuitSource, 'seq' | 'side' | 'sides'>> & {
+  sides?: (Omit<Voie, 'seq'> & { seq: string })[];
+};
+const circuit = (
+  id: string,
+  title: string,
+  age: number,
+  ton: string,
+  seq: string,
+  plus: Plus = {},
+): CircuitSource => {
   const [bg, fg, rug, rug2, loco] = TEINTES[ton],
     sides = (plus.sides || []).map((v) => ({ ...v, seq: voie(v.seq) }));
   return { id, title, age: `dès ${age} ans`, bg, fg, rug, rug2, loco, ...plus, seq: voie(seq), sides };
 };
 
 // Une moitié qui tourne de 180° posée deux fois se referme toujours exactement.
-const deux = (s) => s + ' ' + s;
+const deux = (s: string) => s + ' ' + s;
 
 export const SUITE = [
   // Faciles : petites boucles, peu de rails.
@@ -160,7 +173,7 @@ export const SUITE = [
   ),
 ];
 // Trois missions par circuit : 2-3 ans, 4-5 ans, 6 ans et plus.
-export const MISSIONS_SUITE = {
+export const MISSIONS_SUITE: Record<string, Mission[]> = {
   manege: [
     ['En voiture !', 'Fais monter un doudou sur le wagon et offre-lui trois tours de manège.'],
     ['Le bon arrêt', 'Arrête le train pile devant celui qui lève la main.'],

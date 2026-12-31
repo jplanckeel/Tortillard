@@ -1,7 +1,29 @@
 // Décors vivants : canards, véhicules, maisons, moulins, bonshommes, météo. Chaque fonction reçoit la scène `S`.
 import { BLUE, INK, PINK, RED, YEL } from '../shared/data.ts';
 import { circ, mix } from '../shared/geometry.ts';
-import { TEINTES } from './saisons.ts';
+import type { Point, XYZ } from '../shared/types.ts';
+import type { Bonhomme, Decor, Maison, Pompe, Route } from './decor.ts';
+import type { Objet, Scene } from './scene.ts';
+import { TEINTES, type Saison } from './saisons.ts';
+
+// Repère posé au sol : u vers l'avant, v vers la gauche, z vers le haut.
+type Monde = (u: number, v: number, z?: number) => XYZ;
+type Boite = [
+  u0: number,
+  u1: number,
+  v0: number,
+  v1: number,
+  z0: number,
+  z1: number,
+  couleur: string,
+  resserrement?: number,
+];
+type Boule = [p: Point, rayon: number, couleur: string];
+interface Vehicule {
+  b: Boite[];
+  r: [u: number, rayon: number][];
+  boules?: [u: number, v: number, z: number, rayon: number, couleur: string][];
+}
 
 const CIEL = '#8FD3FF',
   BOIS = '#F0C48C',
@@ -9,16 +31,16 @@ const CIEL = '#8FD3FF',
   TAU = Math.PI * 2;
 
 // Couleur n° `i` de la liste, sans celle du tapis pour rester visible.
-const choisir = (S, l, i) => {
+const choisir = (S: Scene, l: string[], i: number) => {
   const o = l.filter((c) => c !== S.c.rug);
   return o[i % o.length];
 };
 // Repère posé au sol, tourné de `h`.
-const poser = (x, y, h) => {
+const poser = (x: number, y: number, h: number): Monde => {
   const [C, D] = [Math.cos(h), Math.sin(h)];
   return (u, v, z = 0) => [x + u * C - v * D, y + u * D + v * C, z];
 };
-const boule = (S, p, r, c) => {
+const boule = (S: Scene, p: Point, r: number, c: string) => {
   const q = S.P(p),
     x = S.x;
   x.fillStyle = c;
@@ -27,7 +49,7 @@ const boule = (S, p, r, c) => {
   x.fill();
 };
 // Face plane dans l'espace, peinte seulement si elle est tournée vers nous.
-const face = (S, pts, c, toujours) => {
+const face = (S: Scene, pts: Point[], c: string, toujours?: number) => {
   const q = pts.map((p) => S.P(p)),
     x = S.x;
   let ar = 0;
@@ -43,21 +65,21 @@ const face = (S, pts, c, toujours) => {
   x.fill();
   return true;
 };
-const boite = (S, W, [u0, u1, v0, v1, z0, z1, c, k = 1]) => {
+const boite = (S: Scene, W: Monde, [u0, u1, v0, v1, z0, z1, c, k = 1]: Boite) => {
   const pts = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)],
     m = W((u0 + u1) / 2, (v0 + v1) / 2),
     up = k === 1 ? pts : pts.map((p) => [m[0] + (p[0] - m[0]) * k, m[1] + (p[1] - m[1]) * k, 0]);
   S.ext(pts, z0, z1, c, mix(c, '#ffffff', 0.25), up);
 };
 // Couche de neige sur un toit, plus ou moins opaque selon l'épaisseur du moment.
-const couche = (S, f) => {
+const couche = (S: Scene, f: () => void) => {
   if (!S.toits) return;
   const a = S.x.globalAlpha;
   S.x.globalAlpha = a * Math.min(1, S.toits * 1.15);
   f();
   S.x.globalAlpha = a;
 };
-const ombre = (S, x, y, r) => {
+const ombre = (S: Scene, x: number, y: number, r: number) => {
   const g = S.P([x + r * 0.35, y - r * 0.35, 0]);
   S.x.fillStyle = 'rgba(42,16,54,.2)';
   S.x.beginPath();
@@ -67,7 +89,7 @@ const ombre = (S, x, y, r) => {
 
 // --- Au sol : eau, route, fleurs, feuilles tombées ---
 
-export function sol(S, d, now) {
+export function sol(S: Scene, d: Decor, now: number) {
   const x = S.x,
     K = S.k,
     T = TEINTES[S.saison],
@@ -75,8 +97,8 @@ export function sol(S, d, now) {
     t = S.rm.matches ? 0 : now / 1000;
   d.routes.forEach((r) => {
     const [a, b] = [S.P(r.W(-r.L / 2, 0)), S.P(r.W(r.L / 2, 0))];
-    const bande = (l, c) => {
-      const pts = [];
+    const bande = (l: number, c: string) => {
+      const pts: Point[] = [];
       for (let i = 0; i <= 24; i++) {
         const e = (i / 24) * TAU - Math.PI / 2;
         pts.push(r.W((i < 12.5 ? 1 : -1) * (r.L / 2) + Math.cos(e) * l, Math.sin(e) * l));
@@ -97,7 +119,7 @@ export function sol(S, d, now) {
   });
   d.eaux.forEach((e) => {
     if (e.neuve) {
-      const bord = (k) =>
+      const bord = (k: number) =>
         Array.from({ length: 36 }, (_, i) => {
           const a = (i / 36) * TAU,
             r = e.r * k * (1 + 0.06 * Math.sin(a * 3 + e.ph) + 0.03 * Math.sin(a * 5 - e.ph));
@@ -179,12 +201,12 @@ export function sol(S, d, now) {
 
 // --- Canards : ils nagent en rond, et patinent quand la mare est gelée ---
 
-function canard(S, x, y, h, k, petit, t) {
+function canard(S: Scene, x: number, y: number, h: number, k: number, petit: boolean, t: number): Objet {
   const gel = S.saison === 'hiver',
     W = poser(x, y, h),
     e = petit ? 0.62 : 1.15,
     b = Math.sin(t * 3 + k * 2) * (gel ? 0 : 1.2),
-    p = (u, v, z) => W(u * e, v * e, z * e + b),
+    p = (u: number, v: number, z: number) => W(u * e, v * e, z * e + b),
     corps = petit ? '#FFE27A' : ['#FFFFFF', '#FFD02E', '#FFFFFF'][k % 3],
     plis = petit ? '#F2C43A' : ['#D9D5E2', '#E9AE12', '#D9D5E2'][k % 3];
   const picore = !gel && !petit && Math.sin(t * 0.5 + k * 2.4) > 0.93 ? 12 : 0;
@@ -199,13 +221,13 @@ function canard(S, x, y, h, k, petit, t) {
       c.beginPath();
       c.ellipse(g[0], g[1], 25 * e * S.k.s, 25 * e * S.k.s * S.k.sp, 0, 0, 7);
       c.fill();
-      const tete = [
+      const tete: Boule[] = [
           [p(23 - picore * 0.2, 0, 29 - picore), 4.6, '#FF8A2B'],
           [p(13, 0, 31 - picore), 9.5, corps],
           [p(17.5, 6.5, 34 - picore), 1.9, INK],
           [p(17.5, -6.5, 34 - picore), 1.9, INK],
         ],
-        peindre = (l) => l.forEach(([q, r, col]) => boule(S, q, r * e, col)),
+        peindre = (l: Boule[]) => l.forEach(([q, r, col]) => boule(S, q, r * e, col)),
         visage = () => {
           if (gel) peindre([[p(10, 0, 21), 7.8, petit ? BLUE : RED]]);
           peindre(tete.sort((a, b) => S.P(b[0])[2] - S.P(a[0])[2]));
@@ -224,7 +246,7 @@ function canard(S, x, y, h, k, petit, t) {
     },
   };
 }
-function canards(S, d, items, t) {
+function canards(S: Scene, d: Decor, items: Objet[], t: number) {
   d.eaux.forEach((m, j) => {
     const gel = S.saison === 'hiver',
       n = m.r > 95 ? 3 : 2,
@@ -232,17 +254,18 @@ function canards(S, d, items, t) {
       sens = j % 2 ? -1 : 1,
       w = (gel ? 0.55 : 0.24) * sens;
     for (let i = 0; i < n; i++) {
-      const place = (a) => {
+      const place = (a: number): XYZ => {
         const r = m.r * (0.52 + 0.1 * Math.sin(a * 2 + i)),
           b = a + (i * TAU) / n;
         return [m.x + r * Math.cos(b), m.y + r * Math.sin(b), b + (sens * Math.PI) / 2];
       };
       // Une glissade tourne par à-coups, la nage est régulière.
       const a = t * w + (gel ? Math.sin(t * 1.1 + i) * 0.35 * sens : 0) + j;
-      items.push(canard(S, ...place(a), i, 0, t));
+      items.push(canard(S, ...place(a), i, false, t));
       if (i) continue;
       // Au printemps, trois canetons suivent le premier.
-      for (let k = 1; k <= suite; k++) items.push(canard(S, ...place(a - sens * (0.32 + k * 0.3)), k, 1, t));
+      for (let k = 1; k <= suite; k++)
+        items.push(canard(S, ...place(a - sens * (0.32 + k * 0.3)), k, true, t));
     }
   });
 }
@@ -250,11 +273,11 @@ function canards(S, d, items, t) {
 // --- Véhicules ---
 
 // Boîtes [u0, u1, v0, v1, z0, z1, couleur, resserrement], puis roues [u, rayon].
-const CABINE = (c) => [
+const CABINE = (c: string): Boite[] => [
   [12, 34, -14, 14, 7, 36, c],
   [15, 34.6, -12, 12, 22, 33, CIEL],
 ];
-const VEHICULES = {
+const VEHICULES: Record<string, (couleur: string, t: number) => Vehicule> = {
   voiture: (c) => ({
     b: [
       [-30, 30, -14, 14, 6, 19, c],
@@ -323,15 +346,14 @@ const VEHICULES = {
     boules: [[22, 0, 39, 4, Math.sin(t * 9) > 0 ? '#FFE98A' : RED]],
   }),
 };
-const FLOTTE = {
+const FLOTTE: Record<Saison, string[]> = {
   printemps: ['voiture', 'tracteur', 'camion'],
   ete: ['glacier', 'voiture', 'camion'],
   automne: ['tracteur', 'camion', 'voiture'],
   hiver: ['neige', 'voiture', 'camion'],
 };
-function vehicule(S, W0, type, couleur, t) {
+function vehicule(S: Scene, W: Monde, type: string, couleur: string, t: number): Objet {
   const { b, r, boules = [] } = VEHICULES[type](couleur, t),
-    W = (u, v, z) => W0(u, v, z),
     u0 = Math.min(...b.map((q) => q[0])),
     u1 = Math.max(...b.map((q) => q[1]));
   return {
@@ -344,12 +366,12 @@ function vehicule(S, W0, type, couleur, t) {
         x = S.x;
       ombre(S, m[0], m[1], 26);
       // Du plus loin au plus près ; à égalité de place, du bas vers le haut.
-      const prof = (q) => S.P(W((q[0] + q[1]) / 2, 0))[2],
-        porte = (p, q) => q[4] >= p[5] - 1 && q[0] < p[1] && q[1] > p[0],
-        dedans = (p, q) => q[0] >= p[0] && q[4] > p[4] && q[5] < p[5],
+      const prof = (q: Boite) => S.P(W((q[0] + q[1]) / 2, 0))[2],
+        porte = (p: Boite, q: Boite) => q[4] >= p[5] - 1 && q[0] < p[1] && q[1] > p[0],
+        dedans = (p: Boite, q: Boite) => q[0] >= p[0] && q[4] > p[4] && q[5] < p[5],
         l = [...b].sort((p, q) => prof(q) - prof(p)),
-        fait = new Set(),
-        peindre = (q) => {
+        fait = new Set<Boite>(),
+        peindre = (q: Boite) => {
           if (fait.has(q)) return;
           fait.add(q);
           b.forEach((p) => p !== q && (porte(p, q) || dedans(p, q)) && peindre(p));
@@ -358,10 +380,11 @@ function vehicule(S, W0, type, couleur, t) {
       l.forEach(peindre);
       const s = S.P(W(0, 1))[2] < S.P(W(0, -1))[2] ? 1 : -1;
       r.forEach(([u, k]) => {
-        [
+        const cercles: [number, string][] = [
           [k, INK],
           [k * 0.45, '#D9D5E2'],
-        ].forEach(([e, c]) => {
+        ];
+        cercles.forEach(([e, c]) => {
           x.fillStyle = c;
           S.poly(
             Array.from({ length: 14 }, (_, i) =>
@@ -377,13 +400,13 @@ function vehicule(S, W0, type, couleur, t) {
   };
 }
 // Position sur la route : deux lignes droites et deux demi-tours. On roule à droite.
-export function surRoute(r, d) {
+export function surRoute(r: Pick<Route, 'L' | 'W' | 'h'>, d: number): XYZ {
   const e = 17,
     D = Math.PI * e,
     L = r.L,
     T = 2 * (L + D);
   d = ((d % T) + T) % T;
-  let u, v, h;
+  let u: number, v: number, h: number;
   if (d < L) [u, v, h] = [d - L / 2, -e, 0];
   else if (d < L + D) {
     const a = (d - L) / e;
@@ -395,7 +418,7 @@ export function surRoute(r, d) {
   }
   return [...r.W(u, v), r.h + h];
 }
-function vehicules(S, d, items, t) {
+function vehicules(S: Scene, d: Decor, items: Objet[], t: number) {
   d.routes.forEach((r, j) => {
     const T = 2 * (r.L + Math.PI * 17),
       n = r.L > 280 ? 2 : 1;
@@ -418,14 +441,15 @@ function vehicules(S, d, items, t) {
 
 const MURS = ['#FFFFFF', YEL, PINK, CIEL, '#FFE9C9'],
   TOITS = [RED, BLUE, '#54306A', '#E8894B', '#23A566'];
-function maison(S, m) {
+function maison(S: Scene, m: Maison): Objet {
   const W = poser(m.x, m.y, m.h),
     mur = MURS[m.c % 5],
     lum = S.saison === 'hiver' || S.saison === 'automne' ? '#FFD02E' : CIEL,
     vitre = mur === lum ? '#FFFFFF' : lum;
-  const carre = (u0, u1, z0, z1, v, c) =>
+  const carre = (u0: number, u1: number, z0: number, z1: number, v: number, c: string) =>
       face(S, [W(u0, v, z0), W(u1, v, z0), W(u1, v, z1), W(u0, v, z1)], c),
-    cote = (v0, v1, z0, z1, u, c) => face(S, [W(u, v0, z0), W(u, v1, z0), W(u, v1, z1), W(u, v0, z1)], c);
+    cote = (v0: number, v1: number, z0: number, z1: number, u: number, c: string) =>
+      face(S, [W(u, v0, z0), W(u, v1, z0), W(u, v1, z1), W(u, v0, z1)], c);
   return {
     pts: [W(-46, -36), W(46, -36), W(46, 36), W(-46, 36)],
     z0: 0,
@@ -444,7 +468,7 @@ function maison(S, m) {
     },
   };
 }
-function moulin(S, m, a) {
+function moulin(S: Scene, m: Maison, a: number): Objet {
   const W = poser(m.x, m.y, m.h),
     toit = choisir(S, [RED, BLUE], 0),
     toile = m.c % 2 ? YEL : '#FFFFFF';
@@ -452,7 +476,8 @@ function moulin(S, m, a) {
     const x = S.x;
     for (let k = 0; k < 4; k++) {
       const b = a + (k * Math.PI) / 2,
-        p = (r, o) => W(Math.cos(b) * r - Math.sin(b) * o, -30, 88 + Math.sin(b) * r + Math.cos(b) * o);
+        p = (r: number, o: number) =>
+          W(Math.cos(b) * r - Math.sin(b) * o, -30, 88 + Math.sin(b) * r + Math.cos(b) * o);
       face(S, [p(12, 0), p(52, 0), p(52, 15), p(12, 13)], toile, 1);
       x.strokeStyle = ECORCE;
       x.lineWidth = 3.4 * S.k.s;
@@ -469,7 +494,7 @@ function moulin(S, m, a) {
       const dev = S.P(W(0, -30))[2] < S.P(W(0, 0))[2];
       ombre(S, m.x, m.y, 40);
       if (!dev) ailes();
-      const c = (r) => circ(m.x, m.y, r, 8);
+      const c = (r: number) => circ(m.x, m.y, r, 8);
       S.ext(c(32), 0, 78, '#FFE9C9', '#FFE9C9', c(22));
       face(S, [W(-8, -29.6, 0), W(8, -29.6, 0), W(8, -27, 26), W(-8, -27, 26)], RED);
       S.ext(c(27), 78, 110, toit, mix(toit, '#ffffff', 0.25), c(7));
@@ -480,32 +505,33 @@ function moulin(S, m, a) {
 }
 
 // Station essence en bois : socle brut, deux pompes bleues, toit rouge. Cotes estimées sur photo.
-function essence(S, m) {
+function essence(S: Scene, m: Pompe): Objet {
   const W = poser(m.x, m.y, m.h);
-  const plan = (s, u0, u1, z0, z1, c) => {
+  const plan = (s: number, u0: number, u1: number, z0: number, z1: number, c: string) => {
     const p = [W(u0, 9.3 * s, z0), W(u1, 9.3 * s, z0), W(u1, 9.3 * s, z1), W(u0, 9.3 * s, z1)];
     face(S, s < 0 ? p : p.reverse(), c);
   };
-  const poteau = (u) => () => boite(S, W, [u - 4, u + 4, -4, 4, 9, 64, '#DDB083']);
-  const pompe = (u, n) => () => {
+  const poteau = (u: number) => () => boite(S, W, [u - 4, u + 4, -4, 4, 9, 64, '#DDB083']);
+  const pompe = (u: number, n: number) => () => {
     boite(S, W, [u - 11, u + 11, -9, 9, 9, 50, '#1F5FAE']);
     [-1, 1].forEach((s) => {
       // `a` et `b` comptent vers la droite de celui qui regarde la pompe.
-      const r = (a, b, z0, z1, c) =>
+      const r = (a: number, b: number, z0: number, z1: number, c: string) =>
         s < 0 ? plan(s, u + a, u + b, z0, z1, c) : plan(s, u - b, u - a, z0, z1, c);
       r(-9, 9, 33, 48, '#FFFFFF');
       r(-8, -1, 42, 47, '#E2402F');
       r(-1, 8, 42, 47, YEL);
-      (n > 1
-        ? [
-            [-6, -3, 46, 46.6],
-            [-3.6, -3, 44.5, 46.6],
-            [-6, -3, 44.2, 44.8],
-            [-6, -5.4, 42.6, 44.8],
-            [-6, -3, 42.6, 43.2],
-          ]
-        : [[-5, -4, 42.6, 46.6]]
-      ).forEach((q) => r(...q, '#FFFFFF'));
+      const chiffre: [number, number, number, number][] =
+        n > 1
+          ? [
+              [-6, -3, 46, 46.6],
+              [-3.6, -3, 44.5, 46.6],
+              [-6, -3, 44.2, 44.8],
+              [-6, -5.4, 42.6, 44.8],
+              [-6, -3, 42.6, 43.2],
+            ]
+          : [[-5, -4, 42.6, 46.6]];
+      chiffre.forEach((q) => r(...q, '#FFFFFF'));
       [-7, -3.6, -0.2, 3.2].forEach((a) => r(a, a + 2.6, 35, 40.5, INK));
       r(3, 8.5, 26, 31, YEL);
       r(-4, 1, 17, 28, '#FFFFFF');
@@ -521,25 +547,25 @@ function essence(S, m) {
     f: () => {
       ombre(S, m.x, m.y, 48);
       boite(S, W, [-50, 50, -27, 27, 0, 9, '#D3A574']);
-      [
+      const debout: [number, () => void][] = [
         [-36, poteau(-36)],
         [-14, pompe(-14, 1)],
         [14, pompe(14, 2)],
         [36, poteau(36)],
-      ]
-        .sort((a, b) => S.P(W(b[0], 0))[2] - S.P(W(a[0], 0))[2])
-        .forEach(([, f]) => f());
+      ];
+      debout.sort((a, b) => S.P(W(b[0], 0))[2] - S.P(W(a[0], 0))[2]).forEach(([, f]) => f());
       boite(S, W, [-48, 48, -26, 26, 64, 72, '#C9222E']);
       couche(S, () => boite(S, W, [-46, 46, -24.5, 24.5, 72, 76, '#F4F1FA']));
     },
   };
 }
 
+type Passage = (x: number, y: number) => boolean;
 // --- Bonshommes en bois, et le bonhomme de neige ---
 
 const HABITS = [RED, BLUE, YEL, '#4CCB83', PINK, '#FF8A2B', CIEL],
   PEAUX = ['#F6CFA0', '#C98F52', '#8A5428', '#FFE0BD'];
-function bonhomme(S, b, t, train) {
+function bonhomme(S: Scene, b: Bonhomme, t: number, train: Passage): Objet {
   const joie = train(b.x, b.y),
     calme = S.rm.matches ? 0 : 1,
     // Petite promenade, avec une pause à chaque bout. Le train qui passe arrête tout : on saute et on salue.
@@ -558,10 +584,10 @@ function bonhomme(S, b, t, train) {
     z1: 74,
     nu: 1,
     f: () => {
-      const c = (r, o = 0) => circ(x + o, y, r, 10),
+      const c = (r: number, o = 0) => circ(x + o, y, r, 10),
         cote = [S.k.cy, -S.k.sy]; // droite de l'écran
       ombre(S, x, y, 11);
-      const bras = (s) =>
+      const bras = (s: number) =>
         boule(
           S,
           [x + cote[0] * 12 * s + dx, y + cote[1] * 12 * s, z + (joie ? 42 + Math.sin(t * 14 + s) * 3 : 22)],
@@ -584,7 +610,7 @@ function bonhomme(S, b, t, train) {
     },
   };
 }
-function bonhommeDeNeige(S, b) {
+function bonhommeDeNeige(S: Scene, b: Bonhomme): Objet {
   return {
     nu: 1,
     pts: circ(b.x, b.y, 18, 8),
@@ -596,7 +622,7 @@ function bonhommeDeNeige(S, b) {
         W = poser(x, y, -Math.PI / 4),
         vu = S.P(W(1, 0))[2] < S.P(W(0, 0))[2];
       ombre(S, x, y, 18);
-      const deux = (z, r) => {
+      const deux = (z: number, r: number) => {
         boule(S, [x, y, z], r, '#C9D8EE');
         boule(S, [x - S.k.cy * r * 0.12, y + S.k.sy * r * 0.12, z + r * 0.12], r * 0.87, '#FFFFFF');
       };
@@ -618,7 +644,7 @@ function bonhommeDeNeige(S, b) {
 
 // --- Arbres ---
 
-export function arbre(S, [X, Y], i, t, v) {
+export function arbre(S: Scene, [X, Y]: Point, i: number, t: number, v: number): Objet {
   const r = 34 + (i % 3) * 8,
     T = TEINTES[S.saison],
     [sombre, clair] = T.feuilles[i % T.feuilles.length],
@@ -649,7 +675,7 @@ export function arbre(S, [X, Y], i, t, v) {
           [r * 0.76, 44, 80],
           [r * 0.55, 68, 104],
         ].forEach(([R, z0, z1], k) => {
-          const e = (q, m) => circ(X + D * m * S.k.cy, Y - D * m * S.k.sy, q, 12);
+          const e = (q: number, m: number) => circ(X + D * m * S.k.cy, Y - D * m * S.k.sy, q, 12);
           S.ext(e(R, k / 3), z0, z1, clair, clair, e(2, (k + 1) / 3));
           S.ext(
             e(R * 0.55, k / 3 + 0.15),
@@ -668,7 +694,7 @@ export function arbre(S, [X, Y], i, t, v) {
       x.moveTo(g[0], g[1]);
       x.quadraticCurveTo(h[0], (g[1] + h[1]) / 2, c[0], c[1]);
       x.stroke();
-      const rond = (dx, dy, k, col) => {
+      const rond = (dx: number, dy: number, k: number, col: string) => {
         x.fillStyle = col;
         x.beginPath();
         x.arc(c[0] + dx * r * s, c[1] + dy * r * s, k * r * s, 0, 7);
@@ -685,7 +711,7 @@ export function arbre(S, [X, Y], i, t, v) {
 }
 
 // Papillons, au printemps et en été, autour des arbres.
-function papillons(S, d, items, t) {
+function papillons(S: Scene, d: Decor, items: Objet[], t: number) {
   if (S.rm.matches || (S.saison !== 'printemps' && S.saison !== 'ete')) return;
   d.arbres.slice(0, 3).forEach(([X, Y], i) => {
     const a = t * 0.5 + i * 2,
@@ -716,7 +742,7 @@ function papillons(S, d, items, t) {
 }
 
 // Ajoute à `items` tout ce qui vit autour de la voie. `train(x, y)` dit si un train passe tout près.
-export function peupler(S, d, items, t, train) {
+export function peupler(S: Scene, d: Decor, items: Objet[], t: number, train: Passage) {
   canards(S, d, items, t);
   vehicules(S, d, items, t);
   d.pompes.forEach((m) => items.push(essence(S, m)));
@@ -727,9 +753,14 @@ export function peupler(S, d, items, t, train) {
   papillons(S, d, items, t);
 }
 
+// Flocons, pétales ou feuilles en l'air, tirés pour une saison et une taille d'écran.
+export type Vol = { x: number; y: number; k: number; p: number; c: string }[] & {
+  saison?: Saison;
+  n?: number;
+};
 // --- Météo, en coordonnées d'écran : neige, pétales, feuilles, traits de vent ---
 
-export function meteo(S, now, dt, v) {
+export function meteo(S: Scene, now: number, dt: number, v: number) {
   if (S.rm.matches) return;
   const x = S.x,
     s = S.saison,
@@ -746,15 +777,16 @@ export function meteo(S, now, dt, v) {
             : 0,
     );
   if (S.vole.saison !== s || S.vole.n !== n) {
-    S.vole = Array.from({ length: n }, (_, i) => ({
+    const vole: Vol = Array.from({ length: n }, (_, i) => ({
       x: Math.random() * W,
       y: Math.random() * H,
       k: 0.5 + Math.random() * 0.8,
       p: Math.random() * 6.3,
       c: T.vole[i % T.vole.length],
     }));
-    S.vole.saison = s;
-    S.vole.n = n;
+    vole.saison = s;
+    vole.n = n;
+    S.vole = vole;
   }
   const t = now / 1000;
   S.vole.forEach((q) => {

@@ -3,6 +3,21 @@
 // Un circuit a le même format que dans l'atelier : une liste de { t, s, b }.
 import { analyser, aiguillage, compter, terminer } from './atelier.ts';
 import { NAMES, RAD, RAY, dim } from './data.ts';
+import type { Code, Pose, Quantites, Rail } from './types.ts';
+
+export interface Demande {
+  stock: Quantites;
+  age?: number;
+  place?: number[] | null; // [longueur, largeur] en cm
+  avec?: Code[];
+  sauf?: string[]; // empreintes déjà proposées
+  combien?: number;
+}
+export interface Trouvaille {
+  m: Rail[];
+  sig: string;
+}
+type Essai = Rail & { haut?: boolean };
 
 // Nombre de rails visé pour chaque âge, dans l'ordre de l'écran : 2-3 ans, 4-5 ans, 6 ans et plus.
 const TAILLES = [
@@ -11,7 +26,7 @@ const TAILLES = [
   [18, 40],
 ];
 // Ces rails prennent la place d'un droit de même longueur : on cherche avec des droits, puis on échange.
-const JUMEAUX = { D: ['GA'], A: ['PN'], A1: ['P', 'PN1'] },
+const JUMEAUX: Record<Code, Code[]> = { D: ['GA'], A: ['PN'], A1: ['P', 'PN1'] },
   AIGUILLES = [
     ['L', 'M', 'A'],
     ['L1', 'M1', 'A'],
@@ -19,19 +34,19 @@ const JUMEAUX = { D: ['GA'], A: ['PN'], A1: ['P', 'PN1'] },
   ],
   DROITS = ['D', 'A', 'A1', 'A2'],
   COURBES = ['E', 'E1'];
-export const SOUHAITS = {
+export const SOUHAITS: Record<Code, [nom: string, possible: (st: Quantites) => boolean]> = {
   N: ['Un pont', (st) => st.N >= 2],
-  L: ['Un aiguillage', (st) => AIGUILLES.some(([a, b]) => st[a] && st[b])],
+  L: ['Un aiguillage', (st) => AIGUILLES.some(([a, b]) => !!(st[a] && st[b]))],
   GA: ['La gare', (st) => st.GA > 0],
   H: ['Un croisement', (st) => st.H > 0],
 };
-export const courbes = (st) => COURBES.reduce((a, k) => a + (st[k] || 0), 0);
+export const courbes = (st: Quantites) => COURBES.reduce((a, k) => a + (st[k] || 0), 0);
 
-const fois = (n, f) => Array.from({ length: n }, f);
-const signe = (p) => (RAY[p.t] ? p.s : 0);
-const total = (m) => m.reduce((a, p) => a + signe(p), 0);
+const fois = <T>(n: number, f: () => T) => Array.from({ length: n }, f);
+const signe = (p: Rail) => (RAY[p.t] ? p.s : 0);
+const total = (m: Rail[]) => m.reduce((a, p) => a + signe(p), 0);
 // Écart de fermeture, sans construire tout le circuit : la plupart des tirages s'arrêtent là.
-const chemin = (m) => {
+const chemin = (m: Rail[]) => {
   let x = 0,
     y = 0,
     h = 0;
@@ -45,16 +60,17 @@ const chemin = (m) => {
   }
   return { x, y, h };
 };
-const ecart = (m) => {
+const ecart = (m: Rail[]) => {
   const { x, y, h } = chemin(m);
   return h % 8 ? Infinity : Math.hypot(x, y);
 };
 
 // Même circuit lu depuis un autre rail, dans l'autre sens ou en miroir : même empreinte.
-const canon = (l) => {
-  const lectures = [l, l.toReversed().map(([t, s]) => [t, -s])].flatMap((q) => [
+type Mot = [t: Code, signe: number];
+const canon = (l: Mot[]) => {
+  const lectures = [l, l.toReversed().map(([t, s]): Mot => [t, -s])].flatMap((q) => [
     q,
-    q.map(([t, s]) => [t, -s]),
+    q.map(([t, s]): Mot => [t, -s]),
   ]);
   return lectures
     .flatMap((q) => {
@@ -63,18 +79,18 @@ const canon = (l) => {
     })
     .sort()[0];
 };
-export const empreinte = (m) => canon(m.map((p) => [p.t, signe(p)]));
+export const empreinte = (m: Rail[]) => canon(m.map((p) => [p.t, signe(p)]));
 // Allure générale, sans la longueur des droits : deux circuits d'une même allure se ressemblent à l'œil.
-const allure = (m) =>
+const allure = (m: Rail[]) =>
   canon(
     m.filter((p) => RAY[p.t] || p.t === 'N' || p.t === 'H').map((p) => [p.t === 'E1' ? 'E' : p.t, signe(p)]),
   );
 
 // Le bâtiment de la gare est à gauche de son rail : aucun autre rail ne doit passer dessous.
-const gareLibre = (c) =>
+const gareLibre = (c: Pose) =>
   c.pieces.every((g) => {
     if (g.t !== 'GA') return true;
-    const [a, b] = [g.lines[0][0], g.lines[0].at(-1)],
+    const [a, b] = [g.lines[0][0], g.lines[0].at(-1)!],
       d = Math.hypot(b[0] - a[0], b[1] - a[1]),
       [ux, uy] = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
     return c.pieces.every(
@@ -91,14 +107,17 @@ const gareLibre = (c) =>
   });
 
 // Cherche des circuits pendant `duree` ms, un peu plus s'il faut un aiguillage. Renvoie les plus réussis d'abord.
-export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], combien = 4 }, options = {}) {
+export function inventer(
+  { stock, age = 1, place = null, avec = [], sauf = [], combien = 4 }: Demande,
+  options: { duree?: number; alea?: () => number; assez?: number } = {},
+): Trouvaille[] {
   const { duree = 2200, alea = Math.random, assez = 60 } = options,
     fin = performance.now() + duree * (avec.includes('L') ? 1.5 : 1),
-    veut = (k) => avec.includes(k),
-    hasard = (l) => l[Math.floor(alea() * l.length)],
-    st = (k) => stock[k] || 0,
+    veut = (k: Code) => avec.includes(k),
+    hasard = <T>(l: T[]) => l[Math.floor(alea() * l.length)],
+    st = (k: Code) => stock[k] || 0,
     // Droits disponibles en comptant les rails qui peuvent les remplacer.
-    bac = Object.fromEntries(
+    bac: Quantites = Object.fromEntries(
       [...DROITS, ...COURBES, 'N', 'H'].map((k) => [
         k,
         st(k) + (JUMEAUX[k] || []).reduce((a, j) => a + st(j), 0),
@@ -108,12 +127,12 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
     [bas, haut] = [Math.min(TAILLES[age][0], Math.floor(dispo * 0.7)), Math.min(TAILLES[age][1], dispo)],
     paires = AIGUILLES.filter(([a, b]) => st(a) && st(b)),
     vus = new Set(sauf),
-    trouves = [];
+    trouves: (Trouvaille & { forme: string; note: number })[] = [];
   if (courbes(stock) < 8) return [];
 
   // Tire `n` rails de voie, en tournant plutôt du côté `s`.
-  const tirer = (n, reste, s = 1, droiture = 0.38) => {
-    const o = [];
+  const tirer = (n: number, reste: Quantites, s = 1, droiture = 0.38) => {
+    const o: Rail[] = [];
     for (let i = 0; i < n; i++) {
       const g = alea() < droiture ? DROITS : COURBES,
         l = g.flatMap((k) => fois(Math.max(0, reste[k] || 0), () => k));
@@ -124,7 +143,8 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
     }
     return o;
   };
-  const part = (n) => Object.fromEntries(Object.entries(bac).map(([k, q]) => [k, Math.floor(q / n)]));
+  const part = (n: number): Quantites =>
+    Object.fromEntries(Object.entries(bac).map(([k, q]) => [k, Math.floor(q / n)]));
   const taille = () => bas + Math.floor(alea() * (haut - bas + 1));
   const pontVoulu = () => bac.N >= 2 && (veut('N') || (age > 0 && alea() < 0.4));
 
@@ -157,8 +177,8 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
   const huit = () => {
     const croix = bac.H > 0 && (veut('H') || !pontVoulu());
     if (!croix && bac.N < 2) return null;
-    const lobe = (s, reste) => {
-      const demi = fois(3, () => {
+    const lobe = (s: number, reste: Quantites): Rail[] | null => {
+      const demi: (Rail | null)[] = fois(3, () => {
         const l = COURBES.filter((k) => reste[k] >= 2);
         if (!l.length) return null;
         const t = hasard(l);
@@ -174,14 +194,14 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
           demi.splice(1 + Math.floor(alea() * 3), 0, { t, s: 1 });
         }
       }
-      return [...demi, ...demi.toReversed()].map((q) => ({ ...q }));
+      return [...demi, ...demi.toReversed()].map((q) => ({ ...q! }));
     };
     // Du centre du huit au début de la boucle, il faut `d` mm de droits, à l'aller comme au retour.
-    const jambe = (d, reste) => {
-      const l = [[]];
+    const jambe = (d: number, reste: Quantites): Rail[] | null => {
+      const l: Code[][] = [[]];
       for (const o of l)
         if (o.length < 3)
-          for (const t of DROITS.slice(o.length ? DROITS.indexOf(o.at(-1)) : 0))
+          for (const t of DROITS.slice(o.length ? DROITS.indexOf(o.at(-1)!) : 0))
             if (o.filter((k) => k === t).length < reste[t]) l.push([...o, t]);
       const bons = l.filter((o) => Math.abs(o.reduce((x, t) => x + dim(t, {}), 0) - d) < (o.length ? 6 : 15));
       if (!bons.length) return null;
@@ -192,13 +212,13 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
     const reste = { ...bac },
       a = lobe(1, reste),
       b = a && lobe(-1, reste);
-    if (!b) return null;
+    if (!a || !b) return null;
     const [da, db] = [a, b].map((l) => -chemin(l).x),
       jambes = (croix ? [da - 54, da - 54, db - 54, db - 54] : [da - 216, da, db, db - 216]).map((d) =>
         jambe(d, reste),
       );
     if (jambes.includes(null)) return null;
-    const [j1, j2, j3, j4] = jambes;
+    const [j1, j2, j3, j4] = jambes as Rail[][];
     if (croix) return [{ t: 'H', s: 1 }, ...j1, ...a, ...j2, ...j3, ...b, ...j4];
     return [...fois(2, () => ({ t: 'N', s: 1 })), ...j1, ...a, ...j2, ...j3, ...b, ...j4];
   };
@@ -215,9 +235,9 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
   };
 
   // Remplace deux droits par des aiguillages et relie la voie qui en part.
-  const aiguiller = (m) => {
+  const aiguiller = (m: Rail[]): Rail[] | null => {
     for (const [a, b, t] of paires) {
-      const sol = [];
+      const sol: number[] = [];
       let z = 0;
       m.forEach((p, i) => {
         if (p.t === 'N') z = 1 - z;
@@ -227,17 +247,17 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
       for (let k = 0; k < 3 && couples.length; k++) {
         const [i, j] = couples.splice(Math.floor(alea() * couples.length), 1)[0],
           s = alea() < 0.5 ? 1 : -1,
-          n = m.map((p, x) => (x === i ? { t: a, s, b: [] } : x === j ? { t: b, s, b: [] } : p)),
+          n = m.map((p, x): Rail => (x === i ? { t: a, s, b: [] } : x === j ? { t: b, s, b: [] } : p)),
           r = terminer(n, i, bac, 35);
-        if (r && r[i].b.length + r[j].b.length <= 9) return r;
+        if (r && r[i].b!.length + r[j].b!.length <= 9) return r;
       }
     }
     return null;
   };
   // Remet les vrais rails du bac à la place des droits : la gare et les passages à niveau d'abord.
-  const vrais = (m) => {
+  const vrais = (m: Essai[]): Rail[] | null => {
     const pris = compter(m),
-      n = m.map((p) => ({ ...p, ...(p.b && { b: p.b.map((q) => ({ ...q })) }) }));
+      n = m.map((p): Essai => ({ ...p, ...(p.b && { b: p.b.map((q) => ({ ...q })) }) }));
     let gare = false;
     for (const [t, l] of Object.entries(JUMEAUX))
       for (const j of l) {
@@ -256,7 +276,7 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
       : null;
   };
   // Les rails posés en hauteur gardent leur droit : pas de gare ni de passage à niveau sur un pont.
-  const reperer = (m) => {
+  const reperer = (m: Rail[]): Essai[] => {
     let z = 0;
     return m.map((p) => {
       if (p.t === 'N') z = 1 - z;
@@ -264,7 +284,7 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
     });
   };
 
-  const noter = (m, c) => {
+  const noter = (m: Rail[], c: Pose) => {
     const n = c.pieces.length,
       l = m.filter((p) => RAY[p.t]),
       zigzag = l.filter((p, i) => p.s !== l[(i + 1) % l.length].s).length,
@@ -290,7 +310,7 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
     if (!brut || brut.length > haut + 4 || (brut[0].t !== 'H' && ecart(brut) > 20)) continue;
     if (Object.entries(compter(brut)).some(([k, q]) => q > bac[k])) continue;
     // On tourne toujours vers la gauche : le bâtiment de la gare se retrouve à l'intérieur.
-    let m = total(brut) < 0 ? brut.map((p) => ({ ...p, s: RAY[p.t] ? -p.s : p.s })) : brut;
+    let m: Rail[] | null = total(brut) < 0 ? brut.map((p) => ({ ...p, s: RAY[p.t] ? -p.s : p.s })) : brut;
     if (vus.has(empreinte(m)) || !analyser(m).bon) continue;
     vus.add(empreinte(m));
     if (paires.length && (veut('L') || (age && alea() < 0.5))) m = aiguiller(m) || (veut('L') ? null : m);
@@ -299,14 +319,16 @@ export function inventer({ stock, age = 1, place = null, avec = [], sauf = [], c
     m = m.map(({ t, s, b }) => (b ? { t, s, b: b.map((q) => ({ t: q.t, s: q.s })) } : { t, s }));
     const a = analyser(m);
     // Une voie d'aiguillage restée ouverte ferait une impasse.
-    if (!a.bon || a.bouts.length || !gareLibre(a.c)) continue;
-    if (!avec.every((k) => (k === 'L' ? m.some((p) => aiguillage(p.t)) : a.c.need[k]))) continue;
-    if (place && (a.c.espace.l > place[0] || a.c.espace.p > place[1])) continue;
+    if (!a.bon || a.bouts.length || !a.c || !gareLibre(a.c)) continue;
+    const { need, espace } = a.c;
+    if (!avec.every((k) => (k === 'L' ? m.some((p) => aiguillage(p.t)) : need[k]))) continue;
+    if (place && (espace.l > place[0] || espace.p > place[1])) continue;
     trouves.push({ m, sig: empreinte(brut), forme: allure(m), note: noter(m, a.c) + alea() * 2 });
   }
   // Une allure différente à chaque fois, puis des variantes si le bac n'en permet pas assez.
-  const formes = new Set(),
-    [neufs, variantes] = [[], []];
+  const formes = new Set<string>(),
+    neufs: Trouvaille[] = [],
+    variantes: Trouvaille[] = [];
   for (const t of trouves.sort((a, b) => b.note - a.note)) {
     (formes.has(t.forme) ? variantes : neufs).push({ m: t.m, sig: t.sig });
     formes.add(t.forme);
@@ -333,8 +355,8 @@ const QUI = [
     'du phare',
   ];
 // Un nom qui parle de ce qu'on voit dans le circuit, jamais deux fois le même.
-export function nommer(m, pris = [], alea = Math.random) {
-  const a = (k) => m.some((p) => p.t === k),
+export function nommer(m: Rail[], pris: string[] = [], alea = Math.random) {
+  const a = (k: Code) => m.some((p) => p.t === k),
     debut = a('H')
       ? ['Le Croisement', 'Le Carrefour']
       : a('N')
@@ -350,7 +372,7 @@ export function nommer(m, pris = [], alea = Math.random) {
   return l[Math.floor(alea() * l.length)];
 }
 // Ce qui se remarque dans le circuit, pour l'annoncer sous son plan.
-export const atouts = (c) =>
+export const atouts = (c: Pose) =>
   [
     c.need.N && 'pont',
     ['L', 'L1', 'O1'].some((k) => c.need[k]) && 'aiguillage',

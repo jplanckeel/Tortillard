@@ -1,23 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACC, SETS } from '../shared/data.ts';
+import { ACC } from '../shared/data.ts';
 import { analyser, versCircuit } from '../shared/atelier.ts';
 import { defauts } from '../shared/controle.ts';
 import { empreinte, inventer, nommer } from '../shared/generateur.ts';
+import type { Demande, Trouvaille } from '../shared/generateur.ts';
+import type { Quantites } from '../shared/types.ts';
+import { coffret, sur } from './aide.ts';
 
 // Tirage reproductible.
-const des = (g) => () => {
+const des = (g: number) => () => {
   g = (g * 1664525 + 1013904223) >>> 0;
   return g / 2 ** 32;
 };
-const coffret = (...ids) =>
-  ids.reduce((o, id) => {
-    for (const [k, n] of Object.entries(SETS.find((s) => s.id === id).p)) o[k] = (o[k] || 0) + n;
-    return o;
-  }, {});
 const MAISON = coffret('cha', 'gar', 'vil');
-const essai = (q, assez = 8) => inventer(q, { duree: 8000, alea: des(7), assez });
-const verifier = (l, stock) => {
+const essai = (q: Demande, assez = 8) => inventer(q, { duree: 8000, alea: des(7), assez });
+const verifier = (l: Trouvaille[], stock: Quantites) => {
   assert.ok(l.length, 'aucun circuit trouvé');
   for (const { m } of l) {
     const c = versCircuit({ id: 'x', nom: 'Essai', ton: 'bleu', m, inv: true });
@@ -32,7 +30,7 @@ for (const [nom, stock] of [
   ['LUPILU Chantier', coffret('cha')],
   ['LILLABO de base', coffret('lil')],
   ['trois coffrets', MAISON],
-])
+] as [string, Quantites][])
   for (const age of [0, 1, 2])
     test(`circuits inventés montables : ${nom}, âge ${age}`, () => verifier(essai({ stock, age }), stock));
 
@@ -40,7 +38,7 @@ test('les souhaits et la place sont respectés', () => {
   const pont = essai({ stock: MAISON, avec: ['N', 'GA'], place: [100, 100] }, 3);
   verifier(pont, MAISON);
   for (const { m } of pont) {
-    const { need, espace } = analyser(m).c;
+    const { need, espace } = sur(analyser(m).c);
     assert.ok(need.N && need.GA && espace.l <= 100 && espace.p <= 100);
   }
   const aig = essai({ stock: MAISON, age: 2, avec: ['L'] }, 2);
@@ -66,7 +64,7 @@ test('sans assez de courbes, rien n’est proposé', () => {
   assert.deepEqual(inventer({ stock: { D: 9, E: 7 } }), []);
 });
 test('les noms ne se répètent pas', () => {
-  const pris = [];
-  for (let i = 0; i < 40; i++) pris.push(nommer([{ t: 'D' }], pris));
+  const pris: string[] = [];
+  for (let i = 0; i < 40; i++) pris.push(nommer([{ t: 'D', s: 1 }], pris));
   assert.equal(new Set(pris).size, 40);
 });

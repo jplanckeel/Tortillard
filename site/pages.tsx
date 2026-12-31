@@ -1,6 +1,7 @@
 // Pages publiques en HTML, lisibles sans JavaScript par les moteurs de recherche et les assistants IA.
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import catalogue from '../catalogue/catalogue-rails.tson';
+import catalogue from '../catalogue/catalogue-rails.json';
 import { CIRCUITS, MISSIONS, NAMES, RAY, SETS } from '../shared/data.ts';
 import { Etapes, Pieces, Plan } from '../src/Impression.tsx';
 import {
@@ -15,14 +16,15 @@ import {
   slug,
   voisins,
 } from './contenu.ts';
-import { CHAMPS } from './mentions.ts';
+import type { Circuit as Modele, Code } from '../shared/types.ts';
+import { CHAMPS, type Champ, type Mentions as Infos } from './mentions.ts';
 
 const AGES = ['2-3 ans', '4-5 ans', '6 ans et plus'];
 const GUIDE = '/guides/rails-compatibles/';
 const MENTIONS = '/mentions-legales/';
-const min = (k, n) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
+const min = (k: Code, n: number) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
 
-const Json = ({ d }) => (
+const Json = ({ d }: { d: object }) => (
   <script
     type="application/ld+json"
     dangerouslySetInnerHTML={{
@@ -30,6 +32,11 @@ const Json = ({ d }) => (
     }}
   />
 );
+// Commun à toutes les pages : adresse du site, vide si elle n'est pas connue, et feuille de style.
+interface Commun {
+  site: string;
+  css: string;
+}
 function Page({
   site,
   css,
@@ -42,6 +49,16 @@ function Page({
   texte = '#2A1036',
   noindex,
   children,
+}: Commun & {
+  url?: string;
+  titre: string;
+  description: string;
+  img?: string;
+  fil?: [nom: string, adresse: string][];
+  fond?: string;
+  texte?: string;
+  noindex?: boolean;
+  children: ReactNode;
 }) {
   return (
     <html lang="fr">
@@ -60,7 +77,7 @@ function Page({
         <meta property="og:description" content={description} />
         {site && !noindex && (
           <>
-            <link rel="canonical" href={site + url} />
+            <link rel="canonical" href={site + url!} />
             <meta property="og:url" content={site + url} />
             <meta property="og:image" content={site + img} />
             <meta property="og:image:width" content="1200" />
@@ -83,7 +100,7 @@ function Page({
         )}
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
-      <body style={{ '--fond': fond, '--texte': texte }}>
+      <body style={{ '--fond': fond, '--texte': texte } as CSSProperties}>
         <header className="haut">
           <a className="logo" href="/">
             <img src="/favicon.svg" alt="" width="36" height="36" />
@@ -107,12 +124,12 @@ function Page({
     </html>
   );
 }
-const Appel = ({ href = '/', children }) => (
+const Appel = ({ href = '/', children }: { href?: string; children: ReactNode }) => (
   <a className="appel" href={href}>
     {children}
   </a>
 );
-const Cartes = ({ liste }) => (
+const Cartes = ({ liste }: { liste: Modele[] }) => (
   <ul className="cartes">
     {liste.map((c) => (
       <li key={c.id}>
@@ -128,7 +145,7 @@ const Cartes = ({ liste }) => (
   </ul>
 );
 
-function Circuit({ c, ...p }) {
+function Circuit({ c, ...p }: Commun & { c: Modele }) {
   const coffrets = coffretsPour(c);
   return (
     <Page
@@ -207,7 +224,7 @@ function Circuit({ c, ...p }) {
     </Page>
   );
 }
-function Liste(p) {
+function Liste(p: Commun) {
   const n = CIRCUITS.map((c) => c.pieces.length);
   return (
     <Page
@@ -228,7 +245,7 @@ function Liste(p) {
     </Page>
   );
 }
-function Coffrets(p) {
+function Coffrets(p: Commun) {
   return (
     <Page
       {...p}
@@ -275,19 +292,33 @@ function Coffrets(p) {
   );
 }
 
-const MARQUES = { brio: 'BRIO', lillabo: 'LILLABO', lidl: 'LUPILU' };
-const COTES = catalogue.pieces.filter(
+// Ce que le guide lit d'une pièce du catalogue.
+interface Piece {
+  id: string;
+  brand: string;
+  kind: string;
+  name: string;
+  length?: number | null;
+  radius?: number | null;
+  angle?: number | null;
+  retired?: boolean;
+  confidence: string;
+  sources: string[];
+}
+const REFERENCES: Record<string, { url: string; title: string }> = catalogue.sources;
+const MARQUES: Record<string, string> = { brio: 'BRIO', lillabo: 'LILLABO', lidl: 'LUPILU' };
+const COTES = (catalogue.pieces as Piece[]).filter(
   (q) =>
     MARQUES[q.brand] &&
     !q.retired &&
     (RAYON(q) || (q.kind === 'droit' && q.length && !/plastique|gare|niveau|adaptateur/i.test(q.name))),
 );
-function RAYON(q) {
+function RAYON(q: Piece) {
   return q.kind === 'courbe' && q.radius && q.angle;
 }
 const SOURCES = [...new Set([...COTES.flatMap((q) => q.sources), ...catalogue.compatibility_sources])];
-function Guide(p) {
-  const tour = (r) => Math.ceil((2 * (r + 20)) / 10);
+function Guide(p: Commun) {
+  const tour = (r: number) => Math.ceil((2 * (r + 20)) / 10);
   return (
     <Page
       {...p}
@@ -346,7 +377,7 @@ function Guide(p) {
                 <td>{q.name}</td>
                 <td>
                   {RAYON(q)
-                    ? `rayon ${q.radius} mm, ${nombre(q.angle).replace(',0', '')}°`
+                    ? `rayon ${q.radius} mm, ${nombre(q.angle!).replace(',0', '')}°`
                     : `${q.length} mm`}
                 </td>
                 <td>{q.confidence === 'sourcé' ? 'publiée' : 'estimée'}</td>
@@ -359,7 +390,7 @@ function Guide(p) {
       <ul>
         {SOURCES.map((k) => (
           <li key={k}>
-            <a href={catalogue.sources[k].url}>{catalogue.sources[k].title}</a>
+            <a href={REFERENCES[k].url}>{REFERENCES[k].title}</a>
           </li>
         ))}
       </ul>
@@ -374,8 +405,8 @@ function Guide(p) {
     </Page>
   );
 }
-function Mentions({ mentions: m, ...p }) {
-  const val = (k) => m[k] || <mark>À compléter : {CHAMPS[k]}</mark>,
+function Mentions({ mentions: m, ...p }: Commun & { mentions: Infos }) {
+  const val = (k: Champ) => m[k] || <mark>À compléter : {CHAMPS[k]}</mark>,
     contact = m.CONTACT ? <a href={`mailto:${m.CONTACT}`}>{m.CONTACT}</a> : val('CONTACT'),
     jours = +m.JOURNAUX_JOURS;
   return (
@@ -452,7 +483,7 @@ function Mentions({ mentions: m, ...p }) {
     </Page>
   );
 }
-function Perdue(p) {
+function Perdue(p: Commun) {
   return (
     <Page {...p} noindex titre={`Page introuvable | ${NOM}`} description="Cette page n’existe pas.">
       <h1>Fin de la voie</h1>
@@ -483,7 +514,7 @@ const Accueil = () => (
     </ul>
   </main>
 );
-const TeteAccueil = ({ site }) => (
+const TeteAccueil = ({ site }: { site: string }) => (
   <>
     <link rel="canonical" href={site + '/'} />
     <meta property="og:url" content={site + '/'} />
@@ -507,10 +538,10 @@ const TeteAccueil = ({ site }) => (
   </>
 );
 
-export function pages({ site, css, mentions }) {
+export function pages({ site, css, mentions }: Commun & { mentions: Infos }) {
   const p = { site, css },
-    html = (e) => '<!doctype html>' + renderToStaticMarkup(e),
-    indexees = {
+    html = (e: ReactElement) => '<!doctype html>' + renderToStaticMarkup(e),
+    indexees: Record<string, string> = {
       '/circuits/': html(<Liste {...p} />),
       ...Object.fromEntries(CIRCUITS.map((c) => [chemin(c), html(<Circuit c={c} {...p} />)])),
       '/coffrets/': html(<Coffrets {...p} />),
@@ -522,6 +553,6 @@ export function pages({ site, css, mentions }) {
     perdue: html(<Perdue {...p} />),
     accueil: renderToStaticMarkup(<Accueil />),
     tete: site ? renderToStaticMarkup(<TeteAccueil site={site} />) : '',
-    images: CIRCUITS.map((c) => [image(c), c]),
+    images: CIRCUITS.map((c): [string, Modele] => [image(c), c]),
   };
 }

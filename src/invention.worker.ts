@@ -1,4 +1,4 @@
 // La recherche prend une à trois secondes : à part, elle ne fige pas l'écran.
-import { inventer } from '../shared/generateur.ts';
+import { inventer, type Demande } from '../shared/generateur.ts';
 
-self.onmessage = (e) => self.postMessage(inventer(e.data));
+self.onmessage = (e: MessageEvent<Demande>) => self.postMessage(inventer(e.data));

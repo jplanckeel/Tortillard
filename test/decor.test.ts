@@ -7,7 +7,7 @@ import { saisonDu, TEINTES, SAISONS, vent } from '../src/saisons.ts';
 import { surRoute } from '../src/vie.ts';
 
 test('la saison suit la date, aux changements du calendrier', () => {
-  const s = (m, j) => saisonDu(new Date(2027, m - 1, j));
+  const s = (m: number, j: number) => saisonDu(new Date(2027, m - 1, j));
   assert.deepEqual(
     [s(1, 1), s(3, 19), s(3, 20), s(6, 20), s(6, 21), s(9, 21), s(9, 22), s(12, 20), s(12, 21), s(12, 31)],
     ['hiver', 'hiver', 'printemps', 'printemps', 'ete', 'ete', 'automne', 'automne', 'hiver', 'hiver'],
@@ -25,10 +25,12 @@ test('aucun décor ne touche les rails, les accessoires ou un autre décor', () 
     const d = decorer(c),
       fixe = obstacles(c),
       // Les volumes ajoutés, en disques : [x, y, rayon, nom].
-      l = [
-        ...d.eaux.filter((e) => e.neuve).map((e) => [e.x, e.y, e.r, 'mare']),
-        ...d.maisons.map((m) => [m.x, m.y, 50, 'maison']),
-        ...d.bonshommes.map((b) => [b.x, b.y, b.r + 11, 'bonhomme']),
+      l: [x: number, y: number, r: number, nom: string][] = [
+        ...d.eaux
+          .filter((e) => e.neuve)
+          .map((e): [number, number, number, string] => [e.x, e.y, e.r, 'mare']),
+        ...d.maisons.map((m): [number, number, number, string] => [m.x, m.y, 50, 'maison']),
+        ...d.bonshommes.map((b): [number, number, number, string] => [b.x, b.y, b.r + 11, 'bonhomme']),
       ],
       voie = d.routes.flatMap((r) =>
         Array.from({ length: 80 }, (_, i) => surRoute(r, (i / 80) * 2 * (r.L + 17 * Math.PI))),

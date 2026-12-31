@@ -1,15 +1,59 @@
 // Où poser les décors vivants d'un circuit : mare, route, maisons, arbres, bonshommes.
 // Tout est calculé une fois, sans hasard, dans les vides laissés par les rails et leurs accessoires.
 import { berge, coins, repere } from '../shared/geometry.ts';
+import type { Circuit, Point, XY, XYZ } from '../shared/types.ts';
+
+// `ph` : décalage dans le temps, pour que tout ne bouge pas ensemble. `c` : numéro de couleur.
+export interface Eau {
+  x: number;
+  y: number;
+  r: number;
+  ph: number;
+  neuve?: number; // mare ajoutée, à dessiner en entier
+}
+export interface Route {
+  x: number;
+  y: number;
+  h: number;
+  L: number;
+  W: (u: number, v: number) => XY;
+  ph: number;
+}
+export interface Pompe {
+  x: number;
+  y: number;
+  h: number;
+}
+export interface Maison extends Pompe {
+  moulin: boolean;
+  c: number;
+}
+export interface Bonhomme extends Pompe {
+  r: number;
+  ph: number;
+  c: number;
+}
+export interface Decor {
+  station: boolean;
+  eaux: Eau[];
+  routes: Route[];
+  pompes: Pompe[];
+  maisons: Maison[];
+  arbres: Point[];
+  bonshommes: Bonhomme[];
+  semis: XYZ[];
+}
+// Place occupée : [x, y, rayon].
+type Disque = Point;
 
 const RAIL = 22; // demi-largeur d'un rail
 const BORD = 34; // liseré du tapis, laissé libre
 
 // Bien plus rapide que Math.hypot, appelé ici des centaines de milliers de fois.
-const ecart = (x, y) => Math.sqrt(x * x + y * y);
+const ecart = (x: number, y: number) => Math.sqrt(x * x + y * y);
 
 // Suite de nombres entre 0 et 1, toujours la même pour un même nom.
-export function hasard(nom) {
+export function hasard(nom: string) {
   let h = 2166136261;
   for (const l of String(nom)) h = Math.imul(h ^ l.charCodeAt(0), 16777619);
   return () => {
@@ -20,19 +64,19 @@ export function hasard(nom) {
   };
 }
 // Points tous les `pas` mm le long d'une ligne brisée.
-const semer = (l, pas) =>
-  l.flatMap((b, i) => {
+const semer = (l: Point[], pas: number) =>
+  l.flatMap((b, i): XY[] => {
     if (!i) return [[b[0], b[1]]];
     const a = l[i - 1],
       n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / pas));
-    return Array.from({ length: n }, (_, k) => [
+    return Array.from({ length: n }, (_, k): XY => [
       a[0] + ((b[0] - a[0]) * (k + 1)) / n,
       a[1] + ((b[1] - a[1]) * (k + 1)) / n,
     ]);
   });
 // Rectangle rempli de disques [x, y, rayon].
-const remplir = (W, u0, u1, v0, v1) => {
-  const o = [],
+const remplir = (W: Route['W'], u0: number, u1: number, v0: number, v1: number) => {
+  const o: Disque[] = [],
     nu = Math.ceil((u1 - u0) / 40),
     nv = Math.ceil((v1 - v0) / 40);
   for (let i = 0; i <= nu; i++)
@@ -47,11 +91,11 @@ export const RIVIERE = [
   [330, 170],
   [390, 215],
 ];
-export const LAC = [385, 210, 92];
+export const LAC: XYZ = [385, 210, 92];
 
 // Tout ce qui est déjà posé, en disques.
-export function obstacles(c) {
-  const o = [];
+export function obstacles(c: Circuit): Disque[] {
+  const o: Disque[] = [];
   c.pieces.forEach((p) => {
     p.lines.forEach((l) => semer(l, 30).forEach((q) => o.push([...q, RAIL])));
     const W = repere(p);
@@ -82,7 +126,9 @@ export function obstacles(c) {
 }
 
 // `station` : la famille a une station essence, posée au bord de la route.
-export function decorer(c, station = false) {
+export function decorer(source: Circuit, station = false): Decor {
+  // Le résultat est gardé sur le circuit lui-même.
+  const c: Circuit & { decor?: Decor } = source;
   if (c.decor?.station === station) return c.decor;
   const des = hasard(c.id || c.flat),
     fond = obstacles(c),
@@ -93,7 +139,7 @@ export function decorer(c, station = false) {
     N = 2 * n + 1,
     grille = new Float32Array(N * N);
   // Distance libre autour d'un point, jusqu'au premier obstacle ou au bord du tapis.
-  const libre = (x, y) => {
+  const libre = (x: number, y: number) => {
     let d = R - ecart(x - c.cx, y - c.cy);
     for (const q of fond) {
       const e = ecart(q[0] - x, q[1] - y) - q[2];
@@ -101,13 +147,13 @@ export function decorer(c, station = false) {
     }
     return d;
   };
-  const noeud = (k) => [c.cx + ((k % N) - n) * pas, c.cy + (Math.floor(k / N) - n) * pas];
-  const lire = (x, y) => {
+  const noeud = (k: number): XY => [c.cx + ((k % N) - n) * pas, c.cy + (Math.floor(k / N) - n) * pas];
+  const lire = (x: number, y: number) => {
     const i = Math.round((x - c.cx) / pas) + n,
       j = Math.round((y - c.cy) / pas) + n;
     return i < 0 || j < 0 || i >= N || j >= N ? -1 : grille[j * N + i] - marge;
   };
-  const occuper = (l) => {
+  const occuper = (l: Disque[]) => {
     fond.push(...l);
     for (let k = 0; k < grille.length; k++) {
       const [x, y] = noeud(k);
@@ -115,8 +161,8 @@ export function decorer(c, station = false) {
     }
   };
   // Meilleur point libre sur au moins `min` mm, selon une note à minimiser.
-  const chercher = (min, note) => {
-    let best = null,
+  const chercher = (min: number, note: (q: XY, libre: number) => number): XY | null => {
+    let best: XY | null = null,
       bn = Infinity;
     for (let k = 0; k < grille.length; k++) {
       if (grille[k] < min) continue;
@@ -126,17 +172,17 @@ export function decorer(c, station = false) {
     }
     return best;
   };
-  const loin = (l, q) => Math.min(...l.map((r) => ecart(r[0] - q[0], r[1] - q[1])), 1e4);
+  const loin = (l: Point[], q: Point) => Math.min(...l.map((r) => ecart(r[0] - q[0], r[1] - q[1])), 1e4);
 
-  const eaux = [];
+  const eaux: Eau[] = [];
   if (c.eau != null) {
     const [[a, b]] = berge(c);
     fond.push(...semer([a, b], 25).map((q) => [...q, 42]), [...b, 74]);
-    eaux.push({ x: b[0], y: b[1], r: 72 });
+    eaux.push({ x: b[0], y: b[1], r: 72, ph: 0 });
   }
   if (c.river) {
     fond.push(...semer(RIVIERE, 25).map((q) => [...q, 44]), [345, 210, 92], [425, 210, 92]);
-    eaux.push({ x: LAC[0], y: LAC[1], r: LAC[2] });
+    eaux.push({ x: LAC[0], y: LAC[1], r: LAC[2], ph: 0 });
   }
   for (let k = 0; k < grille.length; k++) grille[k] = libre(...noeud(k));
 
@@ -163,10 +209,10 @@ export function decorer(c, station = false) {
     }
 
   // Une petite route en boucle, aussi longue que possible, pour les véhicules.
-  const routes = [];
+  const routes: Route[] = [];
   for (let k = 0; k < (c.rad > 700 ? 2 : 1); k++)
     chemin: for (const L of [460, 380, 300, 230, 170, 120]) {
-      let best = null;
+      let best: { x: number; y: number; h: number; L: number; d: number } | null = null;
       for (let i = 0; i < grille.length; i++) {
         if (grille[i] < 44) continue;
         const [x, y] = noeud(i);
@@ -183,13 +229,16 @@ export function decorer(c, station = false) {
       }
       if (!best) continue;
       const { x, y, h } = best,
-        W = (u, v) => [x + u * Math.cos(h) - v * Math.sin(h), y + u * Math.sin(h) + v * Math.cos(h)];
+        W = (u: number, v: number): XY => [
+          x + u * Math.cos(h) - v * Math.sin(h),
+          y + u * Math.sin(h) + v * Math.cos(h),
+        ];
       routes.push({ x, y, h, L, W, ph: des() });
       occuper(semer([W(-L / 2, 0), W(L / 2, 0)], 25).map((q) => [...q, 42]));
       break chemin;
     }
 
-  const pompes = [];
+  const pompes: Pompe[] = [];
   if (station)
     for (const min of [62, 58]) {
       const axes = routes.flatMap((r) => semer([r.W(-r.L / 2, 0), r.W(r.L / 2, 0)], 25)),
@@ -201,7 +250,7 @@ export function decorer(c, station = false) {
       break;
     }
 
-  const maisons = [],
+  const maisons: Maison[] = [],
     nm = Math.min(5, Math.max(1, Math.round(c.rad / 230))),
     rang = des() < 0.5 ? 1 : 0; // les moulins alternent avec les maisons
   for (let k = 0; k < nm; k++) {
@@ -231,8 +280,8 @@ export function decorer(c, station = false) {
   }
 
   // Les arbres du circuit gardent leur place s'ils ne gênent rien, les autres sont replantés.
-  const arbres = [],
-    dehors = (q) => ecart(q[0] - c.cx, q[1] - c.cy) > R - 20,
+  const arbres: Point[] = [],
+    dehors = (q: Point) => ecart(q[0] - c.cx, q[1] - c.cy) > R - 20,
     ajouts = fond.filter((q) => q[2] > 40);
   c.trees.forEach((q) => {
     const gene = ajouts.some((o) => ecart(o[0] - q[0], o[1] - q[1]) < o[2] + 26);
@@ -247,7 +296,7 @@ export function decorer(c, station = false) {
   }
 
   // Les bonshommes se tiennent près de la voie, pour regarder passer le train.
-  const bonshommes = [],
+  const bonshommes: Bonhomme[] = [],
     nb = Math.min(9, Math.max(3, Math.round(c.rad / 95)));
   for (let k = 0; k < nb; k++) {
     const q = chercher(
@@ -269,11 +318,11 @@ export function decorer(c, station = false) {
   }
 
   // Fleurs, feuilles tombées ou petits tas de neige.
-  const semis = [];
+  const semis: XYZ[] = [];
   for (let k = 0; k < 400 && semis.length < Math.min(90, c.rad / 9); k++) {
     const a = des() * 6.28,
       d = Math.sqrt(des()) * R,
-      q = [c.cx + d * Math.cos(a), c.cy + d * Math.sin(a)];
+      q: XY = [c.cx + d * Math.cos(a), c.cy + d * Math.sin(a)];
     if (libre(...q) > 9 && loin(semis, q) > 26) semis.push([...q, des()]);
   }
   return (c.decor = { station, eaux, routes, pompes, maisons, arbres, bonshommes, semis });

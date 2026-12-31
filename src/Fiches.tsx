@@ -1,30 +1,32 @@
 import { ACC, INK, MISSIONS, NAMES, RAD } from '../shared/data.ts';
 import { boxOf, coins, icon, outline, toD } from '../shared/geometry.ts';
-import { cases, couleur, pasAPas } from './pas.ts';
+import type { ReactNode } from 'react';
+import type { Circuit, Code, Ligne, Point, RailPose, Train } from '../shared/types.ts';
+import { cases, couleur, pasAPas, type Pas } from './pas.ts';
 import { Portrait } from './Trains.tsx';
 
 // Fiches imprimées. Tout ce qui s'adresse à l'enfant est une image ; le texte est réservé aux parents.
 const VOIE = 'M22 27H60A11.5 11.5 0 0 1 60 50H40A11.5 11.5 0 0 0 40 73H70',
   DEBOUT = ['GA', 'N', 'VI', 'PL'],
   FORME = 0.72;
-const cap = (l) => Math.atan2(l[1][1] - l[0][1], l[1][0] - l[0][0]) / RAD;
-const quai = (p) => {
+const cap = (l: Ligne) => Math.atan2(l[1][1] - l[0][1], l[1][0] - l[0][0]) / RAD;
+const quai = (p: RailPose) => {
   const l = p.lines[0],
-    [a, b] = [l[0], l.at(-1)],
+    [a, b] = [l[0], l.at(-1)!],
     d = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d],
-    q = (e, k) => [e[0] + n[0] * k, e[1] + n[1] * k];
+    q = (e: Point, k: number) => [e[0] + n[0] * k, e[1] + n[1] * k];
   return [q(a, 24), q(a, 124), q(b, 124), q(b, 24)];
 };
-const milieu = (l) => [0, 1].map((i) => l.reduce((a, q) => a + q[i], 0) / l.length);
-const cadre = ([x, y], w, h) => [
+const milieu = (l: Ligne) => [0, 1].map((i) => l.reduce((a, q) => a + q[i], 0) / l.length);
+const cadre = ([x, y]: Point, w: number, h: number) => [
   [x - w, y - h],
   [x + w, y + h],
 ];
-const clair = (t) => couleur(t) + '59';
+const clair = (t: Code) => couleur(t) + '59';
 
 // Largeur montrée dans chaque case : la plus longue pièce du circuit la remplit, les ponts à part.
-const echelle = (c) =>
+const echelle = (c: Circuit) =>
   Math.max(
     150,
     ...Object.keys(c.need)
@@ -32,16 +34,19 @@ const echelle = (c) =>
       .map((t) => +icon(t).vb.split(' ')[2] - 30),
   );
 // Une pièce en bois, à la même échelle que les autres. Avec `p`, elle est tournée comme sur le plan.
-function Piece({ t, p, ech = 246 }) {
+function Piece({ t, p, ech = 246 }: { t: Code; p?: RailPose; ech?: number }) {
   const plat = !DEBOUT.includes(t) && !ACC.includes(t),
     i = icon(t, p ? p.s : 1),
-    tourne = p && plat;
-  let [x, y, w, h] = (tourne ? boxOf(p.lines, 26) : i.vb).split(' ').map(Number),
-    pose = '';
-  if (tourne) pose = `translate(${p.lines[0][0][0]} ${-p.lines[0][0][1]}) rotate(${-cap(p.lines[0])})`;
+    tourne = plat && p;
+  const [x, y, w, h] = (tourne ? boxOf(tourne.lines, 26) : i.vb).split(' ').map(Number);
+  let pose = '';
+  if (tourne) {
+    const l = tourne.lines[0];
+    pose = `translate(${l[0][0]} ${-l[0][1]}) rotate(${-cap(l)})`;
+  }
   // Une rampe se voit de côté : le haut est du même côté que sur le plan.
   if (p && t === 'N') {
-    const [a, b] = [p.lines[0][0], p.lines[0].at(-1)];
+    const [a, b] = [p.lines[0][0], p.lines[0].at(-1)!];
     if (b[2] > a[2] !== b[0] >= a[0] - 1) pose = `translate(${2 * x + w} 0) scale(-1 1)`;
   }
   const L = Math.max(ech, w, h / FORME),
@@ -72,7 +77,7 @@ function Piece({ t, p, ech = 246 }) {
     </svg>
   );
 }
-const Maison = ({ x, y, gros = 1 }) => (
+const Maison = ({ x, y, gros = 1 }: { x: number; y: number; gros?: number }) => (
   <g
     transform={`translate(${x.toFixed(1)} ${(-y).toFixed(1)}) scale(${gros})`}
     stroke={INK}
@@ -85,9 +90,10 @@ const Maison = ({ x, y, gros = 1 }) => (
   </g>
 );
 // Flèches blanches qui montent vers le haut de la rampe.
-const Montee = ({ p }) => {
+const Montee = ({ p }: { p: RailPose }) => {
   const l = p.lines[0],
-    [a, b] = l.at(-1)[2] > l[0][2] ? [l[0], l.at(-1)] : [l.at(-1), l[0]],
+    fin = l.at(-1)!,
+    [a, b] = fin[2] > l[0][2] ? [l[0], fin] : [fin, l[0]],
     r = -Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD;
   return [0.25, 0.5, 0.75].map((k) => (
     <path
@@ -101,14 +107,26 @@ const Montee = ({ p }) => {
   ));
 };
 // Le circuit vu de dessus. `pas` : montre seulement les rails déjà posés, les nouveaux en couleur.
-function Dessin({ c, pas, n, fete, train }) {
+function Dessin({
+  c,
+  pas,
+  n = 0,
+  fete,
+  train,
+}: {
+  c: Circuit;
+  pas?: Pas[];
+  n?: number;
+  fete?: boolean;
+  train?: Train;
+}) {
   const neufs = pas && pas[n],
     poses = pas && new Set(pas.slice(0, n).flatMap((e) => e.rails)),
     accs = c.acc.filter((_, k) => !pas || pas.slice(0, n + 1).some((e) => e.acc === k)),
     vus = c.pieces
-      .map((p, i) => ({ p, i, neuf: !pas || neufs.rails.includes(i) }))
-      .filter((q) => q.neuf || poses.has(q.i))
-      .sort((a, b) => !!a.p.hi - !!b.p.hi || a.neuf - b.neuf),
+      .map((p, i) => ({ p, i, neuf: !neufs || neufs.rails.includes(i) }))
+      .filter((q) => q.neuf || poses?.has(q.i))
+      .sort((a, b) => +a.p.hi - +b.p.hi || +a.neuf - +b.neuf),
     piles = c.piles.filter((_, k) => !pas || pas.slice(0, n + 1).some((e) => e.piles.includes(k))),
     fond = [
       ...c.pieces.flatMap((p) => p.lines.map(outline)),
@@ -121,7 +139,7 @@ function Dessin({ c, pas, n, fete, train }) {
     quaiTrain =
       fete &&
       c.pieces
-        .filter((p) => !p.hi && Math.abs(p.lines[0][0][1] - p.lines[0].at(-1)[1]) < 25)
+        .filter((p) => !p.hi && Math.abs(p.lines[0][0][1] - p.lines[0].at(-1)![1]) < 25)
         .map((p) => milieu(p.lines[0]))
         .sort((a, b) => a[1] - b[1])[0];
   let vb = boxOf(fond, 14);
@@ -211,7 +229,7 @@ function Dessin({ c, pas, n, fete, train }) {
       {vus.map(({ p, i, neuf }) => (
         <path
           key={i}
-          d={toD([[p.out[0][0], p.out[0].at(-1)]])}
+          d={toD([[p.out[0][0], p.out[0].at(-1)!]])}
           stroke={neuf ? INK : '#8F7C93'}
           strokeWidth={neuf ? 7 : 4}
         />
@@ -237,7 +255,7 @@ function Dessin({ c, pas, n, fete, train }) {
           </g>
         );
       })}
-      {quaiTrain && (
+      {quaiTrain && train && (
         <svg x={quaiTrain[0] - 170} y={-quaiTrain[1] - 115} width="340" height="130" overflow="visible">
           <Portrait t={train} />
         </svg>
@@ -245,20 +263,20 @@ function Dessin({ c, pas, n, fete, train }) {
     </svg>
   );
 }
-const Case = ({ t, p, n, ech }) => (
+const Case = ({ t, p, n = 0, ech }: { t: Code; p?: RailPose; n?: number; ech?: number }) => (
   <li style={{ background: clair(t), borderColor: couleur(t) }}>
     <Piece t={t} p={p} ech={ech} />
     {n > 1 && <b>{n}</b>}
   </li>
 );
-const Points = ({ n }) => (
+const Points = ({ n }: { n: number }) => (
   <span className="points">
     {Array.from({ length: n }, (_, i) => (
       <i key={i} />
     ))}
   </span>
 );
-const Besoin = ({ c, points }) => (
+const Besoin = ({ c, points }: { c: Circuit; points?: boolean }) => (
   <ul className="besoin">
     {Object.entries(c.need).map(([t, n]) => (
       <li key={t} style={{ background: clair(t), borderColor: couleur(t) }} aria-label={NAMES[t][0]}>
@@ -269,7 +287,7 @@ const Besoin = ({ c, points }) => (
     ))}
   </ul>
 );
-const Parents = ({ children }) => (
+const Parents = ({ children }: { children: ReactNode }) => (
   <aside>
     <b>Pour les parents</b> {children}
   </aside>
@@ -286,10 +304,10 @@ const Signature = () => (
     <span>tortillard.app</span>
   </footer>
 );
-const place = (c) =>
+const place = (c: Circuit) =>
   `Circuit de ${c.espace.l} × ${c.espace.p} cm, ${c.espace.jeu.join(' × ')} cm avec les joueurs autour.`;
-const mission = (c, age) => (c.missions || MISSIONS[c.id])[age];
-const Mission = ({ c, age }) => {
+const mission = (c: Circuit, age: number) => (c.missions || MISSIONS[c.id])[age];
+const Mission = ({ c, age }: { c: Circuit; age: number }) => {
   const [t, d] = mission(c, age);
   return (
     <>
@@ -299,7 +317,7 @@ const Mission = ({ c, age }) => {
     </>
   );
 };
-const Titre = ({ c, train }) => (
+const Titre = ({ c, train }: { c: Circuit; train?: Train }) => (
   <header style={{ background: c.bg, color: c.fg }}>
     <h1>{c.flat}</h1>
     {train && (
@@ -310,7 +328,12 @@ const Titre = ({ c, train }) => (
   </header>
 );
 
-export const Affiche = ({ c, age, train }) => (
+interface Fiche {
+  c: Circuit;
+  age: number;
+  train: Train;
+}
+export const Affiche = ({ c, age, train }: Fiche) => (
   <article className="page">
     <Titre c={c} train={train} />
     <Dessin c={c} />
@@ -322,7 +345,7 @@ export const Affiche = ({ c, age, train }) => (
     <Signature />
   </article>
 );
-export function Livret({ c, age, train }) {
+export function Livret({ c, age, train }: Fiche) {
   const pas = pasAPas(c),
     ech = echelle(c),
     vues = [...pas, null],
@@ -384,7 +407,7 @@ export function Livret({ c, age, train }) {
     </>
   );
 }
-export const Carte = ({ c, age }) => (
+export const Carte = ({ c, age }: Omit<Fiche, 'train'>) => (
   <article className="carte">
     <Titre c={c} />
     <Dessin c={c} />

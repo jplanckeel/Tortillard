@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { MARQUES, NAMES, mesure } from '../shared/data.ts';
 import { icon } from '../shared/geometry.ts';
+import type { Occasion as Piece } from '../shared/types.ts';
 import { nouvelId } from './memoire.ts';
 import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
 
-function Formulaire({ ajouter, fermer }) {
+function Formulaire({ ajouter, fermer }: { ajouter: (o: Piece) => void; fermer: () => void }) {
   const [k, setK] = useState('E'),
     [q, setQ] = useState(1),
     [b, setB] = useState('BRIO'),
@@ -39,12 +40,12 @@ function Formulaire({ ajouter, fermer }) {
         <strong>Combien ?</strong>
         <Compteur q={q} set={setQ} nom={NAMES[k][0]} />
       </div>
-      <Choix titre="Marque" options={MARQUES.map((m) => [m, m])} v={b} set={setB} />
+      <Choix titre="Marque" options={MARQUES.map((m): [string, string] => [m, m])} v={b} set={setB} />
       <label className="champ">
         Où l’as-tu trouvée ? (facultatif)
         <input
           value={note}
-          maxLength="60"
+          maxLength={60}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Brocante, voisin…"
         />
@@ -53,7 +54,7 @@ function Formulaire({ ajouter, fermer }) {
   );
 }
 
-export default function Occasion({ occ, changer }) {
+export default function Occasion({ occ, changer }: { occ: Piece[]; changer: (occ: Piece[]) => void }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <>

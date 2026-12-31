@@ -1,5 +1,16 @@
 import { MISSIONS_SUITE, SUITE } from './circuits.ts';
 import { DESSINEES, EXTENSIONS, SPECIALES } from './extensions.ts';
+import type {
+  Circuit,
+  CircuitSource,
+  Code,
+  Coffret,
+  Etape,
+  Mission,
+  Produit,
+  Quantites,
+  Train,
+} from './types.ts';
 
 // Données : couleurs, rails, circuits, missions et coffrets.
 export const RAD = Math.PI / 180,
@@ -8,7 +19,7 @@ export const RAD = Math.PI / 180,
   YEL = '#FFD02E',
   PINK = '#FFC2E2',
   BLUE = '#2F3CFF';
-export const NAMES = {
+export const NAMES: Record<Code, [un: string, des: string]> = {
   D: ['Grand droit', 'Grands droits'],
   A: ['Droit moyen', 'Droits moyens'],
   A1: ['Droit court', 'Droits courts'],
@@ -41,7 +52,7 @@ export const NAMES = {
 };
 // Accessoires posés sur ou à côté des rails : le circuit se monte aussi sans eux.
 export const ACC = ['PI', 'TU', 'GR', 'GB', 'SI', 'ET', 'CA', ...DESSINEES];
-export const LEN = {
+export const LEN: Quantites = {
     D: 216,
     A: 144,
     A1: 108,
@@ -61,16 +72,27 @@ export const LEN = {
     D4: 240,
     A3: 72,
   },
-  RAY = { E: 202, E1: 110 };
+  RAY: Quantites = { E: 202, E1: 110 };
 // Cotes LUPILU : longueurs Lidl, rayons relevés sur photo (catalogue). P et PN n'existent que dans le coffret Chantier. GA est la gare LUPILU 23 pièces : son quai porte un rail (215 estimé sur photo).
-export const LU = { A: 150, A1: 107, D: 215, L: 148, M: 148, P: 107, PN: 150, GA: 215, E: 204, E1: 106 },
-  dim = (t, c) => (c.lu && LU[t]) || LEN[t.toUpperCase()] || RAY[t] || LU[t];
+export const LU: Quantites = {
+    A: 150,
+    A1: 107,
+    D: 215,
+    L: 148,
+    M: 148,
+    P: 107,
+    PN: 150,
+    GA: 215,
+    E: 204,
+    E1: 106,
+  },
+  dim = (t: Code, c: { lu?: number }): number => (c.lu && LU[t]) || LEN[t.toUpperCase()] || RAY[t] || LU[t];
 // Une étape = [pièce, sens (1 gauche, -1 droite), altitude de fin]. Géométrie d'axe des rails, en mm.
-export const rep = (n, x) => Array.from({ length: n }, () => x),
-  G = ['E', 1],
-  R = ['E', -1],
-  G1 = ['E1', 1];
-export const CIRCUITS = [
+export const rep = <T>(n: number, x: T): T[] => Array.from({ length: n }, () => x),
+  G: Etape = ['E', 1],
+  R: Etape = ['E', -1],
+  G1: Etape = ['E1', 1];
+const SOURCES: CircuitSource[] = [
   {
     id: 'chantier',
     lu: 1,
@@ -245,7 +267,7 @@ export const CIRCUITS = [
     rug: INK,
     rug2: '#43205A',
     loco: YEL,
-    seq: [].concat(...rep(4, [G, G, G, R])),
+    seq: rep(4, [G, G, G, R]).flat(),
     trees: [
       [1, 1],
       [2, 2],
@@ -272,13 +294,15 @@ export const CIRCUITS = [
   },
   ...SUITE,
 ];
+// geometry.ts complète ces mêmes objets à l'import : sans lui, le tracé et les pièces n'existent pas encore.
+export const CIRCUITS = SOURCES as unknown as Circuit[];
 // Missions des circuits construits par la famille.
-export const MISSIONS_PERSO = [
+export const MISSIONS_PERSO: Mission[] = [
   ['Le tour du propriétaire', 'Suis la voie avec ton doigt, puis lance le train pour l’inauguration.'],
   ['Baptise les lieux', 'Donne un nom à trois endroits du circuit et annonce chaque arrêt.'],
   ['Ingénieur en chef', 'Change un seul rail de place. Le circuit se referme-t-il encore ?'],
 ];
-export const MISSIONS = {
+export const MISSIONS: Record<string, Mission[]> = {
   ...MISSIONS_SUITE,
   ville: [
     ['Bonjour la ville', 'Fais le tour des immeubles et dis bonjour à chaque habitant.'],
@@ -335,7 +359,7 @@ export const MISSIONS = {
   ],
 };
 // `estime` précise ce que la marque ne détaille pas. Les genres d'aiguillages viennent souvent par paire départ + arrivée.
-export const SETS = [
+export const SETS: Coffret[] = [
   {
     id: 'cha',
     ref: '100395147',
@@ -448,7 +472,7 @@ export const SETS = [
   },
 ];
 // Tout ce qui peut entrer dans le bac : coffrets et extensions, avec leur marque et leur genre.
-export const PRODUITS = [
+export const PRODUITS: Produit[] = [
   ...SETS.map((t) => {
     const b = ['BRIO', 'LILLABO', 'LUPILU'].find((m) => t.n.startsWith(m + ' '));
     return { c: 'coffrets', ...t, b: b || 'Autre', n: b ? t.n.slice(b.length + 1) : t.n };
@@ -457,7 +481,7 @@ export const PRODUITS = [
 ];
 
 // Trains dessinés aux formes et couleurs des vrais jouets (photos des vendeurs). pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons. set : coffret qui contient ce train.
-export const TRAINS = [
+export const TRAINS: Train[] = [
   {
     id: 't1',
     n: 'Tramway télécommandé',
@@ -513,14 +537,14 @@ export const TRAINS = [
     w: 2,
   },
 ];
-export const POW = { push: 'À pousser', pile: 'À piles', tele: 'Télécommandé' };
+export const POW: Record<string, string> = { push: 'À pousser', pile: 'À piles', tele: 'Télécommandé' };
 export const MARQUES = ['BRIO', 'LILLABO', 'LUPILU', 'Autre'];
-const cm = (v) => (v / 10).toFixed(1).replace('.0', '').replace('.', ',') + ' cm';
+const cm = (v: number) => (v / 10).toFixed(1).replace('.0', '').replace('.', ',') + ' cm';
 // Ce qu'on peut mesurer à la règle pour reconnaître un rail trouvé en brocante.
-export const mesure = (k) =>
+export const mesure = (k: Code): string =>
   SPECIALES[k]?.[3] ||
   (ACC.includes(k)
     ? 'Accessoire'
     : RAY[k]
       ? cm(2 * RAY[k] * Math.sin(22.5 * RAD)) + ' d’un bout à l’autre'
-      : cm(SPECIALES[k] ? SPECIALES[k][2].voies[0][0][1] : dim(k, {})) + ' de long');
+      : cm(SPECIALES[k] ? (SPECIALES[k][2].voies![0][0][1] as number) : dim(k, {})) + ' de long');

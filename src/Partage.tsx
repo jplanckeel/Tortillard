@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Feuille from './Feuille.tsx';
 
 // Le lien à copier, pour les appareils sans menu de partage.
-export default function Partage({ nom, url, fermer }) {
+export default function Partage({ nom, url, fermer }: { nom: string; url: string; fermer: () => void }) {
   const [etat, setEtat] = useState('');
   const copier = async () => {
     try {
@@ -38,7 +38,7 @@ export default function Partage({ nom, url, fermer }) {
   );
 }
 
-export function LienCasse({ fermer }) {
+export function LienCasse({ fermer }: { fermer: () => void }) {
   return (
     <Feuille
       titre="Ce lien est incomplet"
