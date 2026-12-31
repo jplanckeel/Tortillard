@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACC, CIRCUITS, NAMES, SETS, TRAINS, mesure } from '../shared/data.js';
-import { espace } from '../shared/geometry.js';
+import { ACC, CIRCUITS, NAMES, PRODUITS, SETS, TRAINS, mesure } from '../shared/data.js';
+import { GENRES, SPECIALES } from '../shared/extensions.js';
+import { espace, icon } from '../shared/geometry.js';
 import { DEFAUT, charger, enregistrer } from '../src/memoire.js';
 
 const boite = (v = null) => ({
@@ -45,9 +46,31 @@ test('le coffret Ville suffit pour La Grande Ville', () => {
 });
 test('les coffrets ne contiennent que des pièces connues et mesurables', () => {
   for (const s of SETS) for (const k of Object.keys(s.p)) assert.ok(NAMES[k], k);
-  for (const k of Object.keys(NAMES))
+  for (const k of Object.keys(NAMES).filter((k) => !SPECIALES[k]))
     assert.match(mesure(k), ACC.includes(k) ? /^Accessoire/ : /^\d+(,\d)? cm/, k);
   assert.equal(new Set(TRAINS.map((t) => t.id)).size, TRAINS.length);
+});
+test('chaque extension a un identifiant unique, une marque, un genre et des pièces connues', () => {
+  assert.equal(new Set(PRODUITS.map((t) => t.id)).size, PRODUITS.length);
+  for (const t of PRODUITS) {
+    assert.ok(GENRES[t.c], t.n);
+    assert.ok(['BRIO', 'LILLABO', 'LUPILU', 'Autre'].includes(t.b), t.n);
+    assert.ok(Object.keys(t.p).length, t.n);
+    for (const [k, q] of Object.entries(t.p)) assert.ok(NAMES[k] && q > 0, `${t.n} : ${k}`);
+  }
+});
+test('chaque pièce particulière a un dessin et une taille', () => {
+  for (const k of Object.keys(SPECIALES)) {
+    // L et M désignent les aiguillages des circuits.
+    assert.doesNotMatch(k, /^[LM]/);
+    const i = icon(k);
+    assert.ok(i.d.length > 10 || i.pa.length > 10, k);
+    assert.doesNotMatch(i.d + i.vb + mesure(k), /NaN|undefined/, k);
+  }
+});
+test('les aiguillages mécaniques BRIO 33344 servent dans les circuits', () => {
+  const p = PRODUITS.find((t) => t.ref === '33344').p;
+  assert.ok(CIRCUITS.some((c) => c.need.L <= p.L && c.need.M <= p.M));
 });
 test('la place à prévoir contient le circuit', () => {
   const droit = {

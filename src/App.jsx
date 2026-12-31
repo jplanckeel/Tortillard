@@ -1,5 +1,6 @@
 import { Component } from 'react';
-import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, RAY, SETS, YEL } from '../shared/data.js';
+import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.js';
+import { SPECIALES } from '../shared/extensions.js';
 import { arrivee, depart, icon } from '../shared/geometry.js';
 import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
@@ -182,8 +183,9 @@ export default class App extends Component {
   }
   stock(s = this.state) {
     const o = {};
-    SETS.forEach((t) => {
-      if (s.sets[t.id]) for (const k in t.p) o[k] = (o[k] || 0) + t.p[k];
+    PRODUITS.forEach((t) => {
+      const q = +s.sets[t.id] || 0;
+      if (q > 0) for (const k in t.p) o[k] = (o[k] || 0) + t.p[k] * q;
     });
     s.occ.forEach((p) => (o[p.k] = (o[p.k] || 0) + p.q));
     for (const k in s.extra) o[k] = Math.max(0, (o[k] || 0) + s.extra[k]);
@@ -438,26 +440,11 @@ export default class App extends Component {
         .split('')
         .map((d) => ({ y: -112 * +d, col: '0\n1\n2\n3\n4\n5\n6\n7\n8\n9' })),
       feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
-      sets: SETS.map((t) => {
-        const on = !!s.sets[t.id],
-          q = Object.keys(t.p).reduce((a, k) => a + (ACC.includes(k) ? 0 : t.p[k]), 0);
-        return {
-          n: t.n,
-          sub:
-            t.id === 'gar'
-              ? 'Quai avec 1 rail intégré, train jaune'
-              : q +
-                (q > 1 ? ' rails' : ' pièce') +
-                (t.estime ? (t.estime[0] === ',' ? '' : ' ') + t.estime : ''),
-          on,
-          bg: on ? '#FFC2E2' : '#F5EFF8',
-          tr: on ? INK : '#A996B4',
-          x: on ? 22 : 0,
-          flip: () => this.setState({ sets: { ...s.sets, [t.id]: on ? 0 : 1 } }),
-        };
-      }),
+      sets: { sets: s.sets, changer: (sets) => this.setState({ sets }) },
       stock: Object.keys(NAMES).map((k) => ({
         ...icon(k),
+        k,
+        speciale: !!SPECIALES[k],
         n: NAMES[k][1],
         q: st[k] || 0,
         lm: 'Retirer : ' + NAMES[k][0],

@@ -1,4 +1,5 @@
 import { MISSIONS_SUITE, SUITE } from './circuits.js';
+import { DESSINEES, EXTENSIONS, SPECIALES } from './extensions.js';
 
 // Données : couleurs, rails, circuits, missions et coffrets.
 export const RAD = Math.PI / 180,
@@ -36,9 +37,10 @@ export const NAMES = {
   SI: ['Signal', 'Signaux'],
   ET: ['Étable', 'Étables'],
   CA: ['Caserne', 'Casernes'],
+  ...Object.fromEntries(Object.entries(SPECIALES).map(([k, [un, des]]) => [k, [un, des]])),
 };
 // Accessoires posés sur ou à côté des rails : le circuit se monte aussi sans eux.
-export const ACC = ['PI', 'TU', 'GR', 'GB', 'SI', 'ET', 'CA'];
+export const ACC = ['PI', 'TU', 'GR', 'GB', 'SI', 'ET', 'CA', ...DESSINEES];
 export const LEN = {
     D: 216,
     A: 144,
@@ -328,42 +330,122 @@ export const MISSIONS = {
 export const SETS = [
   {
     id: 'cha',
+    ref: '100395147',
     n: 'LUPILU Chantier, 59 pièces',
     p: { E: 8, E1: 2, A: 1, A1: 2, P: 3, PN: 1, L: 1, M: 1, GR: 1 },
   },
-  { id: 'gar', n: 'LUPILU Gare, 23 pièces', p: { GA: 1 } },
+  {
+    id: 'gar',
+    ref: '100412274002',
+    n: 'LUPILU Gare, 23 pièces',
+    p: { GA: 1, RA: 2 },
+    note: 'avec le train jaune',
+    c: 'gares',
+  },
   // Détail des rails estimé d'après les photos et la taille annoncée : le vendeur ne le donne pas.
   {
     id: 'vil',
+    ref: '963167',
     n: 'WOOD N PLAY Ville, 100 pièces',
     p: { D: 3, A: 1, A1: 2, E1: 14, N: 2, PN1: 1, L1: 1, M1: 1 },
     estime: 'estimés sur photo, à corriger plus bas',
   },
-  { id: 'h8', n: 'BRIO Circuit en 8 voyageurs', p: { E: 12, D: 2, N: 2, SI: 1 } },
-  { id: 'deb', n: 'BRIO Évolution débutant', p: { D: 2, E: 4, A: 1, A1: 1, A2: 1 } },
-  { id: 'int', n: 'BRIO Évolution intermédiaire', p: { D: 4, E: 2, E1: 2, A: 2, A1: 2, L: 1, M: 1 } },
-  { id: 'ava', n: 'BRIO Évolution avancé', p: { H: 1, O1: 1, P1: 1, BU: 2 } },
+  { id: 'h8', ref: '33773', n: 'BRIO Circuit en 8 voyageurs', p: { E: 12, D: 2, N: 2, SI: 1 } },
+  {
+    id: 'deb',
+    ref: '33401',
+    n: 'BRIO Évolution débutant',
+    p: { D: 2, E: 4, A: 1, A1: 1, A2: 1, B2: 1, C2: 1 },
+  },
+  {
+    id: 'int',
+    ref: '33402',
+    n: 'BRIO Évolution intermédiaire',
+    p: { D: 4, E: 2, E1: 2, A: 2, A1: 2, B2: 1, C2: 1, L: 1, M: 1 },
+  },
+  {
+    id: 'ava',
+    ref: '33307',
+    n: 'BRIO Évolution avancé',
+    p: { H: 1, O1: 1, P1: 1, BU: 2, T: 1, XT: 2, RA: 2, B2: 1 },
+    c: 'rails',
+  },
   {
     id: 'b50',
+    ref: '33772',
     n: 'BRIO 50 rails',
-    p: { E: 8, E1: 8, D: 4, A: 4, A1: 4, L: 1, M: 1, N: 2, A2: 4, BU: 2, PI: 4 },
+    p: { E: 8, E1: 8, D: 4, A: 4, A1: 4, L: 1, M: 1, N: 2, A2: 4, B2: 2, C2: 2, BU: 2, RA: 4, PI: 4 },
+    c: 'rails',
     estime: ', répartition des mini droits supposée',
   },
   {
     id: 'b70',
+    ref: '36030',
     n: 'BRIO Rails deluxe, 70 pièces',
-    p: { D: 1, A: 4, A1: 10, E: 12, E1: 11, N: 2, L: 2, M: 2, O1: 2, P1: 2, BU: 2, PI: 5 },
-    estime: ', types d’aiguillages supposés',
+    p: {
+      D: 1,
+      A: 4,
+      A1: 10,
+      E: 12,
+      E1: 11,
+      N: 2,
+      L: 2,
+      M: 2,
+      O1: 2,
+      P1: 2,
+      A2: 6,
+      B2: 3,
+      C2: 3,
+      BU: 2,
+      RA: 2,
+      PI: 5,
+    },
+    c: 'rails',
+    estime: ', types d’aiguillages et mini droits supposés',
   },
-  { id: 'niv', n: 'BRIO Extension double niveau', p: { E: 4, N: 2, PI: 6 } },
-  { id: 'pol', n: 'BRIO Pont levant', p: { PL: 1 } },
-  { id: 'via', n: 'BRIO Viaduc', p: { VI: 1 } },
-  { id: 'lil', n: 'LILLABO Train de base', p: { E: 12, D: 2, N: 2 } },
+  {
+    id: 'niv',
+    ref: '33995',
+    n: 'BRIO Extension double niveau',
+    p: { E: 4, N: 2, PI: 6 },
+    c: 'ponts',
+    note: 'et 2 courbes montantes en plastique',
+  },
+  { id: 'pol', ref: '33757', n: 'BRIO Pont levant', p: { PL: 1 }, c: 'ponts', note: 'rampes comprises' },
+  { id: 'via', ref: '33351', n: 'BRIO Viaduc', p: { VI: 1, N: 2 }, c: 'ponts' },
+  { id: 'lil', ref: '003.200.54', n: 'LILLABO Train de base', p: { E: 12, D: 2, N: 2 } },
   {
     id: 'lup',
+    ref: '100412520',
     n: 'LUPILU Rails et aiguillages',
-    p: { D: 4, A: 2, A1: 2, E: 2, E1: 2, L: 1, M: 1, O1: 1, P1: 1, H: 1, BU: 2 },
+    p: {
+      D: 4,
+      A: 2,
+      A1: 2,
+      E: 2,
+      E1: 2,
+      L: 1,
+      M: 1,
+      O1: 1,
+      P1: 1,
+      H: 1,
+      BU: 2,
+      B2: 2,
+      C2: 1,
+      XT: 2,
+      T: 1,
+      RA: 2,
+    },
+    c: 'rails',
   },
+];
+// Tout ce qui peut entrer dans le bac : coffrets et extensions, avec leur marque et leur genre.
+export const PRODUITS = [
+  ...SETS.map((t) => {
+    const b = ['BRIO', 'LILLABO', 'LUPILU'].find((m) => t.n.startsWith(m + ' '));
+    return { c: 'coffrets', ...t, b: b || 'Autre', n: b ? t.n.slice(b.length + 1) : t.n };
+  }),
+  ...EXTENSIONS,
 ];
 export const FOUND = [
   ['D', 18, 38, 18],
@@ -431,8 +513,9 @@ export const MARQUES = ['BRIO', 'LILLABO', 'LUPILU', 'Autre'];
 const cm = (v) => (v / 10).toFixed(1).replace('.0', '').replace('.', ',') + ' cm';
 // Ce qu'on peut mesurer à la règle pour reconnaître un rail trouvé en brocante.
 export const mesure = (k) =>
-  ACC.includes(k)
+  SPECIALES[k]?.[3] ||
+  (ACC.includes(k)
     ? 'Accessoire'
     : RAY[k]
       ? cm(2 * RAY[k] * Math.sin(22.5 * RAD)) + ' d’un bout à l’autre'
-      : cm(dim(k, {})) + ' de long';
+      : cm(SPECIALES[k] ? SPECIALES[k][2].voies[0][0][1] : dim(k, {})) + ' de long');

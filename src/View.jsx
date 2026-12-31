@@ -1,5 +1,6 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
+import Extensions from './Extensions.jsx';
 import Galerie from './Galerie.jsx';
 import Impression from './Impression.jsx';
 import Occasion from './Occasion.jsx';
@@ -1044,131 +1045,87 @@ function Bac({ v }) {
           backgroundColor: '#fff',
         }}
       >
-        <h3 style={{ margin: '0 0 12px', fontSize: '18px', fontWeight: '800' }}>Mes coffrets</h3>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
-            gap: '8px',
-          }}
-        >
-          {v.sets.map((s, index) => (
-            <Fragment key={index}>
-              <button
-                onClick={s.flip}
-                aria-pressed={s.on}
-                style={{
-                  width: '100%',
-                  minHeight: '64px',
-                  padding: '10px 14px 10px 18px',
-                  borderRadius: '24px',
-                  backgroundColor: s.bg,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                  textAlign: 'left',
-                }}
-              >
-                <span>
-                  <strong
-                    style={{ display: 'block', fontSize: '16px', fontWeight: '700', lineHeight: '1.2' }}
-                  >
-                    {s.n}
-                  </strong>
-                  <span style={{ fontSize: '14px', fontWeight: '500' }}>{s.sub}</span>
-                </span>
-                <span
-                  style={{
-                    flex: 'none',
-                    width: '54px',
-                    height: '32px',
-                    padding: '4px',
-                    borderRadius: '16px',
-                    backgroundColor: s.tr,
-                    transition: 'background-color .3s',
-                  }}
-                >
-                  <span
-                    style={{
-                      display: 'block',
-                      width: '24px',
-                      height: '24px',
-                      borderRadius: '50%',
-                      backgroundColor: '#fff',
-                      transform: `translateX(${s.x}px)`,
-                      transition: 'transform .4s cubic-bezier(.3,1.6,.5,1)',
-                    }}
-                  />
-                </span>
-              </button>
-            </Fragment>
-          ))}
-        </div>
+        <Extensions {...v.sets} pieces={v.stock.filter((p) => p.speciale)} />
         <Occasion {...v.occ} />
         <h3 className="tt3">Mes rails, tout compris</h3>
         <div
           className="bg"
           style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}
         >
-          {v.stock.map((p, index) => (
-            <Fragment key={index}>
-              <div
-                style={{
-                  padding: '14px 10px 10px',
-                  borderRadius: '24px',
-                  backgroundColor: '#F5EFF8',
-                  textAlign: 'center',
-                }}
-              >
-                <svg width="110" height="62" viewBox={p.vb} aria-hidden="true">
-                  <path d={p.d} fill="none" stroke="#C48A4C" strokeWidth="44" />
-                  <path d={p.d} fill="none" stroke={p.wo} strokeWidth="38" />
-                  <path d={p.d} fill="none" stroke="#B0763B" strokeWidth="30" />
-                  <path d={p.d} fill="none" stroke={p.wo} strokeWidth="19" />
-                  <path d={p.pa} fill="#77718A" />
-                  <path d={p.pb} fill="#2E9BE6" />
-                </svg>
-                <div style={{ fontSize: '14px', fontWeight: '700', margin: '4px 0 6px' }}>{p.n}</div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <button
-                    onClick={p.minus}
-                    aria-label={p.lm}
-                    style={{
-                      width: '44px',
-                      height: '44px',
-                      borderRadius: '50%',
-                      backgroundColor: '#fff',
-                      fontSize: '24px',
-                      fontWeight: '700',
-                    }}
-                  >
-                    −
-                  </button>
-                  <strong
-                    style={{ fontFamily: "'Bagel Fat One', sans-serif", fontWeight: '400', fontSize: '26px' }}
-                  >
-                    {p.q}
-                  </strong>
-                  <button
-                    onClick={p.plus}
-                    aria-label={p.lp}
-                    style={{
-                      width: '44px',
-                      height: '44px',
-                      borderRadius: '50%',
-                      backgroundColor: '#fff',
-                      fontSize: '24px',
-                      fontWeight: '700',
-                    }}
-                  >
-                    +
-                  </button>
+          {v.stock
+            .filter((p) => !p.speciale || p.q)
+            .map((p) => (
+              <Fragment key={p.k}>
+                <div
+                  style={{
+                    padding: '14px 10px 10px',
+                    borderRadius: '24px',
+                    backgroundColor: '#F5EFF8',
+                    textAlign: 'center',
+                  }}
+                >
+                  <svg width="110" height="62" viewBox={p.vb} aria-hidden="true">
+                    <path d={p.d} fill="none" stroke="#C48A4C" strokeWidth="44" />
+                    <path d={p.d} fill="none" stroke={p.wo} strokeWidth="38" />
+                    <path d={p.d} fill="none" stroke="#B0763B" strokeWidth="30" />
+                    <path d={p.d} fill="none" stroke={p.wo} strokeWidth="19" />
+                    <path d={p.pa} fill="#77718A" />
+                    <path d={p.pb} fill="#2E9BE6" />
+                  </svg>
+                  <div style={{ fontSize: '14px', fontWeight: '700', margin: '4px 0 6px' }}>{p.n}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <button
+                      onClick={p.minus}
+                      aria-label={p.lm}
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '50%',
+                        backgroundColor: '#fff',
+                        fontSize: '24px',
+                        fontWeight: '700',
+                      }}
+                    >
+                      −
+                    </button>
+                    <strong
+                      style={{
+                        fontFamily: "'Bagel Fat One', sans-serif",
+                        fontWeight: '400',
+                        fontSize: '26px',
+                      }}
+                    >
+                      {p.q}
+                    </strong>
+                    <button
+                      onClick={p.plus}
+                      aria-label={p.lp}
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '50%',
+                        backgroundColor: '#fff',
+                        fontSize: '24px',
+                        fontWeight: '700',
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </Fragment>
-          ))}
+              </Fragment>
+            ))}
         </div>
+        {v.stock.some((p) => p.speciale && p.q) && (
+          <p className="aide" style={{ marginTop: '14px' }}>
+            Pas encore utilisé dans nos circuits :{' '}
+            {v.stock
+              .filter((p) => p.speciale && p.q)
+              .map((p) => p.n.toLowerCase())
+              .join(', ')}
+            .
+          </p>
+        )}
       </div>
     </section>
   );
