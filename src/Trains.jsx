@@ -207,6 +207,7 @@ export default function Trains({ v }) {
   return (
     <section
       aria-label="Mes trains"
+      data-ecran="trains"
       className="sc tr"
       style={{
         opacity: v.garage.o,
@@ -215,7 +216,9 @@ export default function Trains({ v }) {
         transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.garage.d}`,
       }}
     >
-      <h2>Mes trains</h2>
+      <h2 data-titre tabIndex="-1">
+        Mes trains
+      </h2>
       <p>
         {q ? `${q} ${q > 1 ? 'trains' : 'train'} au dépôt. ` : 'Le dépôt est vide. '}
         {q ? `Choisis ceux qui roulent ensemble, ${v.trains.max} au maximum.` : 'Ajoute ton premier train.'}

@@ -9,6 +9,7 @@ import { accueillir, charger, enregistrer } from './memoire.js';
 import { NOMS, SAISONS, saisonDu } from './saisons.js';
 import { Scene } from './scene.js';
 import { longueur, rame } from './modeles.js';
+import { Historique } from './retour.js';
 import { MAX_TRAINS, quiTient } from './trafic.js';
 import { circuitDemande } from './lien.js';
 import View from './View.jsx';
@@ -24,6 +25,9 @@ const AIDE = {
   VI: 'Le train passe sur les arches',
   PL: 'Le pont et ses deux rampes, déjà assemblés',
 };
+
+// Téléphone couché, ou fenêtre basse : la scène passe à gauche et le panneau à droite. Même seuil dans styles.css.
+const couche = (W, H) => W >= 560 && H < 560;
 
 export default class App extends Component {
   constructor(p) {
@@ -73,14 +77,23 @@ export default class App extends Component {
     this.last = 0;
     const tick = (now) => {
       this.raf = requestAnimationFrame(tick);
+      const { screen: s, atelier, galerie, print, accueil, invente } = this.state;
+      // Sans action depuis un moment, 30 images par seconde suffisent et ménagent la batterie.
+      if (s !== 'play' && now > this.until && now - this.last < 30) return;
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
-      const s = this.state.screen;
-      if (this.state.atelier) return;
+      if (atelier || galerie || print || accueil || invente) return;
       if (s === 'bac' || s === 'trains' || s === 'scan' || s === 'splash') return;
       this.sc.frame(now, dt);
     };
     this.raf = requestAnimationFrame(tick);
+    this.histo = new Historique(
+      () => this.state,
+      (o) => {
+        clearTimeout(this.tm);
+        this.go(o);
+      },
+    );
     if (this.state.screen === 'scan') this.runScan();
     if (this.state.screen === 'build') this.setState({ step: 2 }, () => this.aim());
   }
@@ -89,6 +102,7 @@ export default class App extends Component {
     this.ro && this.ro.disconnect();
     clearTimeout(this.tm);
     this.finInst();
+    this.histo.fin();
   }
   componentDidUpdate(_, a) {
     const b = this.state;
@@ -98,6 +112,13 @@ export default class App extends Component {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
+    this.histo.suivre();
+    const ecran = (s) => (s.atelier ? 'atelier' : s.screen);
+    // Clavier et lecteurs d'écran repartent du titre du nouvel écran.
+    if (ecran(a) !== ecran(b))
+      this.el.parentNode
+        .querySelector(`[data-ecran="${ecran(b)}"] [data-titre], [data-ecran="${ecran(b)}"][data-titre]`)
+        ?.focus({ preventScroll: true });
   }
   enPiste(s = this.state) {
     return s.piste.map((id) => s.trains.find((t) => t.id === id)).filter(Boolean);
@@ -129,37 +150,46 @@ export default class App extends Component {
     this.wake();
     const y = null,
       { W, H } = sc,
-      md = W >= 1000 ? 2 : W >= 740 ? 1 : 0;
+      md = couche(W, H) ? 3 : W >= 1000 ? 2 : W >= 740 ? 1 : 0,
+      css = getComputedStyle(this.el.parentNode),
+      // Encoche et barre d'accueil des téléphones.
+      [mh, mb, mg, mr] = ['--haut', '--bas', '--gauche', '--droite'].map(
+        (k) => parseFloat(css.getPropertyValue(k)) || 0,
+      );
     sc.fol = false;
     sc.step = null;
     sc.orbit = sc.tilt = 0;
     sc.sway = s.screen === 'home';
     sc.vie = !(s.screen === 'detail' && s.view === 'plan');
-    // Zone libre [x0, x1, y0, y1] pour la scène : téléphone, tablette debout, tablette couchée ou ordinateur.
+    // Zone libre [x0, x1, y0, y1] pour la scène : téléphone, tablette debout, tablette couchée ou ordinateur, téléphone couché.
     const Z =
         {
           home: [
             [0, W, 236, H - 246],
             [0, W, 340, H - 345],
             [W < 1280 ? 430 : 440, W - 10, 146, H - 222],
+            [Math.max(330, W * 0.44), W - 10, 72, H - 12],
           ],
           detail: [
             [0, W, 92, H - 466],
             [0, W, 110, H - 518],
             [0, W - 444, 100, H - 40],
+            [0, W / 2 - 12, 72, H - 12],
           ],
           build: [
             [0, W, 96, H - 262],
             [0, W, 110, H - 300],
             [0, W - 500, 90, H - 40],
+            [0, W / 2 - 12, 76, H - 12],
           ],
           play: [
             [0, W, 158, H - 356],
             [0, W, 180, H - 424],
             [0, W - 500, 130, H - 40],
+            [0, W / 2 - 12, 76, H - 12],
           ],
         }[s.screen] || 0,
-      [a, b, c, d] = Z ? Z[md] : [0, W, 236, H - 246];
+      [a, b, c, d] = (Z ? Z[md] : [0, W, 236, H - 246]).map((q, k) => q + [mg, -mr, mh, -mb][k]);
     const x = (a + b) / 2,
       v = (c + d) / 2,
       w = (b - a) * (md === 2 && s.screen === 'home' ? 0.84 : md ? 0.86 : 0.955),
@@ -216,7 +246,7 @@ export default class App extends Component {
       depart: atelier,
       stock: this.stock(),
       numero: persos.length,
-      large: this.state.W >= 1000,
+      large: this.state.W >= 1000 || couche(this.state.W, this.state.H),
       brouillon: (m) => this.setState({ brouillon: m }),
       fermer: () => this.setState({ atelier: null }, () => this.aim()),
       // Renvoie false si l'appareil refuse d'enregistrer, et ne change alors rien.
@@ -389,16 +419,17 @@ export default class App extends Component {
       nk = Object.keys(c.need).length,
       W = s.W,
       H = s.H,
-      wd = W >= 740,
+      bas = couche(W, H),
+      cote = W >= 1000 || bas,
+      wd = W >= 740 || bas,
       bi = s.inst ? 64 : 0, // place du bouton « Installer »
-      spK =
-        W >= 1000
-          ? Math.min((H - 40) / 560, (W * 0.56) / 390)
-          : wd
-            ? Math.min(W / 390, (H - 250 - bi) / 545)
-            : Math.min(W / 390, (H - 200 - bi) / 545),
-      spX = W >= 1000 ? W * 0.03 : (W - 390 * spK) / 2,
-      spY = W >= 1000 ? (H - 600 * spK) / 2 : 0,
+      spK = cote
+        ? Math.min((H - 40) / 560, (W * 0.56) / 390)
+        : wd
+          ? Math.min(W / 390, (H - 250 - bi) / 545)
+          : Math.min(W / 390, (H - 200 - bi) / 545),
+      spX = cote ? W * 0.03 : (W - 390 * spK) / 2,
+      spY = cote ? (H - 600 * spK) / 2 : 0,
       fst = { ...st };
     FOUND.forEach(([k]) => {
       fst[k] = (fst[k] || 0) + 1;
@@ -442,7 +473,7 @@ export default class App extends Component {
       spK,
       spX,
       spY,
-      spB: W >= 1000 ? Math.round(H - spY - 484 * spK) + 'px' : '34px',
+      spB: cote ? Math.round(H - spY - 484 * spK) + 'px' : 'calc(34px + var(--bas))',
       strip: tous.map((q, k) => ({
         n: q.flat,
         bg: q.bg,
@@ -518,9 +549,9 @@ export default class App extends Component {
       missAnim: ['ttA', 'ttB', 'ttUp'][s.age],
       mTitle: M[0],
       mText: M[1],
-      cols: s.W >= 1000 ? 3 : s.W >= 740 ? 6 : Math.min(3, nk),
-      cardH: nk > 3 && s.W < 740 ? 91 : nk > 3 || s.W >= 740 ? 116 : 190,
-      svgH: nk > 3 && s.W < 740 ? 32 : nk > 3 || s.W >= 740 ? 48 : 104,
+      cols: cote ? 3 : s.W >= 740 ? 6 : Math.min(3, nk),
+      cardH: nk > 3 && (s.W < 740 || bas) ? 91 : nk > 3 || s.W >= 740 ? 116 : 190,
+      svgH: nk > 3 && (s.W < 740 || bas) ? 32 : nk > 3 || s.W >= 740 ? 48 : 104,
       btnBg: c.bg === YEL ? '#FF4A2B' : YEL,
       playTitle: s.fol ? 0 : 1,
       startBuild: () => this.go({ screen: 'build', step: 0 }),
@@ -726,12 +757,24 @@ export default class App extends Component {
       up: (e) => {
         if (!this.sc.held) return;
         this.sc.held = 0;
+        // Geste repris par le navigateur, par exemple pour zoomer à deux doigts.
+        if (e.type === 'pointercancel') return;
         const d = e.clientX - this.sx;
         if (scr === 'home' && Math.abs(d) > 45) this.jump(s.i + (d < 0 ? 1 : -1));
       },
     };
   }
   render() {
-    return <View v={this.values()} />;
+    const v = this.values(),
+      { screen, atelier } = this.state;
+    // Lu à voix haute quand on change de circuit ou d'étape.
+    v.annonce = atelier
+      ? ''
+      : screen === 'build'
+        ? `Étape ${v.stepOf} : ${v.st.q.slice(2)} ${v.st.n}. ${v.st.h}`
+        : screen === 'home'
+          ? `${v.c.flat}, ${v.meta}. ${v.okText}`
+          : '';
+    return <View v={v} />;
   }
 }

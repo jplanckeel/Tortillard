@@ -152,6 +152,7 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
               opacity={p.hi ? 0.45 : 0.55}
             />
             <path
+              className="at-o"
               d={o}
               fill={couleur(p)}
               stroke={pris ? '#fff' : '#2A1036'}
@@ -378,7 +379,14 @@ export default function Atelier({
                 ? ['Presque ! Tourne encore pour arriver dans le bon sens', '#fff']
                 : [`Le départ est à ${cm} cm`, '#fff'];
   return (
-    <section className="at" aria-label="Construire mon circuit" style={{ background: tons[2] }}>
+    <section
+      className="at"
+      aria-label="Construire mon circuit"
+      data-ecran="atelier"
+      data-titre
+      tabIndex="-1"
+      style={{ background: tons[2] }}
+    >
       <div className="at-g">
         <Tapis
           {...{ a, sel, tons, svg }}

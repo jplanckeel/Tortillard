@@ -28,7 +28,19 @@ const Json = ({ d }) => (
     }}
   />
 );
-function Page({ site, css, url, titre, description, img, fil = [], fond = '#FFD02E', noindex, children }) {
+function Page({
+  site,
+  css,
+  url,
+  titre,
+  description,
+  img,
+  fil = [],
+  fond = '#FFD02E',
+  texte = '#2A1036',
+  noindex,
+  children,
+}) {
   return (
     <html lang="fr">
       <head>
@@ -69,7 +81,7 @@ function Page({ site, css, url, titre, description, img, fil = [], fond = '#FFD0
         )}
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
-      <body style={{ '--fond': fond }}>
+      <body style={{ '--fond': fond, '--texte': texte }}>
         <header className="haut">
           <a className="logo" href="/">
             <img src="/favicon.svg" alt="" width="36" height="36" />
@@ -123,6 +135,7 @@ function Circuit({ c, ...p }) {
       description={`${resume(c)} Plan numéroté, liste des pièces et idées de jeu.`}
       img={image(c)}
       fond={c.bg}
+      texte={c.fg}
       fil={[
         ['Circuits', '/circuits/'],
         [c.flat, chemin(c)],

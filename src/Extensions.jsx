@@ -88,7 +88,15 @@ export function Catalogue({ sets, changer, pieces, fermer, accueil }) {
           placeholder="33344, échangeur, pont…"
         />
       </label>
-      <Choix titre="Marque" options={[['', 'Toutes'], ...MARQUES.map((m) => [m, m])]} v={b} set={setB} />
+      <Choix
+        titre="Marque"
+        options={[['', 'Toutes'], ...MARQUES.map((m) => [m, m])]}
+        v={b}
+        set={(x) => {
+          setB(x);
+          if (x && c === 'unite') setC('');
+        }}
+      />
       {tout && (
         <Choix
           titre="Genre"
