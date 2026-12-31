@@ -105,15 +105,17 @@ const Place = ({ c }) => (
   </p>
 );
 function Fiche({ c }) {
+  // Les grands circuits ont une longue liste d'étapes, mise sur deux colonnes pour tenir sur la page.
+  const longue = c.steps.length > 14;
   return (
-    <article className="fiche">
+    <article className={'fiche' + (longue ? ' longue' : '')}>
       <header style={{ borderColor: c.bg }}>
         <h1>{c.flat}</h1>
         <span>
           {c.age}, {c.pieces.length} rails
         </span>
       </header>
-      <Plan c={c} numeros />
+      <Plan c={c} numeros gros={longue ? 1.5 : 1} />
       <Place c={c} />
       <div className="cols">
         <section>

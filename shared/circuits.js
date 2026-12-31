@@ -1,4 +1,4 @@
-// Les 25 circuits ajoutés aux 10 premiers. L'écriture des rails est expliquée dans voie.js.
+// Les 35 circuits ajoutés aux 10 premiers. L'écriture des rails est expliquée dans voie.js.
 // `acc` : [accessoire, rang du rail dans la suite à partir de 0, côté (1 gauche, -1 droite)].
 // `eau` : rang du rail sous lequel coule le ruisseau.
 import { voie } from './voie.js';
@@ -21,6 +21,9 @@ const circuit = (id, title, age, ton, seq, plus = {}) => {
     sides = (plus.sides || []).map((v) => ({ ...v, seq: voie(v.seq) }));
   return { id, title, age: `dès ${age} ans`, bg, fg, rug, rug2, loco, ...plus, seq: voie(seq), sides };
 };
+
+// Une moitié qui tourne de 180° posée deux fois se referme toujours exactement.
+const deux = (s) => s + ' ' + s;
 
 export const SUITE = [
   // Faciles : petites boucles, peu de rails.
@@ -93,6 +96,67 @@ export const SUITE = [
     ],
     eau: 0,
   }),
+  // Très grands : de 30 à 50 rails, souvent plusieurs coffrets.
+  circuit(
+    'deballage',
+    'Le Grand\nDéballage',
+    5,
+    'jaune',
+    'L1> A PN1 M1> 2G D r 3g A1 2r 2G N+ N- A1 2G D r 3g A1 2r 2G',
+    { grand: 1, sides: [{ de: 0, vers: 0, seq: 'g D g' }] },
+  ),
+  circuit('labyrinthe', 'Le\nLabyrinthe', 5, 'mauve', deux('2G D 2G A1 2r 4g 2r A1'), {
+    grand: 1,
+    acc: [['TU', 2]],
+  }),
+  circuit('chateau', 'Le Château\nfort', 4, 'vert', deux(deux('D 2g A1 2r A1 2g')), {
+    grand: 1,
+    acc: [
+      ['TU', 0],
+      ['GB', 18, -1],
+    ],
+  }),
+  circuit('croix', 'La Croix\ndes géants', 4, 'corail', deux(deux('A 2G A 2R A 2G')), { grand: 1 }),
+  circuit('fleuve', 'Le Long\nFleuve', 4, 'ciel', deux('A G R A1 R G A1 G R A1 R G A 4G'), {
+    grand: 1,
+    acc: [['ET', 3, -1]],
+  }),
+  circuit(
+    'geant',
+    'Le Huit\ngéant',
+    4,
+    'bleu',
+    'H D A A1 2G 3A1 2G 3A1 2G A1 A D h D A A1 2R 3A1 2R 3A1 2R A1 A D',
+    {
+      grand: 1,
+      acc: [['GB', 18, 1]],
+    },
+  ),
+  circuit('russes', 'Montagnes\nrusses', 5, 'nuit', deux('N+ A^ N- N+ A^ N- 2G D R G D 2G'), {
+    grand: 1,
+    acc: [['TU', 8]],
+  }),
+  circuit('ligne', 'La Ligne\ndes nuages', 5, 'rose', deux('N+ 2G^ D^ 2R^ D^ 2G^ D^ 2G^ D^ N-'), {
+    grand: 1,
+  }),
+  circuit('triage', 'Le Triage\ngéant', 6, 'mauve', deux('L> O1< D A1 P1< M> 2G D 2G'), {
+    grand: 1,
+    acc: [['GB', 8, -1]],
+    sides: [
+      { de: 0, vers: 1, seq: 'G A A1 G' },
+      { de: 1, vers: 0, seq: 'r D r' },
+      { de: 2, vers: 3, seq: 'G A A1 G' },
+      { de: 3, vers: 2, seq: 'r D r' },
+    ],
+  }),
+  circuit(
+    'traversee',
+    'La Grande\nTraversée',
+    6,
+    'vert',
+    'PL 2G R G R G N+ VI^ N- 2G D A1 A1 D 2G R G R G L> A D A M> 2G',
+    { grand: 1, sides: [{ de: 0, vers: 0, seq: 'G D G' }], eau: 8, acc: [['TU', 12]] },
+  ),
 ];
 // Trois missions par circuit : 2-3 ans, 4-5 ans, 6 ans et plus.
 export const MISSIONS_SUITE = {
@@ -220,5 +284,55 @@ export const MISSIONS_SUITE = {
     ['Bon voyage', 'Choisis un pays pour chaque virage et dis bonjour.'],
     ['Les bagages', 'Prépare trois wagons : habits, goûter et doudou. N’oublie rien !'],
     ['Quatre-vingts secondes', 'Fais le tour du monde en moins de quatre-vingts secondes, pont compris.'],
+  ],
+  deballage: [
+    ['Tout le bac !', 'Cherche les rails de la même forme et tends-les à celui qui construit.'],
+    ['Chef de chantier', 'Un joueur lit le plan, l’autre pose. Changez de rôle à chaque virage.'],
+    ['Sans se tromper', 'Montez tout le circuit en moins de vingt minutes.'],
+  ],
+  labyrinthe: [
+    ['Il est passé où ?', 'Suis le train du doigt sans le perdre.'],
+    ['La sortie', 'Cache un jeton dans un couloir. Le train doit le retrouver.'],
+    ['Le plan secret', 'Dessine le labyrinthe de mémoire, puis compare avec le vrai.'],
+  ],
+  chateau: [
+    ['Bonjour le roi', 'Pose le roi au milieu et salue-le à chaque tour.'],
+    ['La garde', 'Mets un garde à chaque coin. Le train leur apporte à manger.'],
+    ['L’assaut', 'Fais entrer trois wagons au château sans que le garde te voie bouger.'],
+  ],
+  croix: [
+    ['Les quatre maisons', 'Pose un doudou au bout de chaque branche et rends-lui visite.'],
+    ['Le grand facteur', 'Livre une lettre de couleur dans chaque branche.'],
+    ['Course en équipe', 'Chacun garde une branche et relance le train dès qu’il arrive.'],
+  ],
+  fleuve: [
+    ['Au fil de l’eau', 'Fais nager un poisson à côté du train, d’un bout à l’autre.'],
+    ['Les escales', 'Choisis quatre villes au bord du fleuve et annonce-les.'],
+    ['Le grand voyage', 'Estime la longueur du circuit en pas, puis mesure-la avec un mètre.'],
+  ],
+  geant: [
+    ['Coucou, au revoir', 'Dis coucou quand le train arrive et au revoir quand il repart.'],
+    ['Le carrefour', 'Un joueur règle la circulation au milieu avec les mains.'],
+    ['Trois trains', 'Fais rouler trois trains sans jamais en arrêter un au croisement.'],
+  ],
+  russes: [
+    ['Ouh là là !', 'Lève les bras à chaque descente.'],
+    ['Compte les bosses', 'Combien de montées en un tour ? Et en trois tours ?'],
+    ['Le poids lourd', 'Charge le train au maximum. Passe-t-il les quatre bosses ?'],
+  ],
+  ligne: [
+    ['Dans les nuages', 'Pose du coton sous les ponts et traverse les nuages.'],
+    ['Le contrôleur', 'Vérifie les billets avant chaque montée.'],
+    ['Pont solide', 'Trouve la pile la plus utile. Que se passe-t-il si on la déplace ?'],
+  ],
+  triage: [
+    ['Par ici !', 'Montre du doigt la voie que le train va prendre.'],
+    ['Chaque chose à sa voie', 'Une couleur de wagon par voie. Range-les toutes.'],
+    ['Le grand horaire', 'Écris l’heure de départ de trois trains et fais-les partir à temps.'],
+  ],
+  traversee: [
+    ['Pont ou tunnel ?', 'Dis « pont » ou « tunnel » avant que le train y arrive.'],
+    ['Les explorateurs', 'Trouve un trésor au pont levant, un au viaduc et un dans le tunnel.'],
+    ['Le carnet de voyage', 'Note ou dessine cinq choses vues pendant la traversée.'],
   ],
 };

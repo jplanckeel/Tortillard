@@ -321,7 +321,7 @@ export function build(c) {
   c.steps = [];
   ps.forEach((p) => {
     const l = c.steps[c.steps.length - 1];
-    if (l && l.t === p.t && l.s === p.s) l.n++;
+    if (l && l.t === p.t && l.s === p.s && p.t !== 'N') l.n++;
     else c.steps.push({ t: p.t, s: p.s, n: 1 });
     p.st = c.steps.length - 1;
   });

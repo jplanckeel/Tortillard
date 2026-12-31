@@ -33,18 +33,29 @@ test('le coffret Chantier et la gare suffisent pour les quatre circuits LUPILU',
       if (!ACC.includes(k)) assert.ok((bac[k] || 0) >= n, `${c.flat} : il manque ${k}`);
 });
 
-test('35 circuits différents, avec des noms uniques', () => {
-  assert.equal(CIRCUITS.length, 35);
-  assert.equal(new Set(CIRCUITS.map((c) => c.id)).size, 35);
-  assert.equal(new Set(CIRCUITS.map((c) => c.flat)).size, 35);
-  assert.equal(new Set(CIRCUITS.map((c) => JSON.stringify([c.seq, c.sides.map((v) => v.seq)]))).size, 35);
+test('45 circuits différents, avec des noms uniques', () => {
+  assert.equal(CIRCUITS.length, 45);
+  assert.equal(new Set(CIRCUITS.map((c) => c.id)).size, 45);
+  assert.equal(new Set(CIRCUITS.map((c) => c.flat)).size, 45);
+  assert.equal(new Set(CIRCUITS.map((c) => JSON.stringify([c.seq, c.sides.map((v) => v.seq)]))).size, 45);
 });
-test('chaque circuit se monte avec trois coffrets au plus parmi ceux de l’application', () => {
+test('les dix très grands circuits ont au moins 28 rails et tiennent dans tous les coffrets réunis', () => {
+  const tout = {},
+    grands = CIRCUITS.filter((c) => c.grand);
+  for (const s of SETS) for (const [k, n] of Object.entries(s.p)) tout[k] = (tout[k] || 0) + n;
+  assert.equal(grands.length, 10);
+  for (const c of grands) {
+    assert.ok(c.pieces.length >= 28, `${c.flat} : ${c.pieces.length} rails`);
+    for (const [k, n] of Object.entries(c.need))
+      assert.ok(ACC.includes(k) || tout[k] >= n, `${c.flat} : ${k}`);
+  }
+});
+test('chaque circuit courant se monte avec trois coffrets au plus parmi ceux de l’application', () => {
   const suffit = (c, l) =>
     Object.entries(c.need).every(
       ([k, n]) => ACC.includes(k) || l.reduce((a, s) => a + (s.p[k] || 0), 0) >= n,
     );
-  for (const c of CIRCUITS)
+  for (const c of CIRCUITS.filter((q) => !q.grand))
     assert.ok(
       SETS.some((a) =>
         SETS.some(
