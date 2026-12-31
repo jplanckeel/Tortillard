@@ -838,3 +838,34 @@ a:hover {
     transition: none !important;
   }
 }
+/* Liens vers les pages publiques, et contenu de l'accueil avant le démarrage de l'application */
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 28px;
+}
+.liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 3px;
+}
+.attente {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 48px max(24px, calc(50% - 360px));
+  background: #ff4a2b;
+  color: #2a1036;
+  font:
+    600 19px/1.5 Figtree,
+    'Segoe UI',
+    sans-serif;
+}
+.attente h1 {
+  margin: 0;
+  font:
+    400 clamp(36px, 8vw, 60px)/1.1 'Bagel Fat One',
+    'Arial Black',
+    sans-serif;
+}

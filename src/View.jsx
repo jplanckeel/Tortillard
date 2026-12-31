@@ -1,6 +1,7 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
 import Impression from './Impression.jsx';
+import Liens from './Liens.jsx';
 import Occasion from './Occasion.jsx';
 import Trains, { Aiguilleur } from './Trains.jsx';
 
@@ -1194,6 +1195,7 @@ function Bac({ v }) {
             </Fragment>
           ))}
         </div>
+        <Liens />
       </div>
     </section>
   );

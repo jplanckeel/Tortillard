@@ -1,6 +1,10 @@
 services:
   tortillard:
-    build: .
+    build:
+      context: .
+      args:
+        # À définir dans un fichier .env à côté de celui-ci : SITE_URL=https://exemple.fr
+        SITE_URL: ${SITE_URL:-}
     image: tortillard
     restart: unless-stopped
     ports:

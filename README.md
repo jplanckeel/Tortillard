@@ -26,6 +26,18 @@ docker compose up -d --build
 
 L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le serveur lui-même, à placer derrière un reverse proxy qui gère le HTTPS.
 
+## Référencement
+
+Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
+
+Avant la mise en ligne, indiquer l'adresse du site dans un fichier `.env` à côté de `compose.yaml` :
+
+```sh
+SITE_URL=https://exemple.fr
+```
+
+Sans elle, le site fonctionne mais n'a ni `sitemap.xml`, ni adresse canonique, ni image de partage.
+
 ## Organisation du code
 
 | Fichier              | Contenu                                                     |
@@ -41,6 +53,7 @@ L'application répond sur `http://127.0.0.1:8080`. Elle n'écoute que sur le ser
 | `src/Trains.jsx`     | collection de trains                                        |
 | `src/Impression.jsx` | fiches A4 et petits feuillets à imprimer                    |
 | `src/memoire.js`     | enregistrement du bac et des trains dans le navigateur      |
+| `site/`              | pages publiques, images de partage, plan du site            |
 | `catalogue/`         | catalogue des rails et coffrets, avec les sources           |
 
 Pour ajouter un circuit, il suffit d'une entrée dans `CIRCUITS` et de trois missions dans `MISSIONS`. `npm test` dit s'il se referme.
