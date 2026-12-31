@@ -30,6 +30,13 @@ test('les circuits inventés, aiguillages compris, font l’aller-retour', () =>
     assert.equal(versCircuit(sur(recu))?.d, sur(versCircuit(p)).d);
   }
 });
+test('les rails particuliers font l’aller-retour par le lien', () => {
+  const rails = 'XT.D.E1.E1.E1.E1.E1.A1.A2.C2.D.E1d.E1d.E1d.E1d.E1d.A1.A2.B2',
+    recu = sur(lirePartage(`#nom=Sablier&ton=bleu&rails=${rails}`));
+  assert.equal(ecrire(recu.m), rails);
+  for (const r of ['T,A,B2,A1.E.E.A1.E.E.T.E.E.A1.E.E', 'EC.ECd.ECd.EC.E.E.E.E.EC.ECd.ECd.EC.E.E.E.E'])
+    assert.equal(ecrire(sur(lirePartage(`#rails=${r}`), r).m), r);
+});
 test('un circuit de l’application garde son adresse courte', () => {
   assert.equal(adresse('huit', null, O), O + '/?circuit=huit');
   assert.deepEqual(ouvrir(O + '/?circuit=huit'), { screen: 'detail', lien: 'huit' });

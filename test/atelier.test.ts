@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TRAINS } from '../shared/data.ts';
 import {
+  adapter,
   ajouter,
   analyser,
   compter,
@@ -97,8 +98,90 @@ test('« Relier la voie » rejoint l’autre aiguillage', () => {
   assert.ok(l);
   assert.equal(analyser(l).c?.tours, 2);
 });
+// Rails particuliers des extensions.
+const PLUS: Quantites = { ...BAC, D: 5, A: 5, A2: 4, E: 12, XT: 2, T: 2, YB: 1, YC: 1, EC: 8, B2: 2, C2: 2 };
+const branche = (s: string, i: number, v: string) => m(s).with(i, { ...m(s)[i], b: m(v) });
+
+test('la double courbe se traverse deux fois toute seule', () => {
+  for (const [s, n] of [
+    ['XT< D 5g A1 A2 C2 D 5r A1 A2 B2', 1],
+    ['XT< A G A XT> D 5r A1 A2 C2 A G A D 5r A1 A2 B2', 2],
+  ] as [string, number][]) {
+    const a = analyser(m(s));
+    assert.ok(a.bon, s);
+    assert.equal(a.c?.seq.filter((q) => q[0] === 'xt').length, n);
+    assert.equal(a.c?.need.XT, n);
+    assert.ok(!a.c?.need.xt);
+  }
+  // Boucle encore ouverte après le second passage : les rails restent à leur place.
+  const b = analyser(m('XT< D 5g A1 A2 C2 D 3r')),
+    fin = sur(sur(b.c).posees.at(-1)).lines[0].at(-1)!;
+  assert.ok(!b.ferme && !b.rouges.length);
+  assert.ok(Math.hypot(fin[0] - b.bouts[0].x, fin[1] - b.bouts[0].y) < 1e-6);
+});
+test('deux tenons ou deux trous face à face sont signalés, puis reliés par un adaptateur', () => {
+  const l = m('XT< D 5g A1 A2 A2 D 5r D'),
+    a = analyser(l);
+  assert.ok(a.ferme && !a.bon);
+  assert.deepEqual(
+    a.pareils.map((q) => q.faut),
+    ['C2', 'B2'],
+  );
+  const n = sur(adapter(l, PLUS));
+  assert.ok(analyser(n).bon);
+  assert.deepEqual([compter(n).B2, compter(n).C2], [1, 1]);
+  assert.equal(adapter(l, { ...PLUS, B2: 0 }), null);
+  assert.ok(analyser(m('D B2 G B2')).pareils[0].mal);
+  assert.deepEqual(analyser(m('D 4G D 4G')).pareils, []);
+});
+test('la queue d’un T rejoint un autre T, une arrivée ou un départ', () => {
+  const base = 'T< 2G A1 2G T< 2G A1 2G';
+  assert.ok(analyser(branche(base, 0, 'A B2 A1')).bon);
+  assert.ok(analyser(branche(base, 6, 'A B2 A1')).bon);
+  assert.deepEqual(
+    analyser(branche(base, 0, 'A A2 A1')).pareils.map((q) => q.faut),
+    ['B2'],
+  );
+  // [boucle, rang des deux aiguillages]
+  for (const [s, ...rangs] of [
+    [base, 0, 6],
+    ['D g G A1 R G M< g 2G T< D G A 2G', 6, 10],
+    ['g A D 2G 2g T< L< 2G g', 7, 8],
+  ] as [string, number, number][])
+    for (const i of rangs) {
+      const l = sur(terminer(m(s), i, PLUS), `${s} depuis ${i}`),
+        a = analyser(l);
+      assert.ok(a.bon && !a.bouts.length, s);
+      assert.equal(a.c?.tours, 2);
+      assert.deepEqual(defauts(sur(versCircuit({ id: 'x', nom: 'T', ton: 'rose', m: l }))), []);
+    }
+});
+test('les branches en Y et les demi-courbes se posent', () => {
+  const ile = 'YB< D4 2A A2 YC< 4G D4 2A A1 D4 4G';
+  assert.equal(analyser(branche(ile, 0, 'G 2R G')).c?.tours, 2);
+  assert.ok(analyser(branche(ile, 5, 'R 2G R')).bon);
+  assert.ok(analyser(m('dg 2dr dg 4G dg 2dr dg 4G')).bon);
+  assert.ok(!analyser(m('D 4G D 3G dg')).ferme);
+  assert.ok(analyser(sur(terminer(m('dg'), null, PLUS))).bon);
+});
+test('« Fermer la boucle » passe deux fois sur la double courbe, avec les adaptateurs du bac', () => {
+  for (const s of ['XT< D', 'XT> A 2R', 'XT< D 5g A1 A2 C2']) {
+    const l = sur(terminer(m(s), null, PLUS), s),
+      a = analyser(l);
+    assert.ok(a.bon, s);
+    assert.ok(
+      a.c?.seq.some((q) => q[0] === 'xt'),
+      s,
+    );
+    for (const [k, n] of Object.entries(compter(l))) assert.ok(n <= PLUS[k], `${s} : ${n} ${k}`);
+  }
+});
+test('les rails particuliers sont refusés en hauteur', () => {
+  for (const t of ['XT', 'T', 'YB']) assert.match(refus(t, analyser(m('N A')), null), /rampe/);
+  assert.equal(refus('EC', analyser(m('N A')), null), '');
+});
 test('un circuit enregistré a tout ce qu’il faut pour être monté, imprimé et parcouru', () => {
-  for (const s of ['D 4G D 4G', 'H A 6G A A 6R A', 'N A N 4G D A D 4G']) {
+  for (const s of ['D 4G D 4G', 'H A 6G A A 6R A', 'N A N 4G D A D 4G', 'XT< D 5g A1 A2 C2 D 5r A1 A2 B2']) {
     const c = sur(versCircuit({ id: 'x', nom: 'Test', ton: 'rose', m: m(s) }), s);
     assert.deepEqual(defauts(c), []);
     assert.ok(c.steps.length && c.espace.l && c.missions?.length === 3 && c.trees);

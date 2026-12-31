@@ -120,7 +120,7 @@ Ce qui marche : les 60 circuits et leur galerie, avec la place à prévoir, « M
 
 À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
 
-« Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont ni accessoires ni pièces de `shared/extensions.ts`.
+« Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement, double courbe, raccourci en T, deux voies côte à côte). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont pas d'accessoires. Des rails particuliers, seuls servent ceux que l'atelier sait poser, avec leurs adaptateurs.
 
 Les décors vivent et suivent la saison du jour (dates de l'hémisphère nord) : fleurs, pétales et canetons au printemps, papillons et marchand de glaces en été, feuilles et tracteur en automne, neige, mare gelée et chasse-neige en hiver. Le bouton à côté de l'état du bac montre les autres saisons, sans rien enregistrer. Ces décors n'entrent pas dans les pièces à avoir : ils disparaissent sur le plan et pendant le montage. Si l'appareil demande moins de mouvements, rien ne bouge.
 
@@ -128,7 +128,7 @@ L'atelier (« Construire ») sert à créer son propre circuit avec les rails du
 
 L'onglet « Bâtiments » pose dépôt, station de chargement, grue, pont-levis, gare, tunnel, bateau, etc. On en touche un : il va là où il tient, ou contre le rail choisi. On le glisse aussi à l'endroit voulu. Chaque rail en porte un au plus, et le bâtiment suit son rail. Un dépôt se met au bout d'une voie de garage quand il y en a une. Les ponts suspendus, en arc, courbes et catastrophe se posent sur une voie en hauteur. Un bâtiment qui n'est pas dans le bac est « En option » : le circuit se monte sans lui.
 
-Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, un train qui n'entre pas dans le dépôt. Les pièces de `shared/extensions.ts` n'y sont pas, sauf les droits de 24 et 7,2 cm, les bâtiments et les ponts. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
+Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, un train qui n'entre pas dans le dépôt. De `shared/extensions.ts`, il pose les droits de 24 et 7,2 cm, la demi-courbe, la double courbe, l'aiguillage en T, les branches en Y LILLABO, les adaptateurs, les bâtiments et les ponts. Quand deux tenons ou deux trous se touchent, il le signale et peut glisser l'adaptateur à la place d'un droit ; il ne le vérifie pas pour les croisements ni les rampes, dont les bouts varient selon les modèles. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
 Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
@@ -142,4 +142,4 @@ La longueur du pont levant BRIO (665 mm, rampes comprises) et du viaduc (360 mm)
 
 Les longueurs du quai de la gare LUPILU (215 mm), des rails en plastique du coffret Chantier (107 mm) et de son passage à niveau (150 mm) sont estimées sur photo.
 
-Les pièces de `shared/extensions.ts` peuvent s'ajouter au bac, et l'atelier pose les bâtiments et les ponts. Les autres rails particuliers ne servent encore dans aucun circuit. Les bâtiments ont la taille des fiches Lidl et BRIO quand elle est publiée ; les autres tailles, les couleurs et les détails sont estimés. Le contenu des extensions LUPILU est lu sur les photos de Lidl. Quand une marque ne donne pas la longueur ou le détail des rails, l'application le dit.
+Les pièces de `shared/extensions.ts` peuvent s'ajouter au bac, et l'atelier pose les bâtiments et les ponts. Les rails particuliers qu'il ne pose pas ne servent encore dans aucun circuit. Les bâtiments ont la taille des fiches Lidl et BRIO quand elle est publiée ; les autres tailles, les couleurs et les détails sont estimés. Le contenu des extensions LUPILU est lu sur les photos de Lidl. Quand une marque ne donne pas la longueur ou le détail des rails, l'application le dit.

@@ -378,7 +378,7 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
   c.gap = Math.hypot(k.x, k.y);
   const dernier = posees.findLastIndex((p) => p.t === 'xt');
   // Après une double courbe, seuls les rails posés depuis son second passage peuvent encore bouger.
-  if (dernier >= 0) spread(posees.slice(dernier), k.x, k.y);
+  if (dernier >= 0 && !ouvert) spread(posees.slice(dernier), k.x, k.y);
   else if (!ouvert && !c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
   // Voies secondaires. `de` : rang de l'aiguillage de départ, `vers` : rang de celui d'arrivée.
   // Avec un seul des deux, la voie finit en cul-de-sac et le train n'y va pas de lui-même.
