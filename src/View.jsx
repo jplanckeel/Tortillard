@@ -887,39 +887,6 @@ function Bac({ v }) {
             {v.feasible}
           </div>
         </div>
-        <button
-          onClick={v.openScan}
-          style={{
-            marginTop: '14px',
-            width: '100%',
-            height: '62px',
-            borderRadius: '31px',
-            backgroundColor: 'var(--encre)',
-            color: 'var(--blanc)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '12px',
-            fontSize: '18px',
-            fontWeight: '800',
-          }}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#FFC2E2"
-            strokeWidth="2.500"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-            <circle cx="12" cy="13" r="3.500" />
-          </svg>
-          Essayer la photo du bac (démo)
-        </button>
         <BoutonInstaller installer={v.installer} />
       </div>
       <div className="b2 sc">
@@ -1067,152 +1034,6 @@ function Navigation({ v }) {
         </Fragment>
       ))}
     </nav>
-  );
-}
-
-function Photo({ v }) {
-  return (
-    <section
-      aria-label="Photo du bac"
-      data-ecran="scan"
-      style={{
-        position: 'absolute',
-        inset: '0',
-        backgroundColor: 'var(--encre)',
-        color: 'var(--blanc)',
-        opacity: v.scan.o,
-        transform: v.scan.t,
-        visibility: v.scan.v,
-        transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.scan.d}`,
-      }}
-    >
-      <div className="ep">
-        <strong style={{ fontSize: '18px', fontWeight: '800' }}>Photo d'exemple</strong>
-        <button onClick={v.closeScan} aria-label="Fermer la photo" className="rb">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.200"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
-      </div>
-      <div className="s1">
-        {v.found.map((f, index) => (
-          <Fragment key={index}>
-            <div
-              style={{
-                position: 'absolute',
-                left: `${f.x}px`,
-                top: `${f.y}px`,
-                width: '124px',
-                height: '116px',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <svg
-                width="104"
-                height="96"
-                viewBox={f.vb}
-                aria-hidden="true"
-                style={{ transform: `rotate(${f.r}deg)` }}
-              >
-                <path d={f.d} fill="none" stroke="#A86D33" strokeWidth="44" />
-                <path d={f.d} fill="none" stroke="#F0C48C" strokeWidth="38" />
-                <path d={f.d} fill="none" stroke="#B0763B" strokeWidth="30" />
-                <path d={f.d} fill="none" stroke="#F0C48C" strokeWidth="19" />
-              </svg>
-              {f.on && (
-                <>
-                  <span
-                    style={{
-                      position: 'absolute',
-                      inset: '0',
-                      border: '4px solid var(--encre)',
-                      borderRadius: '22px',
-                      animation: 'ttPop .45s backwards',
-                    }}
-                  />
-                  <span
-                    style={{
-                      position: 'absolute',
-                      left: '10px',
-                      top: '-10px',
-                      padding: '3px 9px',
-                      borderRadius: '12px',
-                      backgroundColor: 'var(--encre)',
-                      color: 'var(--blanc)',
-                      fontSize: '13px',
-                      fontWeight: '700',
-                      whiteSpace: 'nowrap',
-                      animation: 'ttPop .45s .1s backwards',
-                    }}
-                  >
-                    {f.n}
-                  </span>
-                </>
-              )}
-            </div>
-          </Fragment>
-        ))}
-        {v.scanning && (
-          <>
-            <span
-              style={{
-                position: 'absolute',
-                left: '0',
-                right: '0',
-                top: '0',
-                height: '8px',
-                backgroundColor: 'var(--rouge)',
-                animation: 'ttScan 1.500s cubic-bezier(.5,0,.5,1) 2 alternate both',
-              }}
-            />
-          </>
-        )}
-      </div>
-      <div className="s2">
-        <h2
-          data-titre
-          tabIndex="-1"
-          style={{
-            margin: '0',
-            fontFamily: 'var(--titre)',
-            fontWeight: '400',
-            fontSize: '42px',
-            lineHeight: '1',
-            animation: `${v.scanAnim} .5s backwards`,
-          }}
-        >
-          {v.scanTitle}
-        </h2>
-        <p style={{ margin: '10px 0 18px', fontSize: '16px', fontWeight: '500' }}>{v.scanText}</p>
-        <button
-          onClick={v.addFound}
-          disabled={v.scanning}
-          style={{
-            width: '100%',
-            height: '62px',
-            borderRadius: '31px',
-            backgroundColor: 'var(--jaune)',
-            color: 'var(--encre)',
-            fontSize: '19px',
-            fontWeight: '800',
-            opacity: v.scanBtn,
-            transition: 'opacity .3s',
-          }}
-        >
-          Terminer la démo
-        </button>
-      </div>
-    </section>
   );
 }
 
@@ -1424,8 +1245,6 @@ export default function View({ v }) {
         <Trains v={v} />
 
         <Navigation v={v} />
-
-        <Photo v={v} />
 
         <Ouverture v={v} />
       </div>

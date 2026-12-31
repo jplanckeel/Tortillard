@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { BLUE, MARQUES, PINK, POW, RED, YEL } from '../shared/data.js';
+import { BLUE, MARQUES, PINK, POW, RED, TRAINS, YEL } from '../shared/data.js';
+import { FAMILLES, VEHICULES, tracte } from '../shared/vehicules.js';
+import { icon } from '../shared/geometry.js';
 import { nouvelId } from './memoire.js';
-import { FORMES, aDesFeux, portrait } from './modeles.js';
-import Feuille, { Choix, Compteur } from './Feuille.jsx';
+import { FORMES, WAGONS, aDesFeux, portrait } from './modeles.js';
+import Feuille, { Choix, Compteur, Rail } from './Feuille.jsx';
 
 const COULEURS = [
   [RED, 'rouge'],
@@ -72,6 +74,72 @@ function Couleurs({ titre, v, set }) {
     </fieldset>
   );
 }
+const MODELES = [...VEHICULES, ...TRAINS.map((t) => ({ ...t, g: 'train' }))];
+// Vitrine des modèles tout faits : on coche les siens, puis on les ajoute tous d'un coup.
+function Vitrine({ liste, station, ajouter, dessiner, fermer }) {
+  const [g, setG] = useState(''),
+    [pris, setPris] = useState([]),
+    basculer = (id) => setPris((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])),
+    n = pris.length,
+    carte = (id, nom, deja, dessin) => (
+      <li key={id}>
+        <button
+          type="button"
+          aria-pressed={deja || pris.includes(id)}
+          disabled={deja}
+          onClick={() => basculer(id)}
+        >
+          {dessin}
+          <strong>{nom}</strong>
+          {deja && <small>Déjà à toi</small>}
+        </button>
+      </li>
+    );
+  return (
+    <Feuille
+      large
+      titre="Lesquels as-tu ?"
+      fermer={fermer}
+      pied={
+        <button
+          className="gros"
+          onClick={() => {
+            if (n)
+              ajouter(
+                [...VEHICULES, ...TRAINS].filter((t) => pris.includes(t.id)),
+                pris.includes('station'),
+              );
+            fermer();
+          }}
+        >
+          {n ? `Ajouter ${n > 1 ? `les ${n} modèles` : 'ce modèle'}` : 'Fermer'}
+        </button>
+      }
+    >
+      <Choix
+        titre="Genre"
+        options={[['', 'Tous'], ...Object.entries(FAMILLES), ['decor', 'Décor']]}
+        v={g}
+        set={setG}
+      />
+      <ul className="modeles">
+        {MODELES.filter((t) => !g || t.g === g).map((t) =>
+          carte(
+            t.id,
+            t.n,
+            liste.some((x) => x.id === t.id),
+            <Portrait t={t} />,
+          ),
+        )}
+        {(!g || g === 'decor') &&
+          carte('station', 'Station essence', station, <Rail k="SE" icone={icon('SE')} l={150} h={90} />)}
+      </ul>
+      <button className="ajout" onClick={dessiner}>
+        <b aria-hidden="true">+</b> Le mien n’y est pas, je le dessine
+      </button>
+    </Feuille>
+  );
+}
 function Formulaire({ depart, valider, supprimer, fermer }) {
   const [t, setT] = useState(
       depart || { id: nouvelId(), n: '', b: 'BRIO', f: 'vapeur', pow: 'push', c1: RED, c2: YEL, w: 1 },
@@ -82,7 +150,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
     maj = (o) => setT((x) => ({ ...x, ...o }));
   return (
     <Feuille
-      titre={depart ? 'Modifier le train' : 'Nouveau train'}
+      titre={!depart ? 'Nouveau train' : FORMES[t.f] ? 'Modifier le train' : 'Modifier le véhicule'}
       fermer={fermer}
       pied={
         <button
@@ -113,13 +181,28 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
           placeholder="Le petit rapide"
         />
       </label>
-      <Choix titre="Modèle" options={Object.entries(FORMES)} v={t.f} set={(v) => maj({ f: v })} />
+      {FORMES[t.f] && (
+        <Choix titre="Modèle" options={Object.entries(FORMES)} v={t.f} set={(v) => maj({ f: v })} />
+      )}
       <Couleurs titre="Couleur principale" v={t.c1} set={(v) => maj({ c1: v })} />
       <Couleurs titre="Seconde couleur" v={t.c2} set={(v) => maj({ c2: v })} />
-      <div className="ligne">
-        <strong>Wagons</strong>
-        <Compteur q={t.w} set={(v) => maj({ w: v })} min={0} max={4} nom="wagons" />
-      </div>
+      {tracte(t) && (
+        <div className="ligne">
+          <strong>Wagons</strong>
+          <Compteur q={t.w} set={(v) => maj({ w: v })} min={0} max={4} nom="wagons" />
+        </div>
+      )}
+      {tracte(t) && t.w > 0 && (
+        <Choix
+          titre="Quels wagons ?"
+          options={[
+            ...(FORMES[t.f] ? [['', 'Les siens']] : []),
+            ...Object.entries(WAGONS).map(([k, [n]]) => [k, n]),
+          ]}
+          v={t.wag || (FORMES[t.f] ? '' : 'bois')}
+          set={(v) => maj({ wag: v || undefined })}
+        />
+      )}
       <Choix
         titre="Il roule comment ?"
         options={Object.entries(POW)}
@@ -176,7 +259,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
               fermer();
             }}
           >
-            {sur ? 'Oui, supprimer' : 'Supprimer ce train'}
+            {sur ? 'Oui, supprimer' : FORMES[t.f] ? 'Supprimer ce train' : 'Supprimer ce véhicule'}
           </button>
         )}
       </div>
@@ -186,6 +269,7 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
 
 export default function Trains({ v }) {
   const [form, setForm] = useState(null),
+    [vitrine, setVitrine] = useState(false),
     { liste, piste } = v.trains,
     q = liste.length;
   return (
@@ -204,8 +288,10 @@ export default function Trains({ v }) {
         Mes trains
       </h2>
       <p>
-        {q ? `${q} ${q > 1 ? 'trains' : 'train'} au dépôt. ` : 'Le dépôt est vide. '}
-        {q ? `Choisis ceux qui roulent ensemble, ${v.trains.max} au maximum.` : 'Ajoute ton premier train.'}
+        {q ? `${q} ${q > 1 ? 'modèles' : 'modèle'} au dépôt. ` : 'Le dépôt est vide. '}
+        {q
+          ? `Choisis ceux qui roulent ensemble, ${v.trains.max} au maximum.`
+          : 'Ajoute ton premier train ou tes voitures.'}
       </p>
       {piste.length > 0 && (
         <button className="gros tr-v" onClick={v.trains.voir}>
@@ -218,7 +304,13 @@ export default function Trains({ v }) {
             <div className="vitrine">{t.photo ? <img src={t.photo} alt={t.n} /> : <Portrait t={t} />}</div>
             <h3>{t.n}</h3>
             <span>
-              {[t.b, POW[t.pow], t.w ? t.w + (t.w > 1 ? ' wagons' : ' wagon') : 'sans wagon'].join(', ')}
+              {[
+                t.b !== 'Autre' && t.b,
+                POW[t.pow],
+                t.w ? t.w + (t.w > 1 ? ' wagons' : ' wagon') : tracte(t) && 'sans wagon',
+              ]
+                .filter(Boolean)
+                .join(', ')}
             </span>
             <div className="duo">
               <button
@@ -235,10 +327,22 @@ export default function Trains({ v }) {
             </div>
           </article>
         ))}
-        <button className="tr-n" onClick={() => setForm({})}>
-          <b aria-hidden="true">+</b>Ajouter un train
+        <button className="tr-n" onClick={() => setVitrine(true)}>
+          <b aria-hidden="true">+</b>Ajouter un train ou un véhicule
         </button>
       </div>
+      {vitrine && (
+        <Vitrine
+          liste={liste}
+          station={v.trains.station}
+          ajouter={v.trains.ajouter}
+          fermer={() => setVitrine(false)}
+          dessiner={() => {
+            setVitrine(false);
+            setForm({});
+          }}
+        />
+      )}
       {form && (
         <Formulaire
           depart={form.id ? form : null}

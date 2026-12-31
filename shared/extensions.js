@@ -211,6 +211,14 @@ export const SPECIALES = {
     'Postes de police',
     dessin('M30 110V48H170V110Z', 'M22 48V34H178V48ZM88 34V16H112V34ZM86 110V70H114V110Z'),
   ],
+  SE: [
+    'Station essence',
+    'Stations essence',
+    dessin(
+      'M22 110V98H178V110ZM42 98V34H52V98ZM148 98V34H158V98ZM26 34V20H174V34Z',
+      'M64 98V52H94V98ZM106 98V52H136V98Z',
+    ),
+  ],
   VO: [
     'Volcan',
     'Volcans',

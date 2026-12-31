@@ -45,6 +45,22 @@ Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit 
 
 L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
 
+## Mentions légales
+
+Le build écrit `/mentions-legales/`, liée en bas de chaque page publique et de « Mon bac ». Le dépôt étant public, les informations de l'éditeur n'y sont pas : elles se mettent dans un fichier `.env` à côté de `compose.yaml`. Tant qu'il en manque une, la page affiche « À compléter » et le build le signale.
+
+```sh
+HEBERGEUR_NOM="Nom de la société"
+HEBERGEUR_ADRESSE="Adresse complète"
+HEBERGEUR_TEL="Numéro de téléphone"
+CONTACT="adresse@exemple.fr"
+JOURNAUX_JOURS=30   # durée de garde des journaux du reverse proxy, 0 s'il n'en tient pas
+```
+
+Le conteneur ne tient pas de journal des visites, mais le reverse proxy placé devant peut en tenir un.
+
+La page dit que l'éditeur est un particulier non professionnel qui garde l'anonymat (article 1-1 de la loi n° 2004-575). Ce texte n'est juste que si l'hébergeur connaît son identité et si le site ne rapporte rien : une publicité ou un lien rémunéré oblige à le réécrire. Il est aussi à revoir si l'application envoie un jour des données au serveur.
+
 ## Organisation du code
 
 | Fichier                | Contenu                                                       |
@@ -66,6 +82,9 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 | `src/View.jsx`         | écrans principaux                                             |
 | `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
 | `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
+| `shared/vehicules.js`  | liste des voitures, camions et engins de la vitrine           |
+| `src/vehicules.js`     | leurs dessins et ceux des wagons, estimés sur photo           |
+| `src/volumes.js`       | briques communes à tous ces dessins                           |
 | `src/ordre.js`         | ordre de peinture : ce qui passe devant ou derrière           |
 | `src/trafic.js`        | circulation de plusieurs trains sans collision                |
 | `src/Telecommande.jsx` | télécommande des trains, sur l'écran de jeu                   |
@@ -92,6 +111,8 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
 
+« Mes trains » propose une vitrine de 26 véhicules (voitures, secours, course, camions, chantier) et cinq trains : on coche les siens et on les ajoute d'un coup. Ils roulent sur les rails comme les trains ; ceux qui ont un aimant tirent des wagons. La station essence, cochée au même endroit, apparaît au bord de la route de chaque circuit. Leurs cotes sont estimées sur photo.
+
 À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
 
 « Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont ni accessoires ni pièces de `shared/extensions.js`.
@@ -103,8 +124,6 @@ L'atelier (« Construire ») sert à créer son propre circuit avec les rails du
 Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.js` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
 Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
-
-Ce qui est encore simulé : la photo du bac affiche toujours le même exemple et ne change pas le bac.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 

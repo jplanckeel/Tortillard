@@ -1,7 +1,7 @@
 import { estPartage } from './lien.js';
 
 // Bouton Retour du téléphone ou du navigateur : une entrée d'historique par niveau ouvert.
-const ECRANS = { detail: 1, bac: 1, trains: 1, build: 2, play: 2, scan: 2 };
+const ECRANS = { detail: 1, bac: 1, trains: 1, build: 2, play: 2 };
 const FENETRES = ['aideInst', 'partage', 'casse', 'print', 'accueil', 'invente', 'galerie', 'atelier'];
 
 // Nombre de retours possibles avant de quitter l'application.
@@ -12,7 +12,6 @@ export function reculer(s) {
   const f = FENETRES.find((k) => s[k]);
   if (f) return { [f]: f === 'galerie' || f === 'invente' ? false : null };
   if (s.screen === 'build' || s.screen === 'play') return { screen: 'detail', fol: 0 };
-  if (s.screen === 'scan') return { screen: 'bac' };
   return ECRANS[s.screen] ? { screen: 'home', view: '3d', fol: 0 } : {};
 }
 

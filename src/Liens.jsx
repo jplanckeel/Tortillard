@@ -5,6 +5,7 @@ export default function Liens() {
       <a href="/circuits/">Tous les plans à lire</a>
       <a href="/coffrets/">Que construire avec un coffret</a>
       <a href="/guides/rails-compatibles/">Quelles marques vont ensemble</a>
+      <a href="/mentions-legales/">Mentions légales et vie privée</a>
     </nav>
   );
 }
