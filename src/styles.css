@@ -1304,3 +1304,20 @@ a:hover {
     'Arial Black',
     sans-serif;
 }
+/* Circuits inventés */
+.grille.inv {
+  margin-top: 6px;
+  transition: opacity 0.2s;
+}
+.grille.inv.attend {
+  opacity: 0.4;
+}
+.inv .tuile .plan {
+  height: 120px;
+}
+/* Le générateur est la fonction principale : son bouton garde son nom, sauf sur les écrans très étroits. */
+@container (min-width:360px) {
+  .lbl.inventer {
+    display: inline;
+  }
+}

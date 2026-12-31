@@ -4,12 +4,13 @@ import { NAMES, TRAINS } from '../shared/data.js';
 
 const CLE = 'tortillard.v1';
 export const DEFAUT = {
-  sets: { cha: 1, gar: 1, vil: 1 },
+  pret: false, // vrai dès que la famille a répondu à « Quels coffrets as-tu ? »
+  sets: {},
   extra: {},
   occ: [],
-  trains: TRAINS,
-  piste: ['t3', 't1'],
-  persos: [], // circuits construits dans l'atelier : { id, nom, ton, m }
+  trains: [],
+  piste: [],
+  persos: [], // circuits construits ou inventés : { id, nom, ton, m, inv }
   brouillon: [], // construction en cours
 };
 const V = 2;
@@ -27,14 +28,16 @@ export function charger(boite = globalThis.localStorage) {
       ];
     }
     return {
-      sets: { ...DEFAUT.sets, ...objet(d.sets) },
+      // Un bac enregistré avant l'écran d'accueil est déjà rempli.
+      pret: d.pret ?? !!d.sets,
+      sets: objet(d.sets),
       extra: objet(d.extra),
       occ: Array.isArray(d.occ) ? d.occ.filter((o) => o && NAMES[o.k] && o.q > 0) : [],
       trains: Array.isArray(d.trains) ? d.trains.filter((t) => t && t.id && t.c1) : DEFAUT.trains,
       piste: Array.isArray(d.piste) ? d.piste : DEFAUT.piste,
       persos: (Array.isArray(d.persos) ? d.persos : [])
         .filter((p) => p && typeof p.id === 'string' && typeof p.nom === 'string')
-        .map((p) => ({ id: p.id, nom: p.nom, ton: p.ton, m: nettoyer(p.m) })),
+        .map((p) => ({ id: p.id, nom: p.nom, ton: p.ton, m: nettoyer(p.m), ...(p.inv && { inv: true }) })),
       brouillon: nettoyer(d.brouillon),
     };
   } catch {
@@ -43,12 +46,22 @@ export function charger(boite = globalThis.localStorage) {
 }
 // Renvoie false si l'appareil refuse d'enregistrer (mémoire pleine, navigation privée).
 export function enregistrer(etat, boite = globalThis.localStorage) {
-  const { sets, extra, occ, trains, piste, persos, brouillon } = etat;
+  const { pret, sets, extra, occ, trains, piste, persos, brouillon } = etat;
   try {
-    boite.setItem(CLE, JSON.stringify({ v: V, sets, extra, occ, trains, piste, persos, brouillon }));
+    boite.setItem(CLE, JSON.stringify({ v: V, pret, sets, extra, occ, trains, piste, persos, brouillon }));
     return true;
   } catch {
     return false;
   }
+}
+// Répond à la question de l'accueil : garde les coffrets et ajoute les trains vendus avec.
+export function accueillir({ trains, piste }, sets, max) {
+  const neufs = TRAINS.filter((t) => sets[t.set] > 0 && !trains.some((x) => x.id === t.id));
+  return {
+    pret: true,
+    sets,
+    trains: [...trains, ...neufs],
+    piste: [...piste, ...neufs.map((t) => t.id)].slice(0, max),
+  };
 }
 export const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

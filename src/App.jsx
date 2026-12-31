@@ -3,8 +3,9 @@ import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } 
 import { SPECIALES } from '../shared/extensions.js';
 import { arrivee, depart, icon } from '../shared/geometry.js';
 import { versCircuit } from '../shared/atelier.js';
+import { courbes } from '../shared/generateur.js';
 import { ecouterInstallation, installable, installer } from './installation.js';
-import { charger, enregistrer } from './memoire.js';
+import { accueillir, charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
 import { longueur, rame } from './modeles.js';
 import { MAX_TRAINS, quiTient } from './trafic.js';
@@ -34,6 +35,8 @@ export default class App extends Component {
       print: null,
       atelier: null,
       galerie: false,
+      accueil: null, // coffrets cochés pendant la première visite
+      invente: false,
       inst: installable(),
       aideInst: null,
       W: 390,
@@ -87,7 +90,9 @@ export default class App extends Component {
   }
   componentDidUpdate(_, a) {
     const b = this.state;
-    if (['sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'].some((k) => a[k] !== b[k])) {
+    if (
+      ['pret', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'].some((k) => a[k] !== b[k])
+    ) {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
@@ -197,7 +202,7 @@ export default class App extends Component {
       0,
       this.liste({ persos }).findIndex((c) => c.id === id),
     );
-    this.setState({ persos, atelier: null, i, view: '3d', galerie: false, ...o }, () => {
+    this.setState({ persos, atelier: null, i, view: '3d', galerie: false, invente: false, ...o }, () => {
       this.sc.load(this.liste()[i]);
       this.aim();
     });
@@ -228,6 +233,66 @@ export default class App extends Component {
           { screen: 'home' },
         ),
     };
+  }
+  accueil() {
+    const { accueil, extra, occ } = this.state,
+      st = this.stock({ sets: accueil, extra, occ }),
+      rails = Object.keys(st).reduce((a, k) => a + (ACC.includes(k) ? 0 : st[k]), 0),
+      faisables = CIRCUITS.filter((c) => !this.lack(c, st).length);
+    return {
+      sets: accueil,
+      changer: (sets) => this.setState({ accueil: sets }),
+      pieces: this.pieces(st),
+      accueil: {
+        rails,
+        texte: faisables.length
+          ? `${faisables.length} de nos ${CIRCUITS.length} circuits ${faisables.length > 1 ? 'sont faisables' : 'est faisable'}, et on peut en inventer d’autres.`
+          : courbes(st) >= 8
+            ? 'On va inventer des circuits rien que pour toi.'
+            : 'Ajoute un coffret avec des courbes pour fermer une boucle.',
+      },
+      fermer: () => {
+        const i = CIRCUITS.indexOf(faisables[0]);
+        this.setState((s) => ({
+          accueil: null,
+          ...(rails || s.pret ? accueillir(s, accueil, MAX_TRAINS) : { pret: true }),
+          invente: i < 0 && courbes(st) >= 8,
+        }));
+        if (i >= 0 && this.state.screen === 'home') this.jump(i);
+      },
+    };
+  }
+  invention() {
+    const { persos, age } = this.state;
+    return {
+      stock: this.stock(),
+      noms: this.liste().map((c) => c.flat),
+      age,
+      setAge: (a) => this.setState({ age: a }),
+      coffrets: () => this.setState({ invente: false, accueil: { ...this.state.sets } }),
+      // Renvoie false si l'appareil refuse d'enregistrer, et ne change alors rien.
+      garder: (p) => {
+        const l = [...persos, p];
+        if (!enregistrer({ ...this.state, persos: l })) return false;
+        this.montrer(p.id, l, { screen: 'detail', tab: 'p' });
+        return true;
+      },
+      fermer: () => this.setState({ invente: false }),
+    };
+  }
+  pieces(st) {
+    const plus = (k, n) => this.setState((s) => ({ extra: { ...s.extra, [k]: (s.extra[k] || 0) + n } }));
+    return Object.keys(NAMES).map((k) => ({
+      ...icon(k),
+      k,
+      speciale: !!SPECIALES[k],
+      n: NAMES[k][1],
+      q: st[k] || 0,
+      lm: 'Retirer : ' + NAMES[k][0],
+      lp: 'Ajouter : ' + NAMES[k][0],
+      minus: () => st[k] > 0 && plus(k, -1),
+      plus: () => plus(k, 1),
+    }));
   }
   jump(k) {
     const i = (k + this.liste().length) % this.liste().length;
@@ -311,6 +376,7 @@ export default class App extends Component {
       d: on ? '0s' : '.7s',
     });
     const tot = Object.keys(st).reduce((a, k) => a + (ACC.includes(k) ? 0 : st[k]), 0),
+      vide = !tot,
       ok = CIRCUITS.filter((q) => !this.lack(q, st).length).length,
       S = c.steps[Math.min(s.step, c.steps.length - 1)],
       nav = ['home', 'trains', 'bac'].includes(scr),
@@ -353,11 +419,13 @@ export default class App extends Component {
       scan: lay(scr === 'scan', 'translateY(120px)'),
       splash: lay(scr === 'splash', 'translateY(-102%)'),
       splashR: scr === 'splash' ? 0 : 120,
-      okBg: lk.length ? '#FF4A2B' : '#4CCB83',
+      choisir: vide && (() => this.setState({ accueil: { ...s.sets } })),
+      okBg: vide ? YEL : lk.length ? '#FF4A2B' : '#4CCB83',
       okFg: INK,
-      okIcon: lk.length ? 'M12 5v8M12 19h.01' : CK,
-      okText:
-        lk.length > 2
+      okIcon: vide ? 'M12 5v14M5 12h14' : lk.length ? 'M12 5v8M12 19h.01' : CK,
+      okText: vide
+        ? 'Quels coffrets as-tu ?'
+        : lk.length > 2
           ? 'Il manque ' + lk.reduce((a, q) => a + q[1], 0) + ' pièces'
           : lk.length
             ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
@@ -378,8 +446,12 @@ export default class App extends Component {
         fg: q.fg,
         vb: q.vb,
         d: q.d,
-        w: q.perso ? 'Fait maison' : q.lu ? 'LUPILU' : 'BRIO',
-        ok: this.lack(q, st).length ? 'Il manque des pièces' : 'Prêt à monter',
+        w: q.inv ? 'Inventé pour toi' : q.perso ? 'Fait maison' : q.lu ? 'LUPILU' : 'BRIO',
+        ok: vide
+          ? q.pieces.length + ' rails'
+          : this.lack(q, st).length
+            ? 'Il manque des pièces'
+            : 'Prêt à monter',
         ring: k === s.i ? INK : 'transparent',
         y: k === s.i ? -8 : 0,
         cur: k === s.i,
@@ -387,15 +459,14 @@ export default class App extends Component {
       })),
       prev: () => this.jump(s.i - 1),
       next: () => this.jump(s.i + 1),
-      shuffle: () => {
-        this.setState({ dice: s.dice + 1 });
-        this.jump(s.i + 1 + Math.floor(Math.random() * (tous.length - 1)));
-      },
+      inventer: () => this.setState({ dice: s.dice + 1, invente: true }),
+      invention: s.invente && this.invention(),
+      accueil: s.accueil && this.accueil(),
       openDetail: () => this.go({ screen: 'detail' }),
       goHome: () => this.go({ screen: 'home', view: '3d', fol: 0 }),
       enter: () => {
         this.sc.t0 = performance.now() + 420;
-        this.go({ screen: 'home' });
+        this.go({ screen: 'home', accueil: s.pret ? null : { ...s.sets } });
       },
       is3d: s.view === '3d',
       isPlan: s.view === 'plan',
@@ -419,8 +490,15 @@ export default class App extends Component {
         return {
           ...icon(k),
           n: NAMES[k][q > 1 ? 1 : 0],
-          t: h >= q ? '× ' + q : k === 'PI' ? q + ', ou des cubes' : option ? 'En option' : h + ' sur ' + q,
-          bg: h >= q ? '#F5EFF8' : option ? '#FFF0B8' : '#FFD5CC',
+          t:
+            h >= q || vide
+              ? '× ' + q
+              : k === 'PI'
+                ? q + ', ou des cubes'
+                : option
+                  ? 'En option'
+                  : h + ' sur ' + q,
+          bg: h >= q || vide ? '#F5EFF8' : option ? '#FFF0B8' : '#FFD5CC',
           fg: INK,
           dl: i * 0.05,
           house: false,
@@ -443,7 +521,7 @@ export default class App extends Component {
       btnBg: c.bg === YEL ? '#FF4A2B' : YEL,
       playTitle: s.fol ? 0 : 1,
       startBuild: () => this.go({ screen: 'build', step: 0 }),
-      buildLabel: lk.length ? 'Essayer le montage' : 'On construit',
+      buildLabel: lk.length && !vide ? 'Essayer le montage' : 'On construit',
       prog: Math.round(((s.step + 1) / c.steps.length) * 96),
       stepOf: s.step + 1 + ' sur ' + c.steps.length,
       stepAnim: s.step % 2 ? 'ttA' : 'ttB',
@@ -499,19 +577,7 @@ export default class App extends Component {
         .map((d) => ({ y: -112 * +d, col: '0\n1\n2\n3\n4\n5\n6\n7\n8\n9' })),
       feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
       sets: { sets: s.sets, changer: (sets) => this.setState({ sets }) },
-      stock: Object.keys(NAMES).map((k) => ({
-        ...icon(k),
-        k,
-        speciale: !!SPECIALES[k],
-        n: NAMES[k][1],
-        q: st[k] || 0,
-        lm: 'Retirer : ' + NAMES[k][0],
-        lp: 'Ajouter : ' + NAMES[k][0],
-        minus: () => {
-          if (st[k] > 0) this.setState({ extra: { ...s.extra, [k]: (s.extra[k] || 0) - 1 } });
-        },
-        plus: () => this.setState({ extra: { ...s.extra, [k]: (s.extra[k] || 0) + 1 } }),
-      })),
+      stock: this.pieces(st),
       openScan: () => {
         this.go({ screen: 'scan' });
         this.runScan();
@@ -575,6 +641,7 @@ export default class App extends Component {
         circuits: tous,
         actuel: s.i,
         construire: () => this.setState({ galerie: false, atelier: { m: s.brouillon } }),
+        vide,
         manque: tous.map((q) => this.lack(q, st).reduce((a, k) => a + k[1], 0)),
         choisir: (i) => {
           this.setState({ galerie: false });
