@@ -311,19 +311,56 @@ export const FOUND = [
   ['E1', 214, 332, -60],
 ];
 
-// Collection de départ. pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons.
+// Collection de départ, aux formes et couleurs des vrais jouets (photos des vendeurs). pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons.
 export const TRAINS = [
-  { id: 't1', n: 'Tramway télécommandé', b: 'LUPILU', f: 'tram', pow: 'tele', c1: '#4CCB83', c2: RED, w: 1 },
-  { id: 't2', n: 'Train jaune de la gare', b: 'LUPILU', f: 'tram', pow: 'push', c1: YEL, c2: BLUE, w: 1 },
-  { id: 't3', n: 'Locomotive du Chantier', b: 'LUPILU', f: 'vapeur', pow: 'pile', c1: RED, c2: YEL, w: 2 },
+  {
+    id: 't1',
+    n: 'Tramway télécommandé',
+    b: 'LUPILU',
+    f: 'tramway',
+    pow: 'tele',
+    c1: '#2FA050',
+    c2: '#C8232F',
+    w: 1,
+  },
+  {
+    id: 't2',
+    n: 'Train jaune de la gare',
+    b: 'LUPILU',
+    f: 'navette',
+    pow: 'push',
+    c1: '#FFCB1F',
+    c2: '#2E9BE6',
+    w: 1,
+  },
+  {
+    id: 't3',
+    n: 'Locomotive du Chantier',
+    b: 'LUPILU',
+    f: 'diesel',
+    pow: 'pile',
+    c1: '#D3202F',
+    c2: '#F7D51D',
+    w: 1,
+  },
+  {
+    id: 't5',
+    n: 'Camion-benne du Chantier',
+    b: 'LUPILU',
+    f: 'camion',
+    pow: 'push',
+    c1: '#F47B20',
+    c2: '#FFCB1F',
+    w: 1,
+  },
   {
     id: 't4',
     n: 'Train bleu de la Ville',
     b: 'WOOD N PLAY',
-    f: 'vapeur',
+    f: 'rapide',
     pow: 'push',
-    c1: BLUE,
-    c2: '#8FD3FF',
+    c1: '#2F6DB5',
+    c2: '#F4F6FA',
     w: 2,
   },
 ];

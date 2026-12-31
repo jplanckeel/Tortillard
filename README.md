@@ -45,6 +45,8 @@ Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexi
 | `src/App.jsx`         | état de l'application et actions                            |
 | `src/View.jsx`        | écrans principaux                                           |
 | `src/Occasion.jsx`    | ajout de pièces achetées d'occasion                         |
+| `src/modeles.js`      | modèles de trains, dessinés d'après les vrais jouets        |
+| `src/trafic.js`       | circulation de plusieurs trains sans collision              |
 | `src/Trains.jsx`      | collection de trains                                        |
 | `src/Impression.jsx`  | fiches A4 et petits feuillets à imprimer                    |
 | `src/memoire.js`      | enregistrement du bac et des trains dans le navigateur      |
@@ -56,7 +58,7 @@ Pour ajouter un circuit, il suffit d'une entrée dans `CIRCUITS` et de trois mis
 
 ## État actuel
 
-Ce qui marche : les 10 circuits avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, le train animé, les missions et l'impression.
+Ce qui marche : les 10 circuits avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
 
 Le bac et la collection sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 

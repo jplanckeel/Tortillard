@@ -4,6 +4,8 @@ import { icon } from '../shared/geometry.js';
 import { ecouterInstallation, installable, installer } from './installation.js';
 import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
+import { longueur, rame } from './modeles.js';
+import { MAX_TRAINS, quiTient } from './trafic.js';
 import View from './View.jsx';
 
 export default class App extends Component {
@@ -25,7 +27,7 @@ export default class App extends Component {
       n: 0,
       dice: 0,
       speed: 45,
-      fol: false,
+      fol: 0,
       scan: 0,
     };
     this.cv = (el) => {
@@ -34,7 +36,7 @@ export default class App extends Component {
   }
   componentDidMount() {
     this.sc = new Scene(this.el);
-    this.sc.train = this.enPiste();
+    this.sc.garage = this.enPiste();
     this.sc.load(CIRCUITS[this.state.i]);
     this.sc.onload = () => this.aim();
     this.finInst = ecouterInstallation(() => this.setState({ inst: installable() }));
@@ -68,11 +70,11 @@ export default class App extends Component {
     const b = this.state;
     if (['sets', 'extra', 'occ', 'trains', 'piste'].some((k) => a[k] !== b[k])) {
       enregistrer(b);
-      this.sc.train = this.enPiste();
+      if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
   }
   enPiste(s = this.state) {
-    return s.trains.find((t) => t.id === s.piste) || null;
+    return s.piste.map((id) => s.trains.find((t) => t.id === id)).filter(Boolean);
   }
   wake() {
     this.until = performance.now() + 9000;
@@ -125,8 +127,8 @@ export default class App extends Component {
             [0, W - 500, 90, H - 40],
           ],
           play: [
-            [0, W, 158, H - 272],
-            [0, W, 180, H - 340],
+            [0, W, 158, H - 356],
+            [0, W, 180, H - 424],
             [0, W - 500, 130, H - 40],
           ],
         }[s.screen] || 0,
@@ -150,7 +152,7 @@ export default class App extends Component {
       sc.ts = performance.now();
     }
     if (s.screen === 'play' && s.fol) {
-      sc.fol = true;
+      sc.fol = s.fol;
       sc.to.s = Math.max(0.75, sc.to.s * 1.9);
       sc.to.pitch = 30;
     }
@@ -264,6 +266,10 @@ export default class App extends Component {
     FOUND.forEach(([k]) => {
       fst[k] = (fst[k] || 0) + 1;
     });
+    const nT = quiTient(
+      c,
+      this.enPiste().map((t) => ({ long: longueur(rame(t)) })),
+    ).length;
     const nw = CIRCUITS.filter((q) => this.lack(q, st).length && !this.lack(q, fst).length);
     return {
       cv: this.cv,
@@ -316,7 +322,7 @@ export default class App extends Component {
         this.jump(s.i + 1 + Math.floor(Math.random() * (CIRCUITS.length - 1)));
       },
       openDetail: () => this.go({ screen: 'detail' }),
-      goHome: () => this.go({ screen: 'home', view: '3d', fol: false }),
+      goHome: () => this.go({ screen: 'home', view: '3d', fol: 0 }),
       enter: () => {
         this.sc.t0 = performance.now() + 420;
         this.go({ screen: 'home' });
@@ -397,7 +403,7 @@ export default class App extends Component {
         if (s.step < c.steps.length - 1) return this.go({ step: s.step + 1 });
         this.sc.t0 = -1e5;
         this.sc.party();
-        this.go({ screen: 'play', speed: 45, fol: false });
+        this.go({ screen: 'play', speed: 45, fol: 0 });
       },
       playAnim: an,
       speed: s.speed,
@@ -408,11 +414,11 @@ export default class App extends Component {
         this.wake();
         this.setState({ speed: v });
       },
-      follow: () => this.setState({ fol: !s.fol }, () => this.aim()),
-      following: s.fol,
+      follow: () => this.setState({ fol: s.fol < this.sc.trains.length ? s.fol + 1 : 0 }, () => this.aim()),
+      following: !!s.fol,
       foBg: s.fol ? INK : '#EFE7F4',
       foFg: s.fol ? '#fff' : INK,
-      foLabel: s.fol ? 'Vue entière' : 'Suivre le train',
+      foLabel: !s.fol ? 'Suivre un train' : s.fol < nT ? 'Train suivant' : 'Vue entière',
       whistle: () => this.toot(),
       total: tot,
       digits: String(tot)
@@ -471,8 +477,19 @@ export default class App extends Component {
       trains: {
         liste: s.trains,
         piste: s.piste,
-        rouler: (id) =>
-          s.piste === id ? this.setState({ piste: null }) : this.go({ piste: id, screen: 'home' }),
+        max: MAX_TRAINS,
+        plein: s.piste.length >= MAX_TRAINS,
+        rouler: (id) => {
+          const piste = s.piste.includes(id)
+            ? s.piste.filter((x) => x !== id)
+            : [...s.piste, id].slice(0, MAX_TRAINS);
+          this.setState({ piste, fol: 0 }, () => this.aim());
+        },
+        voir: () => this.go({ screen: 'home' }),
+        trop:
+          s.piste.length > nT && s.piste.length > 1
+            ? `Ce circuit est court : ${nT > 1 ? nT + ' trains y roulent' : 'un seul train y roule'}.`
+            : '',
         // Renvoie un message si l'appareil n'a plus de place, et ne change alors rien.
         valider: (t) => {
           const trains = s.trains.some((x) => x.id === t.id)
@@ -485,7 +502,7 @@ export default class App extends Component {
         supprimer: (id) =>
           this.setState({
             trains: s.trains.filter((x) => x.id !== id),
-            piste: s.piste === id ? null : s.piste,
+            piste: s.piste.filter((x) => x !== id),
           }),
       },
       print: s.print && {

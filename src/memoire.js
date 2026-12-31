@@ -2,18 +2,33 @@
 import { NAMES, TRAINS } from '../shared/data.js';
 
 const CLE = 'tortillard.v1';
-export const DEFAUT = { sets: { cha: 1, gar: 1, vil: 1 }, extra: {}, occ: [], trains: TRAINS, piste: null };
+export const DEFAUT = {
+  sets: { cha: 1, gar: 1, vil: 1 },
+  extra: {},
+  occ: [],
+  trains: TRAINS,
+  piste: ['t3', 't1'],
+};
+const V = 2;
 
 export function charger(boite = globalThis.localStorage) {
   try {
     const d = JSON.parse(boite.getItem(CLE)) || {};
     const objet = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+    // Avant la version 2, les trains de départ étaient moins ressemblants et un seul roulait.
+    if (Array.isArray(d.trains) && d.v !== V) {
+      const neuf = (t) => TRAINS.find((x) => x.id === t.id);
+      d.trains = [
+        ...d.trains.map((t) => neuf(t) || { ...t, f: t.f === 'tram' ? 'navette' : t.f }),
+        ...TRAINS.filter((t) => t.id === 't5'),
+      ];
+    }
     return {
       sets: { ...DEFAUT.sets, ...objet(d.sets) },
       extra: objet(d.extra),
       occ: Array.isArray(d.occ) ? d.occ.filter((o) => o && NAMES[o.k] && o.q > 0) : [],
       trains: Array.isArray(d.trains) ? d.trains.filter((t) => t && t.id && t.c1) : DEFAUT.trains,
-      piste: d.piste || null,
+      piste: Array.isArray(d.piste) ? d.piste : DEFAUT.piste,
     };
   } catch {
     return { ...DEFAUT };
@@ -22,7 +37,7 @@ export function charger(boite = globalThis.localStorage) {
 // Renvoie false si l'appareil refuse d'enregistrer (mémoire pleine, navigation privée).
 export function enregistrer({ sets, extra, occ, trains, piste }, boite = globalThis.localStorage) {
   try {
-    boite.setItem(CLE, JSON.stringify({ sets, extra, occ, trains, piste }));
+    boite.setItem(CLE, JSON.stringify({ v: V, sets, extra, occ, trains, piste }));
     return true;
   } catch {
     return false;
