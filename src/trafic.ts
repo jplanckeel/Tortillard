@@ -48,9 +48,11 @@ export function position(c: Parcours, d: number): Point {
 export const tour = (c: Parcours) => c.len / (c.tours || 1);
 // Garde les premiers trains tant qu'ils laissent plus de la moitié de la voie libre.
 // Un petit circuit à croisement n'en prend que deux : à trois, chacun finit par attendre l'autre.
+// Autour d'une double courbe, les deux voies restent trop proches pour un troisième train.
 export function quiTient<T extends { long: number }>(c: Parcours, trains: T[]): T[] {
   let l = 0;
-  const max = c.seq?.some((q) => q[0] === 'h') && tour(c) < 2500 ? 2 : MAX_TRAINS;
+  const croise = (t: string) => c.seq?.some((q) => q[0] === t),
+    max = croise('xt') || (croise('h') && tour(c) < 2500) ? 2 : MAX_TRAINS;
   return trains.slice(0, max).filter((t, i) => {
     if (i && l + t.long + 60 > tour(c) * 0.46) return false;
     l += t.long + 60;

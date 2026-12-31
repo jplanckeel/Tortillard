@@ -70,7 +70,7 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | ---------------------- | ------------------------------------------------------------- |
 | `shared/types.ts`      | types communs : rails, circuits, coffrets, trains             |
 | `shared/data.ts`       | rails, circuits, missions, coffrets et modèles de trains      |
-| `shared/circuits.ts`   | 35 circuits et leurs missions, écrits avec `shared/voie.ts`   |
+| `shared/circuits.ts`   | 50 circuits et leurs missions, écrits avec `shared/voie.ts`   |
 | `shared/extensions.ts` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
 | `shared/geometry.ts`   | pose des rails, fermeture des boucles, place à prévoir        |
 | `shared/atelier.ts`    | circuit construit rail par rail, raccords et recherche de fin |
@@ -114,7 +114,7 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 ## État actuel
 
-Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
+Ce qui marche : les 60 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
 
 « Mes trains » propose une vitrine de 26 véhicules (voitures, secours, course, camions, chantier) et cinq trains : on coche les siens et on les ajoute d'un coup. Ils roulent sur les rails comme les trains ; ceux qui ont un aimant tirent des wagons. La station essence, cochée au même endroit, apparaît au bord de la route de chaque circuit. Leurs cotes sont estimées sur photo.
 

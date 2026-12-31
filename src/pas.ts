@@ -25,6 +25,14 @@ const COULEURS: Record<Code, string> = {
   BU: '#3D3350',
   VI: '#C9B2FF',
   PL: '#C9B2FF',
+  EC: '#FF9A5C',
+  D4: '#12329E',
+  B2: '#7A2E8E',
+  C2: '#E86FD0',
+  T: '#00AFA5',
+  XT: '#00AFA5',
+  YB: '#00AFA5',
+  YC: '#A3D42F',
 };
 export const couleur = (t: Code) => COULEURS[t] || '#DCD5E2';
 

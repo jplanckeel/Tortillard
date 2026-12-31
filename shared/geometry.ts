@@ -1,5 +1,5 @@
 // Géométrie des rails : pose, fermeture des boucles, icônes et plans.
-import { ACC, CIRCUITS, RAD, RAY, dim } from './data.ts';
+import { ACC, CIRCUITS, RAD, RAY, angle, dim } from './data.ts';
 import { SPECIALES, type Depart, type TraceVoie } from './extensions.ts';
 import type {
   Accessoire,
@@ -17,8 +17,9 @@ import type {
 } from './types.ts';
 
 // Aiguillage pris par la pointe (la voie se sépare) ou par le talon (les voies se rejoignent).
-export const depart = (t: Code) => t[0] === 'L' || t === 'O1';
-export const arrivee = (t: Code) => t[0] === 'M' || t === 'P1';
+// L'aiguillage en T fait les deux, dans un sens comme dans l'autre.
+export const depart = (t: Code) => t[0] === 'L' || ['O1', 'YB', 'T'].includes(t);
+export const arrivee = (t: Code) => t[0] === 'M' || ['P1', 'YC', 'T'].includes(t);
 export const HAUT = 72;
 export const arcPts = (x: number, y: number, h: number, r: number, a: number, s: number, z = 0): Ligne => {
   const o: Ligne = [];
@@ -196,12 +197,18 @@ export function place(t: Code, s: number, z1: number, c: Curseur): RailBrut {
   const h = c.h,
     p: RailBrut = { t, s, lines: [] };
   if (RAY[t]) {
-    const l = arcPts(c.x, c.y, h, dim(t, c), 45 * RAD, s, c.z);
+    const l = arcPts(c.x, c.y, h, dim(t, c), angle(t) * RAD, s, c.z);
     p.lines = [l];
     const e = l[8];
     c.x = e[0];
     c.y = e[1];
-    c.h += s * 45 * RAD;
+    c.h += s * angle(t) * RAD;
+    return p;
+  }
+  const special = t.toUpperCase();
+  if (TRAVERSEES[special]) {
+    p.lines = traverser(special, s, c);
+    [c.x, c.y] = p.lines[0].at(-1)!;
     return p;
   }
   const L = dim(t, c),
@@ -247,6 +254,53 @@ export function espace(ps: Pick<RailBrut, 't' | 'lines'>[], acc: Accessoire[] = 
   const [l, p] = best!.sort((a, b) => b - a).map((q) => Math.ceil(q / 50) * 5);
   return { l, p, jeu: [l + 100, p + 100] };
 }
+// Tracé d'une pièce particulière : chaque voie est une suite de droits, d'arcs et de décalages.
+const tracer = (voie: TraceVoie): Ligne => {
+  let [x, y, h] = typeof voie[0][0] === 'number' ? (voie[0] as Depart) : [0, 0, 0];
+  h *= RAD;
+  const o: Ligne = [];
+  for (const q of voie) {
+    if (typeof q[0] === 'number') continue;
+    const [g, a, b = 0] = q as ['l' | 'a' | 's', number, number?];
+    const l =
+      g === 'a'
+        ? arcPts(x, y, h, a, Math.abs(b) * RAD, Math.sign(b))
+        : linePts(0, 0, 0, a, 0, g === 's' ? b : 0).map(([u, , v]) => [
+            x + u * Math.cos(h) - v * Math.sin(h),
+            y + u * Math.sin(h) + v * Math.cos(h),
+            0,
+          ]);
+    o.push(...l);
+    [x, y] = l[l.length - 1];
+    if (g === 'a') h += b * RAD;
+  }
+  return o;
+};
+// Pièces particulières qu'un circuit sait traverser : voie suivie, puis les autres, dans le repère de `SPECIALES`.
+// `cote` : sens de la pièce quand elle est posée telle qu'elle est dessinée. `inverse` : voies lues de la fin au début.
+const TRAVERSEES: Record<Code, { suivie: number; autres: number[]; cote: number; inverse?: number[] }> = {
+  T: { suivie: 0, autres: [1, 2], cote: -1, inverse: [2] },
+  XT: { suivie: 2, autres: [0, 1, 3], cote: 1 },
+  YB: { suivie: 1, autres: [0], cote: 1 },
+  YC: { suivie: 0, autres: [1], cote: 1, inverse: [0, 1] },
+};
+// Amène la voie suivie au bout du dernier rail posé.
+const traverser = (t: Code, s: number, c: Curseur): Ligne[] => {
+  const { suivie, autres, cote, inverse = [] } = TRAVERSEES[t],
+    m = s * cote,
+    voies = SPECIALES[t][2].voies!,
+    l = [suivie, ...autres].map((i) => {
+      const q = tracer(voies[i]).map(([x, y]) => [x, y * m, 0]);
+      return inverse.includes(i) ? q.reverse() : q;
+    }),
+    [x0, y0] = l[0][0],
+    // Seule la double courbe s'aborde de biais.
+    h = c.h - (t === 'XT' ? -22.5 * m * RAD : 0),
+    [C, S] = [Math.cos(h), Math.sin(h)];
+  return l.map((q) =>
+    q.map(([x, y]) => [c.x + (x - x0) * C - (y - y0) * S, c.y + (x - x0) * S + (y - y0) * C, 0]),
+  );
+};
 const pres = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 12;
 // Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
 // `ouvert` : circuit en cours de construction, dont la boucle n'est pas encore refermée.
@@ -269,6 +323,48 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
         }),
       ),
     );
+  // Second passage sur une double courbe : les rails posés depuis le premier se décalent pour tomber en face.
+  const retrouver = (p: RailPose) => {
+    const { lines: l } = p,
+      ecart = (q: RailPose) => Math.hypot(l[0][0][0] - port(q)[0], l[0][0][1] - port(q)[1]),
+      // Le port d'entrée est celui de la voie jumelle, prise dans un sens ou dans l'autre.
+      port = (q: RailPose) =>
+        q.lines
+          .flatMap((o) => [o[0], o.at(-1)!])
+          .sort(
+            (a, b) =>
+              Math.hypot(a[0] - l[0][0][0], a[1] - l[0][0][1]) -
+              Math.hypot(b[0] - l[0][0][0], b[1] - l[0][0][1]),
+          )[0],
+      but = ps.filter((q) => q.t === 'XT').sort((a, b) => ecart(a) - ecart(b))[0];
+    if (!but) return;
+    const e = port(but),
+      [dx, dy] = [l[0][0][0] - e[0], l[0][0][1] - e[1]],
+      depuis = posees.slice(
+        Math.max(
+          posees.indexOf(but),
+          posees.findLastIndex((q) => q !== p && q.t === 'xt'),
+        ) + 1,
+        -1,
+      );
+    c.gap2 = Math.max(c.gap2, Math.hypot(dx, dy));
+    depuis.forEach((q, i) =>
+      q.lines.forEach((o) =>
+        o.forEach((r) => {
+          r[0] -= (dx * (i + 1)) / depuis.length;
+          r[1] -= (dy * (i + 1)) / depuis.length;
+        }),
+      ),
+    );
+    l.forEach((o) =>
+      o.forEach((r) => {
+        r[0] -= dx;
+        r[1] -= dy;
+      }),
+    );
+    [k.x, k.y] = l[0].at(-1)!;
+  };
+  c.gap2 = 0;
   c.seq.forEach(([t, s = 1, z = 0, ref, a]) => {
     const p = place(t, s, z, k) as RailPose;
     p.ref = ref;
@@ -276,24 +372,28 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
     path.push(p.lines[0]);
     p.hi = p.lines[0].every((q) => q[2] > 60);
     posees.push(p);
+    if (t === 'xt') return retrouver(p);
     if (t !== 'h') ps.push(p);
   });
   c.gap = Math.hypot(k.x, k.y);
-  if (!ouvert && !c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
+  const dernier = posees.findLastIndex((p) => p.t === 'xt');
+  // Après une double courbe, seuls les rails posés depuis son second passage peuvent encore bouger.
+  if (dernier >= 0) spread(posees.slice(dernier), k.x, k.y);
+  else if (!ouvert && !c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
   // Voies secondaires. `de` : rang de l'aiguillage de départ, `vers` : rang de celui d'arrivée.
   // Avec un seul des deux, la voie finit en cul-de-sac et le train n'y va pas de lui-même.
   const laps = [path],
     rangs = (f: (t: Code) => boolean) => c.seq.map((_, i) => i).filter((i) => f(c.seq[i][0])),
     [iL, iM] = [rangs(depart), rangs(arrivee)];
   c.sides = sides || (side ? [{ de: 0, vers: 0, seq: side }] : []);
-  c.gap2 = 0;
   c.sides.forEach((v) => {
     const boucle = v.de != null && v.vers != null,
       a = posees[v.de != null ? iL[v.de] : iM[v.vers!]],
-      l = v.de != null ? a.lines[1] : a.lines[1].slice().reverse(),
-      e = l[8],
+      l = v.de != null ? a.lines[1] : a.lines.at(-1)!.slice().reverse(),
+      e = l.at(-1)!,
+      u = l.at(-2)!,
       b: Curseur = { x: e[0], y: e[1], h: 0, z: 0, lu };
-    b.h = Math.round(Math.atan2(e[1] - l[7][1], e[0] - l[7][0]) / RAD / 45) * 45 * RAD;
+    b.h = Math.round(Math.atan2(e[1] - u[1], e[0] - u[0]) / RAD / 22.5) * 22.5 * RAD;
     const sp = v.seq.map(([t, s = 1, z = 0, ref, a]) =>
       Object.assign(place(t, s, z, b) as RailPose, { ref, a }),
     );
@@ -301,7 +401,7 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
     sp.forEach((p) => (p.hi = p.lines[0].every((q) => q[2] > 60)));
     if (boucle) {
       const m = posees[iM[v.vers!]],
-        f = m.lines[1][0],
+        f = m.lines.at(-1)![0],
         k = (sp.length + 1) / sp.length;
       c.gap2 = Math.max(c.gap2, Math.hypot(b.x - f[0], b.y - f[1]));
       spread([{ lines: [] }, ...sp], (b.x - f[0]) * k, (b.y - f[1]) * k);
@@ -309,7 +409,7 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
         ...path.slice(0, iL[v.de!]),
         a.lines[1],
         ...sp.map((p) => p.lines[0]),
-        m.lines[1],
+        m.lines.at(-1)!,
         ...path.slice(iM[v.vers!] + 1),
       ]);
     }
@@ -402,7 +502,7 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
   });
   c.acc.forEach((a) => (c.need[a.t] = (c.need[a.t] || 0) + 1));
   if (c.piles.length) c.need.PI = c.piles.length;
-  c.metres = ps.reduce((a, p) => a + (RAY[p.t] ? dim(p.t, c) * 45 * RAD : dim(p.t, c)), 0) / 1000;
+  c.metres = ps.reduce((a, p) => a + (RAY[p.t] ? dim(p.t, c) * angle(p.t) * RAD : dim(p.t, c)), 0) / 1000;
   c.steps = [];
   ps.forEach((p) => {
     const l = c.steps[c.steps.length - 1];
@@ -415,7 +515,10 @@ export function build<T extends Trace>(source: T): Omit<T, keyof Pose> & Pose {
     a.st = c.steps.length - 1;
   });
   c.d = toD(ps.map((p) => p.lines[0]));
-  if (c.sides.length) c.d += toD(ps.filter((p) => depart(p.t) || arrivee(p.t)).map((p) => p.lines[1]));
+  if (c.sides.length || c.need.XT)
+    c.d += toD(
+      ps.filter((p) => depart(p.t) || arrivee(p.t) || p.t === 'XT').flatMap((p) => p.lines.slice(1)),
+    );
   c.vb = boxOf(
     ps.map((p) => p.lines[0]),
     60,
@@ -443,30 +546,8 @@ const DESSIN: Record<Code, [corps: string, bleu: string]> = {
 };
 // Les circuits de data.ts ne sont pas encore construits : c'est ici qu'ils le deviennent.
 (CIRCUITS as unknown as Trace[]).forEach((c) => build(c));
-// Tracé d'une pièce particulière : chaque voie est une suite de droits, d'arcs et de décalages.
-const tracer = (voie: TraceVoie): Ligne => {
-  let [x, y, h] = typeof voie[0][0] === 'number' ? (voie[0] as Depart) : [0, 0, 0];
-  h *= RAD;
-  const o: Ligne = [];
-  for (const q of voie) {
-    if (typeof q[0] === 'number') continue;
-    const [g, a, b = 0] = q as ['l' | 'a' | 's', number, number?];
-    const l =
-      g === 'a'
-        ? arcPts(x, y, h, a, Math.abs(b) * RAD, Math.sign(b))
-        : linePts(0, 0, 0, a, 0, g === 's' ? b : 0).map(([u, , v]) => [
-            x + u * Math.cos(h) - v * Math.sin(h),
-            y + u * Math.sin(h) + v * Math.cos(h),
-            0,
-          ]);
-    o.push(...l);
-    [x, y] = l[l.length - 1];
-    if (g === 'a') h += b * RAD;
-  }
-  return o;
-};
 export const icon = (t: Code, s = 1): Icone => {
-  if (SPECIALES[t]) {
+  if (SPECIALES[t] && !RAY[t] && !TRAVERSEES[t]) {
     const { voies, pa = 'M0 0', pb = 'M0 0' } = SPECIALES[t][2],
       l = voies && voies.map(tracer);
     return {

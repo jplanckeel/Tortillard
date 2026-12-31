@@ -14,15 +14,26 @@ const points = (p: RailBrut): Ligne =>
 const bouts = (p: RailBrut) => p.lines.flatMap((l) => [l[0], l[l.length - 1]]);
 const joints = (a: RailBrut, b: RailBrut) => bouts(a).filter((q) => bouts(b).some((r) => ecart(q, r) < 12));
 
+// Pièces dont deux bouts sont presque côte à côte : les rails qui en partent se touchent sur les premiers centimètres.
+const SERRES = ['XT', 'YB', 'YC'];
+
 // Un rail fait 40 mm de large. Un train passe sous un rail posé 55 mm plus haut.
 // Renvoie les rangs des rails qui se touchent, puis les piles posées sur un rail : [pile, rang du rail].
 export function conflits(c: Pose, pts = c.pieces.map(points)) {
   const rails: [number, number][] = [],
     piles: [pile: number, rail: number][] = [];
+  const serres = c.pieces.filter((p) => SERRES.includes(p.t));
   c.pieces.forEach((p, i) => {
     for (let j = i + 1; j < c.pieces.length; j++) {
       // Deux rails raccordés se touchent forcément au joint : on regarde seulement plus loin.
-      const js = joints(p, c.pieces[j]),
+      const o = c.pieces[j],
+        js = [
+          ...joints(p, o),
+          ...serres.flatMap((q) => {
+            const [a, b] = [joints(q, p), joints(q, o)];
+            return q !== p && q !== o && a.length && b.length ? [...a, ...b] : [];
+          }),
+        ],
         libre = (a: Point) => js.every((q) => ecart(a, q) > 50);
       if (
         pts[i].some(

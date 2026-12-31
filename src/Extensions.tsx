@@ -9,6 +9,7 @@ import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
 export interface PieceDuBac extends Icone {
   k: Code;
   speciale: boolean;
+  sert: boolean; // utilisée par au moins un circuit de l'application
   n: string;
   q: number;
   lm: string;
