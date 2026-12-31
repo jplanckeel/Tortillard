@@ -4,19 +4,20 @@ Tortillard propose des circuits de train en bois faisables avec les rails que tu
 
 ## Démarrer
 
-Il faut Node.js 22.12 ou plus récent.
+Il faut Node.js 22.18 ou plus récent.
 
 ```sh
 npm install
 npm run dev
 ```
 
-| Commande        | Effet                                                            |
-| --------------- | ---------------------------------------------------------------- |
-| `npm run dev`   | lance l'application en local                                     |
-| `npm test`      | vérifie que chaque circuit se referme et que ses pièces existent |
-| `npm run lint`  | contrôle le code                                                 |
-| `npm run build` | prépare la version de production dans `dist/`                    |
+| Commande        | Effet                                                                               |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`   | lance l'application en local                                                        |
+| `npm test`      | lance tous les tests : circuits, scène, écrans, pages, bacs et liens déjà existants |
+| `npm run types` | vérifie les types TypeScript                                                        |
+| `npm run lint`  | contrôle le code                                                                    |
+| `npm run build` | prépare la version de production dans `dist/`                                       |
 
 ## Docker
 
@@ -37,7 +38,7 @@ Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexi
 
 ## Partager un circuit
 
-Le bouton « Partager » d'un circuit envoie un lien, sans compte ni serveur. Un circuit de l'application s'ouvre avec `/?circuit=identifiant`. Un circuit construit ou inventé tient entier dans l'adresse, après le `#` (nom, couleur et rails), que le navigateur n'envoie jamais au serveur. La personne qui l'ouvre voit les rails qui lui manquent et peut garder le circuit sur son appareil. Le format est décrit dans `src/lien.js` : le changer casserait les liens déjà envoyés.
+Le bouton « Partager » d'un circuit envoie un lien, sans compte ni serveur. Un circuit de l'application s'ouvre avec `/?circuit=identifiant`. Un circuit construit ou inventé tient entier dans l'adresse, après le `#` (nom, couleur et rails), que le navigateur n'envoie jamais au serveur. La personne qui l'ouvre voit les rails qui lui manquent et peut garder le circuit sur son appareil. Le format est décrit dans `src/lien.ts` : le changer casserait les liens déjà envoyés.
 
 ## Référencement
 
@@ -65,45 +66,46 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 
 | Fichier                | Contenu                                                       |
 | ---------------------- | ------------------------------------------------------------- |
-| `shared/data.js`       | rails, circuits, missions, coffrets et modèles de trains      |
-| `shared/circuits.js`   | 35 circuits et leurs missions, écrits avec `shared/voie.js`   |
-| `shared/extensions.js` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
-| `shared/geometry.js`   | pose des rails, fermeture des boucles, place à prévoir        |
-| `shared/atelier.js`    | circuit construit rail par rail, raccords et recherche de fin |
-| `shared/generateur.js` | circuits inventés avec les rails du bac                       |
-| `shared/controle.js`   | rails qui se chevauchent, piles et croisements mal placés     |
-| `src/Atelier.jsx`      | écran pour construire son propre circuit                      |
-| `src/Invention.jsx`    | écran pour inventer un circuit, recherche dans un worker      |
-| `src/scene.js`         | scène en relief et train, dessinés sur un canvas              |
-| `src/decor.js`         | place des décors dans les vides du circuit                    |
-| `src/vie.js`           | canards, véhicules, maisons, bonshommes, neige et feuilles    |
-| `src/saisons.js`       | saison du jour, couleurs, coups de vent                       |
-| `src/App.jsx`          | état de l'application et actions                              |
-| `src/View.jsx`         | écrans principaux                                             |
-| `src/Occasion.jsx`     | ajout de pièces achetées d'occasion                           |
-| `src/modeles.js`       | modèles de trains, dessinés d'après les vrais jouets          |
-| `shared/vehicules.js`  | liste des voitures, camions et engins de la vitrine           |
-| `src/vehicules.js`     | leurs dessins et ceux des wagons, estimés sur photo           |
-| `src/volumes.js`       | briques communes à tous ces dessins                           |
-| `src/ordre.js`         | ordre de peinture : ce qui passe devant ou derrière           |
-| `src/trafic.js`        | circulation de plusieurs trains sans collision                |
-| `src/Telecommande.jsx` | télécommande des trains, sur l'écran de jeu                   |
-| `src/sons.js`          | klaxons et petites musiques, joués par le navigateur          |
-| `src/Trains.jsx`       | collection de trains                                          |
-| `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                       |
-| `src/Impression.jsx`   | choix des circuits et du format à imprimer                    |
-| `src/Fiches.jsx`       | livret, affiche et cartes, lisibles sans savoir lire          |
-| `src/pas.js`           | étapes de 2 ou 3 rails, une couleur par forme de rail         |
-| `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur        |
-| `src/lien.js`          | liens de partage : écriture et lecture                        |
-| `src/Partage.jsx`      | fenêtres du lien à copier et du lien illisible                |
-| `src/retour.js`        | bouton Retour du téléphone et du navigateur                   |
-| `src/installation.js`  | installation sur l'appareil                                   |
-| `src/sw.js`            | fonctionnement hors connexion                                 |
+| `shared/types.ts`      | types communs : rails, circuits, coffrets, trains             |
+| `shared/data.ts`       | rails, circuits, missions, coffrets et modèles de trains      |
+| `shared/circuits.ts`   | 35 circuits et leurs missions, écrits avec `shared/voie.ts`   |
+| `shared/extensions.ts` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
+| `shared/geometry.ts`   | pose des rails, fermeture des boucles, place à prévoir        |
+| `shared/atelier.ts`    | circuit construit rail par rail, raccords et recherche de fin |
+| `shared/generateur.ts` | circuits inventés avec les rails du bac                       |
+| `shared/controle.ts`   | rails qui se chevauchent, piles et croisements mal placés     |
+| `src/Atelier.tsx`      | écran pour construire son propre circuit                      |
+| `src/Invention.tsx`    | écran pour inventer un circuit, recherche dans un worker      |
+| `src/scene.ts`         | scène en relief et train, dessinés sur un canvas              |
+| `src/decor.ts`         | place des décors dans les vides du circuit                    |
+| `src/vie.ts`           | canards, véhicules, maisons, bonshommes, neige et feuilles    |
+| `src/saisons.ts`       | saison du jour, couleurs, coups de vent                       |
+| `src/App.tsx`          | état de l'application et actions                              |
+| `src/View.tsx`         | écrans principaux                                             |
+| `src/Occasion.tsx`     | ajout de pièces achetées d'occasion                           |
+| `src/modeles.ts`       | modèles de trains, dessinés d'après les vrais jouets          |
+| `shared/vehicules.ts`  | liste des voitures, camions et engins de la vitrine           |
+| `src/vehicules.ts`     | leurs dessins et ceux des wagons, estimés sur photo           |
+| `src/volumes.ts`       | briques communes à tous ces dessins                           |
+| `src/ordre.ts`         | ordre de peinture : ce qui passe devant ou derrière           |
+| `src/trafic.ts`        | circulation de plusieurs trains sans collision                |
+| `src/Telecommande.tsx` | télécommande des trains, sur l'écran de jeu                   |
+| `src/sons.ts`          | klaxons et petites musiques, joués par le navigateur          |
+| `src/Trains.tsx`       | collection de trains                                          |
+| `src/Galerie.tsx`      | tous les circuits, filtrés selon le bac                       |
+| `src/Impression.tsx`   | choix des circuits et du format à imprimer                    |
+| `src/Fiches.tsx`       | livret, affiche et cartes, lisibles sans savoir lire          |
+| `src/pas.ts`           | étapes de 2 ou 3 rails, une couleur par forme de rail         |
+| `src/memoire.ts`       | enregistrement du bac et des trains dans le navigateur        |
+| `src/lien.ts`          | liens de partage : écriture et lecture                        |
+| `src/Partage.tsx`      | fenêtres du lien à copier et du lien illisible                |
+| `src/retour.ts`        | bouton Retour du téléphone et du navigateur                   |
+| `src/installation.ts`  | installation sur l'appareil                                   |
+| `src/sw.ts`            | fonctionnement hors connexion                                 |
 | `site/`                | pages publiques, images de partage, plan du site              |
 | `catalogue/`           | catalogue des rails et coffrets, avec les sources             |
 
-Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.js`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
+Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.ts`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
 
 Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, piles) ne changent pas le tracé : un circuit reste possible sans eux.
 
@@ -115,19 +117,19 @@ Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « M
 
 À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
 
-« Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont ni accessoires ni pièces de `shared/extensions.js`.
+« Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont ni accessoires ni pièces de `shared/extensions.ts`.
 
 Les décors vivent et suivent la saison du jour (dates de l'hémisphère nord) : fleurs, pétales et canetons au printemps, papillons et marchand de glaces en été, feuilles et tracteur en automne, neige, mare gelée et chasse-neige en hiver. Le bouton à côté de l'état du bac montre les autres saisons, sans rien enregistrer. Ces décors n'entrent pas dans les pièces à avoir : ils disparaissent sur le plan et pendant le montage. Si l'appareil demande moins de mouvements, rien ne bouge.
 
 L'atelier (« Construire ») sert à créer son propre circuit avec les rails du bac : on touche ou on glisse un rail, il se raccroche au bout de la voie. Il signale les rails qui se chevauchent, dit s'il manque des pièces et peut fermer la boucle ou relier une voie avec les rails qui restent. Les circuits enregistrés rejoignent les autres : relief, montage, trains, missions et impression.
 
-Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.js` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
+Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.ts` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
 Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 
-L'application ne lit pas encore `catalogue/`, ses cotes sont dans `shared/data.js`.
+L'application ne lit pas encore `catalogue/`, ses cotes sont dans `shared/data.ts`.
 
 Le détail des rails du coffret WOOD N PLAY 100 pièces n'est pas publié : les 25 rails indiqués sont estimés sur photo.
 
@@ -135,4 +137,4 @@ La longueur du pont levant BRIO (665 mm, rampes comprises) et du viaduc (360 mm)
 
 Les longueurs du quai de la gare LUPILU (215 mm), des rails en plastique du coffret Chantier (107 mm) et de son passage à niveau (150 mm) sont estimées sur photo.
 
-Les pièces de `shared/extensions.js` peuvent s'ajouter au bac, mais aucun circuit ne les utilise encore. Le contenu des extensions LUPILU est lu sur les photos de Lidl. Quand une marque ne donne pas la longueur ou le détail des rails, l'application le dit.
+Les pièces de `shared/extensions.ts` peuvent s'ajouter au bac, mais aucun circuit ne les utilise encore. Le contenu des extensions LUPILU est lu sur les photos de Lidl. Quand une marque ne donne pas la longueur ou le détail des rails, l'application le dit.
