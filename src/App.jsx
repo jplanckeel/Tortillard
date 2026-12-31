@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.js';
 import { SPECIALES } from '../shared/extensions.js';
 import { arrivee, depart, icon } from '../shared/geometry.js';
+import { versCircuit } from '../shared/atelier.js';
 import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
 import { longueur, rame } from './modeles.js';
@@ -28,6 +29,7 @@ export default class App extends Component {
       i: 0,
       ...charger(),
       print: null,
+      atelier: null,
       galerie: false,
       W: 390,
       H: 844,
@@ -63,6 +65,7 @@ export default class App extends Component {
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
       const s = this.state.screen;
+      if (this.state.atelier) return;
       if (s === 'bac' || s === 'trains' || s === 'scan' || s === 'splash') return;
       this.sc.frame(now, dt);
     };
@@ -77,7 +80,7 @@ export default class App extends Component {
   }
   componentDidUpdate(_, a) {
     const b = this.state;
-    if (['sets', 'extra', 'occ', 'trains', 'piste'].some((k) => a[k] !== b[k])) {
+    if (['sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'].some((k) => a[k] !== b[k])) {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
@@ -173,10 +176,56 @@ export default class App extends Component {
       () => this.aim(),
     );
   }
+  // Les circuits de l'application, puis ceux construits dans l'atelier.
+  liste(s = this.state) {
+    if (this.vusPersos !== s.persos) {
+      this.vusPersos = s.persos;
+      this.tous = [...CIRCUITS, ...s.persos.map(versCircuit).filter(Boolean)];
+    }
+    return this.tous;
+  }
+  // Affiche le circuit `id` après un changement dans l'atelier, ou le premier s'il a été supprimé.
+  montrer(id, persos, o) {
+    const i = Math.max(
+      0,
+      this.liste({ persos }).findIndex((c) => c.id === id),
+    );
+    this.setState({ persos, atelier: null, i, view: '3d', galerie: false, ...o }, () => {
+      this.sc.load(this.liste()[i]);
+      this.aim();
+    });
+  }
+  atelier() {
+    const { atelier, persos, brouillon } = this.state;
+    return {
+      depart: atelier,
+      stock: this.stock(),
+      numero: persos.length,
+      large: this.state.W >= 1000,
+      brouillon: (m) => this.setState({ brouillon: m }),
+      fermer: () => this.setState({ atelier: null }, () => this.aim()),
+      // Renvoie false si l'appareil refuse d'enregistrer, et ne change alors rien.
+      garder: (p) => {
+        const l = persos.some((x) => x.id === p.id)
+            ? persos.map((x) => (x.id === p.id ? p : x))
+            : [...persos, p],
+          reste = atelier.id ? brouillon : [];
+        if (!enregistrer({ ...this.state, persos: l, brouillon: reste })) return false;
+        this.montrer(p.id, l, { brouillon: reste, screen: 'detail', tab: 'p' });
+        return true;
+      },
+      supprimer: (id) =>
+        this.montrer(
+          null,
+          persos.filter((x) => x.id !== id),
+          { screen: 'home' },
+        ),
+    };
+  }
   jump(k) {
-    const i = (k + CIRCUITS.length) % CIRCUITS.length;
+    const i = (k + this.liste().length) % this.liste().length;
     if (i === this.state.i) return;
-    this.sc.change(CIRCUITS[i]);
+    this.sc.change(this.liste()[i]);
     this.wake();
     this.setState((s) => ({ i, n: s.n + 1 }));
     if (this.sc.rm.matches) setTimeout(() => this.aim(), 0);
@@ -241,7 +290,8 @@ export default class App extends Component {
   }
   values() {
     const s = this.state,
-      c = CIRCUITS[s.i],
+      tous = this.liste(),
+      c = tous[s.i],
       st = this.stock(),
       scr = s.screen,
       lk = this.lack(c, st),
@@ -258,7 +308,7 @@ export default class App extends Component {
       S = c.steps[Math.min(s.step, c.steps.length - 1)],
       nav = ['home', 'trains', 'bac'].includes(scr),
       ti = scr === 'bac' ? 1 : scr === 'trains' ? 2 : 0,
-      M = MISSIONS[c.id][s.age],
+      M = (c.missions || MISSIONS[c.id])[s.age],
       CK = 'M5 13l4 4L19 7',
       nk = Object.keys(c.need).length,
       W = s.W,
@@ -307,20 +357,20 @@ export default class App extends Component {
               ? 'Tu as tous les rails'
               : 'Tu as toutes les pièces',
       meta: c.pieces.length + ' rails, ' + c.espace.l + ' × ' + c.espace.p + ' cm, ' + c.age,
-      rang: `Circuit ${s.i + 1} sur ${CIRCUITS.length}`,
+      rang: `Circuit ${s.i + 1} sur ${tous.length}`,
       diceR: s.dice * 180,
       rootH: '100dvh',
       spK,
       spX,
       spY,
       spB: W >= 1000 ? Math.round(H - spY - 484 * spK) + 'px' : '34px',
-      strip: CIRCUITS.map((q, k) => ({
+      strip: tous.map((q, k) => ({
         n: q.flat,
         bg: q.bg,
         fg: q.fg,
         vb: q.vb,
         d: q.d,
-        w: q.lu ? 'LUPILU' : 'BRIO',
+        w: q.perso ? 'Fait maison' : q.lu ? 'LUPILU' : 'BRIO',
         ok: this.lack(q, st).length ? 'Il manque des pièces' : 'Prêt à monter',
         ring: k === s.i ? INK : 'transparent',
         y: k === s.i ? -8 : 0,
@@ -331,7 +381,7 @@ export default class App extends Component {
       next: () => this.jump(s.i + 1),
       shuffle: () => {
         this.setState({ dice: s.dice + 1 });
-        this.jump(s.i + 1 + Math.floor(Math.random() * (CIRCUITS.length - 1)));
+        this.jump(s.i + 1 + Math.floor(Math.random() * (tous.length - 1)));
       },
       openDetail: () => this.go({ screen: 'detail' }),
       goHome: () => this.go({ screen: 'home', view: '3d', fol: 0 }),
@@ -508,19 +558,25 @@ export default class App extends Component {
       },
       print: s.print && {
         ...s.print,
+        circuits: tous,
         age: s.age,
-        possibles: CIRCUITS.filter((q) => !this.lack(q, st).length).map((q) => q.id),
+        possibles: tous.filter((q) => !this.lack(q, st).length).map((q) => q.id),
         fermer: () => this.setState({ print: null }),
       },
       galerie: s.galerie && {
+        circuits: tous,
         actuel: s.i,
-        manque: CIRCUITS.map((q) => this.lack(q, st).reduce((a, k) => a + k[1], 0)),
+        construire: () => this.setState({ galerie: false, atelier: { m: s.brouillon } }),
+        manque: tous.map((q) => this.lack(q, st).reduce((a, k) => a + k[1], 0)),
         choisir: (i) => {
           this.setState({ galerie: false });
           this.jump(i);
         },
         fermer: () => this.setState({ galerie: false }),
       },
+      atelier: s.atelier && this.atelier(),
+      construire: () => this.setState({ atelier: { m: s.brouillon } }),
+      modifier: c.perso && (() => this.setState({ atelier: s.persos.find((p) => p.id === c.id) })),
       openGalerie: () => this.setState({ galerie: true }),
       printAll: () => this.setState({ print: { depart: null } }),
       printOne: () => this.setState({ print: { depart: c.id } }),

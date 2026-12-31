@@ -23,6 +23,8 @@ test('le bac, les pièces d’occasion et les trains sont retrouvés après enre
       occ: [{ id: 'x', k: 'E', q: 3 }],
       trains: [],
       piste: ['t1', 't2'],
+      persos: [{ id: 'm1', nom: 'Le mien', ton: 'rose', m: [{ t: 'L', s: -1, b: [{ t: 'A', s: 1 }] }] }],
+      brouillon: [{ t: 'D', s: 1 }],
     };
   assert.equal(enregistrer(d, b), true);
   assert.deepEqual(charger(b), d);

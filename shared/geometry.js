@@ -191,6 +191,7 @@ export function espace(ps, acc = []) {
 }
 const pres = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 12;
 // Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
+// `ouvert` : circuit en cours de construction, dont la boucle n'est pas encore refermée.
 export function build(c) {
   const lu = c.lu,
     k = { x: 0, y: 0, h: 0, z: 0, lu },
@@ -207,15 +208,16 @@ export function build(c) {
         }),
       ),
     );
-  c.seq.forEach(([t, s = 1, z = 0]) => {
+  c.seq.forEach(([t, s = 1, z = 0, ref]) => {
     const p = place(t, s, z, k);
+    p.ref = ref;
     path.push(p.lines[0]);
     p.hi = p.lines[0].every((q) => q[2] > 60);
     posees.push(p);
     if (t !== 'h') ps.push(p);
   });
   c.gap = Math.hypot(k.x, k.y);
-  if (!c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
+  if (!c.ouvert && !c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
   // Voies secondaires. `de` : rang de l'aiguillage de départ, `vers` : rang de celui d'arrivée.
   // Avec un seul des deux, la voie finit en cul-de-sac et le train n'y va pas de lui-même.
   const laps = [path],
@@ -230,7 +232,7 @@ export function build(c) {
       e = l[8],
       b = { x: e[0], y: e[1], z: 0, lu };
     b.h = Math.round(Math.atan2(e[1] - l[7][1], e[0] - l[7][0]) / RAD / 45) * 45 * RAD;
-    const sp = v.seq.map(([t, s = 1, z = 0]) => place(t, s, z, b));
+    const sp = v.seq.map(([t, s = 1, z = 0, ref]) => Object.assign(place(t, s, z, b), { ref }));
     sp.forEach((p) => (p.hi = p.lines[0].every((q) => q[2] > 60)));
     if (boucle) {
       const m = posees[iM[v.vers]],

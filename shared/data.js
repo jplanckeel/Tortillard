@@ -58,6 +58,8 @@ export const LEN = {
     BU: 40,
     VI: 360,
     PL: 665,
+    D4: 240,
+    A3: 72,
   },
   RAY = { E: 202, E1: 110 };
 // Cotes LUPILU : longueurs Lidl, rayons relevés sur photo (catalogue). P et PN n'existent que dans le coffret Chantier. GA est la gare LUPILU 23 pièces : son quai porte un rail (215 estimé sur photo).
@@ -269,6 +271,12 @@ export const CIRCUITS = [
     ],
   },
   ...SUITE,
+];
+// Missions des circuits construits par la famille.
+export const MISSIONS_PERSO = [
+  ['Le tour du propriétaire', 'Suis la voie avec ton doigt, puis lance le train pour l’inauguration.'],
+  ['Baptise les lieux', 'Donne un nom à trois endroits du circuit et annonce chaque arrêt.'],
+  ['Ingénieur en chef', 'Change un seul rail de place. Le circuit se referme-t-il encore ?'],
 ];
 export const MISSIONS = {
   ...MISSIONS_SUITE,

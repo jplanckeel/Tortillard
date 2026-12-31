@@ -1,5 +1,5 @@
 // Contrôles de montage réel : rails qui se chevauchent, piles et accessoires mal placés, croisements ratés.
-import { EMPRISE, coins, repere } from '../shared/geometry.js';
+import { EMPRISE, coins, repere } from './geometry.js';
 
 const ecart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const points = (p) =>
@@ -11,25 +11,41 @@ const points = (p) =>
     }),
   );
 const bouts = (p) => p.lines.flatMap((l) => [l[0], l[l.length - 1]]);
-const joints = (a, b) => bouts(a).some((q) => bouts(b).some((r) => ecart(q, r) < 12));
+const joints = (a, b) => bouts(a).filter((q) => bouts(b).some((r) => ecart(q, r) < 12));
 
 // Un rail fait 40 mm de large. Un train passe sous un rail posé 55 mm plus haut.
-export function defauts(c) {
-  const o = [],
-    pts = c.pieces.map(points),
-    nom = (i) => `${c.pieces[i].t} n° ${i + 1}`;
+// Renvoie les rangs des rails qui se touchent, puis les piles posées sur un rail : [pile, rang du rail].
+export function conflits(c, pts = c.pieces.map(points)) {
+  const rails = [],
+    piles = [];
   c.pieces.forEach((p, i) => {
     for (let j = i + 1; j < c.pieces.length; j++) {
-      if (joints(p, c.pieces[j])) continue;
-      if (pts[i].some((a) => pts[j].some((b) => Math.abs(a[2] - b[2]) < 55 && ecart(a, b) < 40)))
-        o.push(`${nom(i)} touche ${nom(j)}`);
+      // Deux rails raccordés se touchent forcément au joint : on regarde seulement plus loin.
+      const js = joints(p, c.pieces[j]),
+        libre = (a) => js.every((q) => ecart(a, q) > 50);
+      if (
+        pts[i].some(
+          (a) => libre(a) && pts[j].some((b) => Math.abs(a[2] - b[2]) < 55 && ecart(a, b) < 40 && libre(b)),
+        )
+      )
+        rails.push([i, j]);
     }
   });
   c.piles.forEach((q, k) =>
     pts.forEach((l, i) => {
-      if (l.some((a) => a[2] < 45 && ecart(a, q) < 34)) o.push(`la pile ${k + 1} est sur ${nom(i)}`);
+      if (l.some((a) => a[2] < 45 && ecart(a, q) < 34)) piles.push([k, i]);
     }),
   );
+  return { rails, piles };
+}
+export function defauts(c) {
+  const pts = c.pieces.map(points),
+    nom = (i) => `${c.pieces[i].t} n° ${i + 1}`,
+    { rails, piles } = conflits(c, pts),
+    o = [
+      ...rails.map(([i, j]) => `${nom(i)} touche ${nom(j)}`),
+      ...piles.map(([k, i]) => `la pile ${k + 1} est sur ${nom(i)}`),
+    ];
   const dedans = (a, q, marge) => {
     const W = repere(a.sur),
       m = W(0, 0),

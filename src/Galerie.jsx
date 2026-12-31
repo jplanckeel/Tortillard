@@ -1,24 +1,25 @@
 import { useState } from 'react';
-import { CIRCUITS } from '../shared/data.js';
 import Feuille, { Choix } from './Feuille.jsx';
 import { Plan } from './Impression.jsx';
 
 const FILTRES = {
   tous: () => true,
+  miens: (m, c) => c.perso,
   grands: (m, c) => c.grand,
   prets: (m) => !m,
   presque: (m) => m > 0 && m <= 3,
 };
 // Tous les circuits en un coup d'œil. `manque` donne le nombre de rails qui manquent au bac.
-export default function Galerie({ v: { actuel, manque, choisir, fermer } }) {
+export default function Galerie({ v: { circuits, actuel, manque, choisir, construire, fermer } }) {
   const [filtre, setFiltre] = useState('tous'),
-    liste = CIRCUITS.map((c, i) => [c, i, manque[i]]).filter(([c, , m]) => FILTRES[filtre](m, c));
+    liste = circuits.map((c, i) => [c, i, manque[i]]).filter(([c, , m]) => FILTRES[filtre](m, c));
   return (
     <Feuille large titre="Tous les circuits" fermer={fermer}>
       <Choix
         titre="Afficher"
         options={[
-          ['tous', `Tous (${CIRCUITS.length})`],
+          ['tous', `Tous (${circuits.length})`],
+          ...(circuits.some((c) => c.perso) ? [['miens', 'Les miens']] : []),
           ['grands', 'Très grands'],
           ['prets', 'Avec mon bac'],
           ['presque', 'Il manque 1 à 3 rails'],
@@ -26,6 +27,9 @@ export default function Galerie({ v: { actuel, manque, choisir, fermer } }) {
         v={filtre}
         set={setFiltre}
       />
+      <button className="ajout" onClick={construire}>
+        <b aria-hidden="true">+</b> Construire mon circuit
+      </button>
       <div className="grille gp">
         {liste.map(([c, i, m]) => (
           <button key={c.id} className="tuile" aria-pressed={i === actuel} onClick={() => choisir(i)}>
