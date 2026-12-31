@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import Galerie from './Galerie.jsx';
 import Impression from './Impression.jsx';
 import Installation, { BoutonInstaller } from './Installation.jsx';
+import Liens from './Liens.jsx';
 import Occasion from './Occasion.jsx';
 import Trains, { Aiguilleur } from './Trains.jsx';
 
@@ -1171,6 +1172,7 @@ function Bac({ v }) {
             </Fragment>
           ))}
         </div>
+        <Liens />
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { charger, enregistrer } from './memoire.js';
 import { Scene } from './scene.js';
 import { longueur, rame } from './modeles.js';
 import { MAX_TRAINS, quiTient } from './trafic.js';
+import { circuitDemande } from './lien.js';
 import View from './View.jsx';
 
 const AIDE = {
@@ -26,6 +27,7 @@ export default class App extends Component {
     this.state = {
       screen: 'splash',
       i: 0,
+      ...circuitDemande(),
       ...charger(),
       print: null,
       galerie: false,

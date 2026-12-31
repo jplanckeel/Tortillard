@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import site from './site/plugin.js';
 
 // Écrit dist/sw.js avec la liste des fichiers à garder sur l'appareil.
 // La version change dès qu'un de ces fichiers change, ce qui déclenche la mise à jour.
@@ -39,4 +40,4 @@ function horsConnexion() {
   };
 }
 
-export default defineConfig({ plugins: [react(), horsConnexion()] });
+export default defineConfig({ plugins: [react(), site(), horsConnexion()] });
