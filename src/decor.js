@@ -75,14 +75,15 @@ export function obstacles(c) {
         lv,
       ),
     );
-    if (a.t === 'GR') o.push([...repere(a.sur)(0, -86 * a.s), 18]);
   });
   (c.towers || []).forEach(([x, y, w]) => o.push([x, y, w * 0.71]));
   return o;
 }
 
-// `station` : la famille a une station essence, posée au bord de la route.
-export function decorer(c, station = false) {
+// `veut` : la famille a une station essence, posée au bord de la route.
+export function decorer(c, veut = false) {
+  // Une station essence déjà posée dans le circuit suffit.
+  const station = veut && !c.acc.some((a) => a.t === 'SE');
   if (c.decor?.station === station) return c.decor;
   const des = hasard(c.id || c.flat),
     fond = obstacles(c),

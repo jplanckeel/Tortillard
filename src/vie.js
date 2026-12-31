@@ -480,7 +480,7 @@ function moulin(S, m, a) {
 }
 
 // Station essence en bois : socle brut, deux pompes bleues, toit rouge. Cotes estimées sur photo.
-function essence(S, m) {
+export function essence(S, m) {
   const W = poser(m.x, m.y, m.h);
   const plan = (s, u0, u1, z0, z1, c) => {
     const p = [W(u0, 9.3 * s, z0), W(u1, 9.3 * s, z0), W(u1, 9.3 * s, z1), W(u0, 9.3 * s, z1)];

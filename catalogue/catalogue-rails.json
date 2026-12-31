@@ -233,6 +233,11 @@
    "title": "Extensions de train en bois LUPILU (lidl.fr)",
    "url": "https://www.lidl.fr/p/p100412274",
    "used_for": "contenu lu sur les photos"
+  },
+  "ravensburger": {
+   "title": "Fiches produits BRIO (ravensburger.co.uk)",
+   "url": "https://www.ravensburger.co.uk/",
+   "used_for": "coffrets 33061, 33887 et 36155, avion 33306, tailles des bâtiments"
   }
  },
  "pieces": [
@@ -1906,14 +1911,14 @@
      "g": "M"
     },
     {
-     "x": 54.0,
-     "y": -54.0,
+     "x": 54,
+     "y": -54,
      "heading": 270,
      "g": "F"
     },
     {
-     "x": 54.0,
-     "y": 54.0,
+     "x": 54,
+     "y": 54,
      "heading": 90,
      "g": "M"
     }
@@ -1969,14 +1974,14 @@
      "g": "M"
     },
     {
-     "x": 58.0,
-     "y": -58.0,
+     "x": 58,
+     "y": -58,
      "heading": 270,
      "g": "F"
     },
     {
-     "x": 58.0,
-     "y": 58.0,
+     "x": 58,
+     "y": 58,
      "heading": 90,
      "g": "F"
     }
@@ -6184,8 +6189,8 @@
    "type": "gares",
    "contents": [
     {
-     "app_code": "RO",
-     "name": "Rotonde",
+     "app_code": "RB",
+     "name": "Grande rotonde",
      "qty": 1
     },
     {
@@ -6325,8 +6330,8 @@
    "type": "gares",
    "contents": [
     {
-     "app_code": "DI",
-     "name": "Décor à poser",
+     "app_code": "DN",
+     "name": "Dinosaure",
      "qty": 1
     }
    ],
@@ -6343,8 +6348,8 @@
    "type": "gares",
    "contents": [
     {
-     "app_code": "DI",
-     "name": "Décor à poser",
+     "app_code": "FE",
+     "name": "Ferry",
      "qty": 1
     }
    ],
@@ -6361,8 +6366,8 @@
    "type": "gares",
    "contents": [
     {
-     "app_code": "DI",
-     "name": "Décor à poser",
+     "app_code": "FU",
+     "name": "Fusée",
      "qty": 1
     }
    ],
@@ -6546,8 +6551,8 @@
    "type": "grues",
    "contents": [
     {
-     "app_code": "DI",
-     "name": "Décor à poser",
+     "app_code": "RV",
+     "name": "Lampadaire",
      "qty": 1
     }
    ],
@@ -6717,7 +6722,7 @@
    "contents": [
     {
      "app_code": "RO",
-     "name": "Rotonde",
+     "name": "Dépôt de trains",
      "qty": 1
     },
     {
@@ -6783,7 +6788,7 @@
    "contents": [
     {
      "app_code": "RO",
-     "name": "Rotonde",
+     "name": "Dépôt de trains",
      "qty": 1
     }
    ],
@@ -7063,6 +7068,309 @@
     }
    ],
    "note": "rails tournant, puzzle et xylophone",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "brio:bri33306",
+   "brand": "brio",
+   "ref": "33306",
+   "name": "Avion",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "AV",
+     "name": "Avion",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "ravensburger"
+   ]
+  },
+  {
+   "id": "brio:bri33061",
+   "brand": "brio",
+   "ref": "33061",
+   "name": "Port de marchandises, 16 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "PW",
+     "name": "Pont-levis",
+     "qty": 1
+    },
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    },
+    {
+     "app_code": "BA",
+     "name": "Porte-conteneurs",
+     "qty": 1
+    }
+   ],
+   "note": "et 8 rails non détaillés par la marque",
+   "sources": [
+    "ravensburger"
+   ]
+  },
+  {
+   "id": "brio:bri33887",
+   "brand": "brio",
+   "ref": "33887",
+   "name": "Entrepôt et élévateur, 32 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "EN",
+     "name": "Entrepôt à élévateur",
+     "qty": 1
+    },
+    {
+     "app_code": "PI",
+     "name": "Pile de pont",
+     "qty": 7
+    }
+   ],
+   "note": "et 12 rails non détaillés, dont 2 courbes montantes",
+   "sources": [
+    "ravensburger"
+   ]
+  },
+  {
+   "id": "brio:bri36155",
+   "brand": "brio",
+   "ref": "36155",
+   "name": "Station spatiale, 40 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "SS",
+     "name": "Station spatiale",
+     "qty": 1
+    }
+   ],
+   "note": "et 13 rails non détaillés par la marque",
+   "sources": [
+    "ravensburger"
+   ]
+  },
+  {
+   "id": "lidl:lup100395067gare",
+   "brand": "lidl",
+   "ref": "100395067",
+   "name": "Gare interactive",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    },
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    },
+    {
+     "app_code": "SI",
+     "name": "Signal",
+     "qty": 1
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 1
+    }
+   ],
+   "note": "droit de 10,7 cm",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100395067pompiers",
+   "brand": "lidl",
+   "ref": "100395067",
+   "name": "Caserne et tunnel",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "CA",
+     "name": "Caserne",
+     "qty": 1
+    },
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 2
+    }
+   ],
+   "note": "nombre de rails supposé",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394949pompiers",
+   "brand": "lidl",
+   "ref": "100394949",
+   "name": "Pompiers, 36 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "CA",
+     "name": "Caserne",
+     "qty": 1
+    }
+   ],
+   "note": "rails non détaillés par Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394949passagers",
+   "brand": "lidl",
+   "ref": "100394949",
+   "name": "Train de voyageurs, 49 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    },
+    {
+     "app_code": "QC",
+     "name": "Station de chargement",
+     "qty": 1
+    }
+   ],
+   "note": "rails non détaillés par Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394949ferme",
+   "brand": "lidl",
+   "ref": "100394949",
+   "name": "Ferme, 50 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "ET",
+     "name": "Étable",
+     "qty": 1
+    }
+   ],
+   "note": "rails non détaillés par Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100395164europe",
+   "brand": "lidl",
+   "ref": "100395164",
+   "name": "Voyage en Europe, 47 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "TE",
+     "name": "Tour Eiffel",
+     "qty": 1
+    },
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": "rails non détaillés par Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394898",
+   "brand": "lidl",
+   "ref": "100394898",
+   "name": "Table de jeu, 100 pièces",
+   "type": "coffrets",
+   "contents": [
+    {
+     "app_code": "RS",
+     "name": "Rampe en S",
+     "qty": 2
+    },
+    {
+     "app_code": "E1",
+     "name": "Petite courbe",
+     "qty": 20
+    },
+    {
+     "app_code": "L1",
+     "name": "Petit aiguillage départ",
+     "qty": 1
+    },
+    {
+     "app_code": "M1",
+     "name": "Petit aiguillage arrivée",
+     "qty": 1
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 2
+    },
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 5
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 2
+    },
+    {
+     "app_code": "PW",
+     "name": "Pont-levis",
+     "qty": 1
+    },
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    },
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    },
+    {
+     "app_code": "PI",
+     "name": "Pile de pont",
+     "qty": 6
+    },
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    }
+   ],
+   "note": "sens des 2 aiguillages supposé",
    "sources": [
     "lidlfr"
    ]

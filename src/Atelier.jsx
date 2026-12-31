@@ -1,8 +1,8 @@
 // Atelier : on touche ou on glisse un rail, il se raccroche au bout de la voie.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TONS } from '../shared/circuits.js';
-import { NAMES } from '../shared/data.js';
-import { icon, repere, toD } from '../shared/geometry.js';
+import { ACC, NAMES } from '../shared/data.js';
+import { PERCHES, TRAVERSES, coins, icon, milieu, repere, toD } from '../shared/geometry.js';
 import * as at from '../shared/atelier.js';
 import Feuille, { Choix, Rail } from './Feuille.jsx';
 import { nouvelId } from './memoire.js';
@@ -57,9 +57,85 @@ const cadre = (a) => {
     h = Math.max(520, Math.max(...y) - Math.min(...y) + 190);
   return [(Math.min(...x) + Math.max(...x) - w) / 2, (Math.min(...y) + Math.max(...y) - h) / 2, w, h];
 };
+// Position du doigt sur le plan, en mm, avec le nombre de pixels par mm.
+const viser = (svg, e) => {
+  const m = svg.getScreenCTM();
+  return { x: (e.clientX - m.e) / m.a, y: -(e.clientY - m.f) / m.d, k: m.a };
+};
+// Rail le plus proche du doigt : son rang, sa distance en pixels et le côté visé.
+const railProche = (c, { x, y, k }) => {
+  let best = { d: Infinity };
+  c?.pieces.forEach((p) =>
+    p.lines.forEach((l) =>
+      l.slice(1).forEach((q, i) => {
+        const [ux, uy] = [q[0] - l[i][0], q[1] - l[i][1]];
+        for (let t = 0.1; t < 1; t += 0.2) {
+          const [vx, vy] = [x - l[i][0] - ux * t, y - l[i][1] - uy * t],
+            d = Math.hypot(vx, vy) * k - (p.hi ? 2 : 0);
+          if (d < best.d) best = { d, ref: p.ref, cote: ux * vy - uy * vx < 0 ? -1 : 1 };
+        }
+      }),
+    ),
+  );
+  return best;
+};
+const dansForme = (l, { x, y }) => {
+  const s = l.map((a, i) => {
+    const b = l[(i + 1) % l.length];
+    return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+  });
+  return s.every((q) => q >= 0) || s.every((q) => q <= 0);
+};
+// Bâtiment vu de dessus : sa place au sol, et son dessin toujours à l'endroit.
+function Batiment({ q, pris, gene, choisir }) {
+  const l = coins(q),
+    [x, y] = milieu(l),
+    im = icon(q.t),
+    cote = Math.max(
+      60,
+      Math.min(
+        Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]),
+        Math.hypot(l[2][0] - l[1][0], l[2][1] - l[1][1]),
+      ),
+    ),
+    k = Math.min(1.3, cote / 125);
+  return (
+    <g
+      className="at-r"
+      tabIndex="0"
+      role="button"
+      aria-pressed={pris}
+      aria-label={`${NAMES[q.t][0]}, près du rail ${q.sur.ref.map((n) => n + 1).join(', voie ')}`}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        choisir(q.sur.ref);
+      }}
+    >
+      <path
+        className="at-o"
+        d={toD([l]) + 'Z'}
+        fill={gene ? '#FF9C86' : pris ? '#FFD02E' : '#BFE0FF'}
+        fillOpacity={TRAVERSES.includes(q.t) || PERCHES.includes(q.t) ? 0.6 : 1}
+        stroke={pris ? '#fff' : '#2A1036'}
+        strokeWidth={pris ? 12 : 6}
+        strokeLinejoin="round"
+      />
+      <g
+        transform={`translate(${x - 100 * k} ${-y - 60 * k}) scale(${k})`}
+        stroke="#2A1036"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      >
+        <path d={im.pa} fill="#fff" />
+        <path d={im.pb} fill="#2E9BE6" />
+      </g>
+    </g>
+  );
+}
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
+function Tapis({ a, sel, bat, actif, tons, choisirRail, choisirBat, choisirBout, svg }) {
   const vue = useRef(null),
     but = cadre(a),
     cle = but.map(Math.round).join(' ');
@@ -78,24 +154,17 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
   }, [cle, svg]);
   // On vise le rail ou le bout le plus proche du doigt : sur un grand circuit, un rail est tout petit.
   const toucher = (e) => {
-    const m = svg.current.getScreenCTM(),
-      x = (e.clientX - m.e) / m.a,
-      y = -(e.clientY - m.f) / m.d,
-      d = (p) => Math.hypot(p[0] - x, p[1] - y) * m.a;
-    const b = a.bouts.map((q) => [d([q.x, q.y]), q]).sort((p, q) => p[0] - q[0])[0];
+    const o = viser(svg.current, e),
+      b = a.bouts.map((q) => [Math.hypot(q.x - o.x, q.y - o.y) * o.k, q]).sort((p, q) => p[0] - q[0])[0],
+      r = railProche(a.c, o),
+      // Le dernier posé est au-dessus.
+      q = a.c?.acc.findLast((q) => dansForme(coins(q), o)),
+      deja = (ref) => ref.join() === sel?.join();
     if (b && b[0] < 24 && a.bouts.length > 1) return choisirBout(b[1].voie);
-    let best = [26, null];
-    a.c?.pieces.forEach((p) =>
-      p.lines.forEach((l) =>
-        l.slice(1).forEach((q, i) => {
-          for (let t = 0.1; t < 1; t += 0.2) {
-            const k = d([l[i][0] + (q[0] - l[i][0]) * t, l[i][1] + (q[1] - l[i][1]) * t]) - (p.hi ? 2 : 0);
-            if (k < best[0]) best = [k, p.ref];
-          }
-        }),
-      ),
-    );
-    choisirRail(best[1] && best[1].join() !== sel?.join() ? best[1] : null);
+    // Un second appui sur un tunnel choisit le rail qui est dessous.
+    if (q && !(bat && deja(q.sur.ref))) return choisirBat(q.sur.ref);
+    if (bat && q && r.ref?.join() !== sel.join()) return choisirRail(null);
+    choisirRail(r.d < 26 && (bat || !deja(r.ref)) ? r.ref : null, r.cote);
   };
   const c = a.c,
     ordre = c
@@ -120,7 +189,7 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
       <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#at-p)" />
       {ordre.map((p) => {
         const id = p.ref.join(),
-          pris = sel?.join() === id,
+          pris = !bat && sel?.join() === id,
           W = p.t === 'GA' && repere(p),
           o = toD(p.out);
         return (
@@ -165,6 +234,18 @@ function Tapis({ a, sel, actif, tons, choisirRail, choisirBout, svg }) {
               <path key={i} d={toD([[q[0], q.at(-1)]])} stroke="#2A1036" strokeWidth="4" />
             ))}
           </g>
+        );
+      })}
+      {c?.acc.map((q) => {
+        const id = q.sur.ref.join();
+        return (
+          <Batiment
+            key={'a' + id}
+            q={q}
+            pris={bat && sel?.join() === id}
+            gene={a.gene.includes(id)}
+            choisir={choisirBat}
+          />
         );
       })}
       {a.bon && !calme() && <Petittrain c={c} tons={tons} />}
@@ -244,7 +325,8 @@ export default function Atelier({
   const [m, setM] = useState(depart.m),
     [passe, setPasse] = useState([]),
     [actif, setActif] = useState(null),
-    [sel, setSel] = useState(null),
+    [choix, setChoix] = useState(null), // [rang du rail, vrai si c'est son bâtiment qui est choisi]
+    [onglet, setOnglet] = useState('rails'),
     [cote, setCote] = useState(1),
     [tout, setTout] = useState(false),
     [mot, setMot] = useState(null),
@@ -260,8 +342,13 @@ export default function Atelier({
     pris = at.compter(m),
     bout = a.bouts.find((b) => b.voie === actif) || a.bouts[0],
     voie = bout ? bout.voie : null,
+    sel = choix && choix[0],
     piece = sel && at.lire(m, sel),
-    manque = Object.entries({ ...pris }).filter(([k, n]) => n > (stock[k] || 0));
+    bat = !!(choix && choix[1] && piece?.a),
+    pose = bat && a.c.acc.find((q) => q.sur.ref.join() === sel.join()),
+    // Le circuit se monte aussi sans ses bâtiments : ils ne manquent jamais.
+    manque = Object.entries(pris).filter(([k, n]) => !ACC.includes(k) && n > (stock[k] || 0)),
+    setSel = (r, b = false) => setChoix(r && [r, b]);
   useEffect(() => () => clearTimeout(minuteur.current), []);
   const dire = (t) => {
     clearTimeout(minuteur.current);
@@ -276,7 +363,7 @@ export default function Atelier({
     if (!depart.id) brouillon(n);
   };
   const poser = (t, cible = voie) => {
-    if (sel && piece) {
+    if (sel && piece && !bat) {
       const non = at.refus(t, { fin: { z: 0 } }, sel.length > 1 ? sel[0] : null);
       if (non && !(t === 'VI' && sel.length < 2)) return dire(non);
       changer(at.inserer(m, sel, t, cote));
@@ -289,6 +376,32 @@ export default function Atelier({
     if (non) return dire(non);
     changer(at.ajouter(m, cible, t, cote));
     setActif(cible);
+  };
+  // Pose un bâtiment contre le rail choisi, sinon là où il tient. `sur` : rail et côté visés avec le doigt.
+  const batir = (t, sur) => {
+    if (!m.length) return dire('Pose d’abord un rail. Le bâtiment viendra contre lui.');
+    const depuis = sur?.ref || (!bat && piece ? sel : null),
+      // Un rail déjà pris garde son bâtiment : le nouveau va juste à côté.
+      n = at.placer(m, t, { depuis, seul: !!depuis && !at.lire(m, depuis).a, s: sur?.cote });
+    if (!n)
+      return dire(
+        PERCHES.includes(t)
+          ? `${NAMES[t][0]} : il se pose sur ${t === 'PC' ? 'une courbe' : 'un droit'} en hauteur, entre deux rampes.`
+          : depuis
+            ? `${NAMES[t][0]} : pas assez de place ici. Essaie un autre rail droit, au sol.`
+            : `${NAMES[t][0]} : pas assez de place. Ajoute un grand droit ou agrandis la boucle.`,
+      );
+    changer(n.m);
+    setSel(n.ref, true);
+  };
+  // Un bâtiment est choisi et on touche un autre rail : il déménage.
+  const deplacer = (ref, cote) => {
+    const vide = at.batir(m, sel);
+    if (at.lire(m, ref).a && ref.join() !== sel.join()) return setSel(ref);
+    const n = at.placer(vide, piece.a[0], { depuis: ref, seul: true, s: cote });
+    if (!n) return dire(`${NAMES[piece.a[0]][0]} : pas de place ici. Touche un autre rail.`);
+    changer(n.m);
+    setSel(n.ref, true);
   };
   const annuler = () => {
     if (!passe.length) return;
@@ -335,6 +448,10 @@ export default function Atelier({
       const b = svg.current.getBoundingClientRect(),
         k = svg.current.getScreenCTM();
       if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
+      if (at.BATIMENTS.includes(t)) {
+        const r = railProche(a.c, viser(svg.current, e));
+        return batir(t, r.ref && r);
+      }
       const l = a.bouts
         .map((q) => [Math.hypot(q.x * k.a + k.e - e.clientX, -q.y * k.d + k.f - e.clientY), q.voie])
         .sort((p, q) => p[0] - q[0])[0];
@@ -347,11 +464,15 @@ export default function Atelier({
     onClick: () => {
       const g = geste.current;
       geste.current = null;
-      if (!g?.tire) poser(t);
+      if (!g?.tire) at.BATIMENTS.includes(t) ? batir(t) : poser(t);
     },
   });
   const dispo = (t) => stock[t] > 0 || pris[t],
-    liste = at.POSABLES.filter((t) => tout || dispo(t)),
+    batis = onglet === 'batiments',
+    // Tous les bâtiments sont proposés, ceux du bac d'abord. Le pont levant est un rail, mais on le cherche ici.
+    liste = batis
+      ? ['PL', ...at.BATIMENTS].sort((p, q) => (stock[q] > 0) - (stock[p] > 0))
+      : at.POSABLES.filter((t) => tout || dispo(t)),
     dernier = a.fin,
     cm = Math.max(1, Math.round(a.gap / 10)),
     etat = mot
@@ -365,19 +486,21 @@ export default function Atelier({
                 : 'Les rails rouges se touchent : change ou retire l’un d’eux',
               '#FF9C86',
             ]
-          : a.ferme
-            ? [
-                manque.length
-                  ? 'Boucle fermée ! Il te manque ' +
-                    manque.map(([k, n]) => pl(n - (stock[k] || 0), k)).join(', ')
-                  : 'La boucle est fermée !',
-                '#4CCB83',
-              ]
-            : dernier.z
-              ? ['En hauteur : ajoute une rampe pour redescendre', '#fff']
-              : a.gap < 40
-                ? ['Presque ! Tourne encore pour arriver dans le bon sens', '#fff']
-                : [`Le départ est à ${cm} cm`, '#fff'];
+          : a.gene.length
+            ? ['Le bâtiment rouge gêne : touche-le, puis touche un autre rail', '#FF9C86']
+            : a.ferme
+              ? [
+                  manque.length
+                    ? 'Boucle fermée ! Il te manque ' +
+                      manque.map(([k, n]) => pl(n - (stock[k] || 0), k)).join(', ')
+                    : 'La boucle est fermée !',
+                  '#4CCB83',
+                ]
+              : dernier.z
+                ? ['En hauteur : ajoute une rampe pour redescendre', '#fff']
+                : a.gap < 40
+                  ? ['Presque ! Tourne encore pour arriver dans le bon sens', '#fff']
+                  : [`Le départ est à ${cm} cm`, '#fff'];
   return (
     <section
       className="at"
@@ -389,9 +512,14 @@ export default function Atelier({
     >
       <div className="at-g">
         <Tapis
-          {...{ a, sel, tons, svg }}
-          actif={sel ? undefined : voie}
-          choisirRail={(r) => {
+          {...{ a, sel, bat, tons, svg }}
+          actif={sel && !bat ? undefined : voie}
+          choisirBat={(r) => {
+            setSel(r, true);
+            setMot(null);
+          }}
+          choisirRail={(r, cote) => {
+            if (bat && r && r.join() !== sel.join()) return deplacer(r, cote);
             setSel(r);
             setMot(null);
           }}
@@ -431,7 +559,49 @@ export default function Atelier({
         </p>
       </div>
       <div className="at-p">
-        {piece ? (
+        <div className="at-a">
+          <div className="at-s" role="group" aria-label="Que veux-tu poser ?">
+            {[
+              ['rails', 'Rails'],
+              ['batiments', 'Bâtiments'],
+            ].map(([k, n]) => (
+              <button key={k} aria-pressed={onglet === k} onClick={() => setOnglet(k)}>
+                {n}
+              </button>
+            ))}
+          </div>
+          {!batis && (
+            <button className="leger" aria-pressed={tout} onClick={() => setTout(!tout)}>
+              {tout ? 'Mon bac' : 'Tous les rails'}
+            </button>
+          )}
+        </div>
+        {bat ? (
+          <div className="at-a">
+            <strong>{NAMES[piece.a[0]][0]}</strong>
+            {!TRAVERSES.includes(piece.a[0]) && !PERCHES.includes(piece.a[0]) && !pose?.bout && (
+              <button
+                className="leger"
+                onClick={() => changer(at.batir(m, sel, [piece.a[0], -piece.a[1]]))}
+                aria-label="Changer de côté"
+              >
+                Autre côté
+              </button>
+            )}
+            <button
+              className="leger rouge"
+              onClick={() => {
+                changer(at.batir(m, sel));
+                setSel(null);
+              }}
+            >
+              Retirer
+            </button>
+            <button className="leger" onClick={() => setSel(null)}>
+              OK
+            </button>
+          </div>
+        ) : piece ? (
           <div className="at-a">
             <strong>{NAMES[piece.t][0]}</strong>
             {at.orientable(piece.t) && (
@@ -453,6 +623,10 @@ export default function Atelier({
               OK
             </button>
           </div>
+        ) : batis ? (
+          <div className="at-a at-i">
+            <span>Touche un bâtiment : il se pose là où il tient.</span>
+          </div>
         ) : (
           <div className="at-a">
             <div className="at-s" role="group" aria-label="Sens des courbes et des aiguillages">
@@ -465,19 +639,27 @@ export default function Atelier({
                 </button>
               ))}
             </div>
-            <button className="leger" aria-pressed={tout} onClick={() => setTout(!tout)}>
-              {tout ? 'Mon bac' : 'Tous les rails'}
-            </button>
           </div>
         )}
-        <div className="at-l sc">
+        <div className="at-l sc" key={onglet}>
           {liste.map((t) => {
-            const n = (stock[t] || 0) - (pris[t] || 0);
+            const n = (stock[t] || 0) - (pris[t] || 0),
+              option = ACC.includes(t);
             return (
-              <button key={t} className={'at-c' + (n > 0 ? '' : ' vide')} {...saisir(t)}>
+              <button key={t} className={'at-c' + (n > 0 || option ? '' : ' vide')} {...saisir(t)}>
                 <Rail k={t} icone={icon(t, at.orientable(t) ? cote : 1)} l={74} h={46} />
                 <span>{NAMES[t][0]}</span>
-                <b>{n > 0 ? `× ${n}` : n ? `${-n} en trop` : 'Plus de rail'}</b>
+                <b>
+                  {n > 0
+                    ? `× ${n}`
+                    : option
+                      ? stock[t]
+                        ? 'Déjà posé'
+                        : 'En option'
+                      : n
+                        ? `${-n} en trop`
+                        : 'Plus de rail'}
+                </b>
               </button>
             );
           })}
