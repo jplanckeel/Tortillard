@@ -1,15 +1,18 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
 import Atelier from './Atelier.jsx';
-import Extensions from './Extensions.jsx';
+import Extensions, { Catalogue } from './Extensions.jsx';
 import Galerie from './Galerie.jsx';
 import Impression from './Impression.jsx';
 import Installation, { BoutonInstaller } from './Installation.jsx';
+import Invention from './Invention.jsx';
 import Liens from './Liens.jsx';
 import Occasion from './Occasion.jsx';
 import Trains, { Aiguilleur } from './Trains.jsx';
 
 function Accueil({ v }) {
+  // Bac vide : la pastille devient un bouton pour dire quels coffrets on a.
+  const Pastille = v.choisir ? 'button' : 'div';
   return (
     <section
       aria-label="Circuits"
@@ -80,8 +83,8 @@ function Accueil({ v }) {
             </svg>
           </button>
           <button
-            onClick={v.shuffle}
-            aria-label="Au hasard"
+            onClick={v.inventer}
+            aria-label="Inventer un circuit"
             style={{
               pointerEvents: 'auto',
               height: '46px',
@@ -114,7 +117,7 @@ function Accueil({ v }) {
               <rect x="3" y="3" width="18" height="18" rx="5" />
               <path d="M8.500 8.500h.01M15.500 15.500h.01M15.500 8.500h.01M8.500 15.500h.01" />
             </svg>
-            <span className="lbl">Au hasard</span>
+            <span className="lbl inventer">Inventer</span>
           </button>
         </div>
       </div>
@@ -135,8 +138,10 @@ function Accueil({ v }) {
         >
           {v.c.title}
         </h1>
-        <div
+        <Pastille
+          onClick={v.choisir || undefined}
           style={{
+            pointerEvents: v.choisir ? 'auto' : 'none',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
@@ -175,7 +180,7 @@ function Accueil({ v }) {
             </svg>
           </span>
           {v.okText}
-        </div>
+        </Pastille>
       </div>
       <div
         className="hb"
@@ -480,7 +485,7 @@ function Detail({ v }) {
               margin: '0',
               fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
               fontWeight: '400',
-              fontSize: '29px',
+              fontSize: v.c.flat.length > 24 ? '20px' : v.c.flat.length > 18 ? '24px' : '29px',
               lineHeight: '1.05',
             }}
           >
@@ -1627,6 +1632,8 @@ export default function View({ v }) {
       {v.atelier && <Atelier v={v.atelier} />}
       {v.print && <Impression v={v} />}
       {v.galerie && <Galerie v={v.galerie} />}
+      {v.invention && <Invention v={v.invention} />}
+      {v.accueil && <Catalogue {...v.accueil} />}
 
       {v.aideInst && <Installation {...v.aideInst} />}
     </div>

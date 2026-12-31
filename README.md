@@ -45,13 +45,15 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 
 | Fichier                | Contenu                                                       |
 | ---------------------- | ------------------------------------------------------------- |
-| `shared/data.js`       | rails, circuits, missions, coffrets et collection de départ   |
+| `shared/data.js`       | rails, circuits, missions, coffrets et modèles de trains      |
 | `shared/circuits.js`   | 35 circuits et leurs missions, écrits avec `shared/voie.js`   |
 | `shared/extensions.js` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
 | `shared/geometry.js`   | pose des rails, fermeture des boucles, place à prévoir        |
 | `shared/atelier.js`    | circuit construit rail par rail, raccords et recherche de fin |
+| `shared/generateur.js` | circuits inventés avec les rails du bac                       |
 | `shared/controle.js`   | rails qui se chevauchent, piles et croisements mal placés     |
 | `src/Atelier.jsx`      | écran pour construire son propre circuit                      |
+| `src/Invention.jsx`    | écran pour inventer un circuit, recherche dans un worker      |
 | `src/scene.js`         | scène en relief et train, dessinés sur un canvas              |
 | `src/App.jsx`          | état de l'application et actions                              |
 | `src/View.jsx`         | écrans principaux                                             |
@@ -76,16 +78,17 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 Ce qui marche : les 45 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, les missions et l'impression.
 
+À la première visite, l'application demande quels coffrets on a. Le bac et la collection de trains sont vides avant cette réponse, et les trains vendus avec les coffrets choisis sont ajoutés.
+
+« Inventer » crée des circuits avec les rails du bac, selon l'âge, la place au sol et les souhaits (pont, aiguillage, gare, croisement). Chaque circuit proposé se referme, ne se chevauche pas et n'utilise que des rails du bac. Il faut au moins 8 courbes. Les circuits sont vérifiés par calcul, pas montés en vrai, et n'ont ni accessoires ni pièces de `shared/extensions.js`.
+
 L'atelier (« Construire ») sert à créer son propre circuit avec les rails du bac : on touche ou on glisse un rail, il se raccroche au bout de la voie. Il signale les rails qui se chevauchent, dit s'il manque des pièces et peut fermer la boucle ou relier une voie avec les rails qui restent. Les circuits enregistrés rejoignent les autres : relief, montage, trains, missions et impression.
 
 Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.js` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
 Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
-Ce qui est encore simulé :
-
-- la photo du bac affiche toujours le même exemple et ne change pas le bac ;
-- « Au hasard » pioche dans les 45 circuits au lieu d'en inventer.
+Ce qui est encore simulé : la photo du bac affiche toujours le même exemple et ne change pas le bac.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 
