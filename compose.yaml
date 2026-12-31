@@ -3,14 +3,13 @@ services:
     build:
       context: .
       args:
-        # Adresse publique. Pour un essai ailleurs, la changer dans un fichier .env à côté de celui-ci.
-        SITE_URL: ${SITE_URL:-https://tortillard.app}
-        # Mentions légales : à remplir dans .env avant la mise en ligne, voir README.
-        HEBERGEUR_NOM: ${HEBERGEUR_NOM:-}
-        HEBERGEUR_ADRESSE: ${HEBERGEUR_ADRESSE:-}
-        HEBERGEUR_TEL: ${HEBERGEUR_TEL:-}
-        CONTACT: ${CONTACT:-}
-        JOURNAUX_JOURS: ${JOURNAUX_JOURS:-}
+        # Sans valeur ici : le Dockerfile donne celle du site en ligne, un fichier .env la remplace.
+        - SITE_URL
+        - HEBERGEUR_NOM
+        - HEBERGEUR_ADRESSE
+        - HEBERGEUR_TEL
+        - CONTACT
+        - JOURNAUX_JOURS
     image: tortillard
     restart: unless-stopped
     ports:
