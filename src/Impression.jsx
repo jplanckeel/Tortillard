@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CIRCUITS, MISSIONS, NAMES, RAY } from '../shared/data.js';
-import { icon, toD } from '../shared/geometry.js';
+import { arrivee, coins, depart, icon, toD } from '../shared/geometry.js';
 import Feuille, { Choix, Rail } from './Feuille.jsx';
 
 const AGES = ['2-3 ans', '4-5 ans', '6 ans et +'];
@@ -22,6 +22,9 @@ export function Plan({ c, numeros, gros = 1 }) {
     };
   return (
     <svg className="plan" viewBox={c.vb} role="img" aria-label={'Plan : ' + c.flat}>
+      {c.acc.map((a, i) => (
+        <path key={'a' + i} d={toD([coins(a)]) + 'Z'} fill="#BFE0FF" stroke="#2A1036" strokeWidth="3" />
+      ))}
       {ordre.map(([p, i]) => (
         <g key={i} strokeLinejoin="round">
           {p.t === 'GA' && <path d={gare(p)} fill="#BFE0FF" stroke="#2A1036" strokeWidth="3" />}
@@ -56,11 +59,12 @@ export function Plan({ c, numeros, gros = 1 }) {
   );
 }
 // Précision utile à la pose : côté du virage ou de la branche, rampe, passage sur le pont.
-const sens = (s, p) => {
+const sens = (s, p, c) => {
+  if (s.acc) return `, au rail ${c.pieces.indexOf(c.acc.find((a) => c.steps[a.st] === s).sur) + 1}`;
   const cote = s.s > 0 ? 'à gauche' : 'à droite',
     l = p.lines[0];
   if (RAY[s.t]) return ' ' + cote;
-  if (/^[LM]/.test(s.t)) return ', branche ' + cote;
+  if (depart(s.t) || arrivee(s.t)) return ', branche ' + cote;
   if (s.t === 'N') return l[l.length - 1][2] > l[0][2] ? ', on monte' : ', on descend';
   return p.hi ? ', sur le pont' : '';
 };
@@ -70,11 +74,12 @@ function Etapes({ c }) {
     <ol className="etapes">
       {c.steps.map((s, i) => {
         const a = k;
-        k += s.n;
+        if (!s.acc) k += s.n;
         return (
           <li key={i}>
-            <b>{s.n > 1 ? `${a} à ${k - 1}` : a}</b> {s.n} {NAMES[s.t][s.n > 1 ? 1 : 0].toLowerCase()}
-            {sens(s, c.pieces[a - 1])}
+            <b>{s.acc ? '+' : s.n > 1 ? `${a} à ${k - 1}` : a}</b> {s.n}{' '}
+            {NAMES[s.t][s.n > 1 ? 1 : 0].toLowerCase()}
+            {sens(s, c.pieces[a - 1], c)}
           </li>
         );
       })}
@@ -100,15 +105,17 @@ const Place = ({ c }) => (
   </p>
 );
 function Fiche({ c }) {
+  // Les grands circuits ont une longue liste d'étapes, mise sur deux colonnes pour tenir sur la page.
+  const longue = c.steps.length > 14;
   return (
-    <article className="fiche">
+    <article className={'fiche' + (longue ? ' longue' : '')}>
       <header style={{ borderColor: c.bg }}>
         <h1>{c.flat}</h1>
         <span>
           {c.age}, {c.pieces.length} rails
         </span>
       </header>
-      <Plan c={c} numeros />
+      <Plan c={c} numeros gros={longue ? 1.5 : 1} />
       <Place c={c} />
       <div className="cols">
         <section>

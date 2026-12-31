@@ -22,11 +22,13 @@ export function position(c, d) {
   return [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t, u[2] + (v[2] - u[2]) * t];
 }
 // Longueur d'un tour. Avec une voie secondaire, le tracé enchaîne un tour par chaque voie.
-export const tour = (c) => (c.side ? c.len / 2 : c.len);
+export const tour = (c) => c.len / (c.tours || 1);
 // Garde les premiers trains tant qu'ils laissent plus de la moitié de la voie libre.
+// Un petit circuit à croisement n'en prend que deux : à trois, chacun finit par attendre l'autre.
 export function quiTient(c, trains) {
   let l = 0;
-  return trains.slice(0, MAX_TRAINS).filter((t, i) => {
+  const max = c.seq?.some((q) => q[0] === 'h') && tour(c) < 2500 ? 2 : MAX_TRAINS;
+  return trains.slice(0, max).filter((t, i) => {
     if (i && l + t.long + 60 > tour(c) * 0.46) return false;
     l += t.long + 60;
     return true;

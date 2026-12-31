@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CIRCUITS, TRAINS } from '../shared/data.js';
 import '../shared/geometry.js';
 import { FORMES, longueur, portrait, rame } from '../src/modeles.js';
-import { MAX_TRAINS, avancer, placer, position, quiTient } from '../src/trafic.js';
+import { MAX_TRAINS, avancer, placer, position, quiTient, tour } from '../src/trafic.js';
 
 const train = (t) => {
   const voitures = rame(t);
@@ -35,7 +35,8 @@ for (const c of CIRCUITS)
           ),
         ),
         d0 = ts.map((t) => t.d);
-      assert.ok(ts.length >= 2, 'au moins deux trains');
+      // Sur une boucle de moins d'un mètre, un seul train roule.
+      assert.ok(ts.length >= (tour(c) < 1000 ? 1 : 2), 'au moins deux trains');
       let min = 1e9;
       for (let i = 0; i < 30 * 90; i++) {
         avancer(c, ts, 420, 1 / 30);

@@ -258,6 +258,28 @@ a:hover {
   }
 }
 /* Boutons d'impression et ligne « place à prévoir » */
+.tt .tousc,
+.tousc {
+  pointer-events: auto;
+  min-height: 48px;
+  padding: 6px 16px 8px;
+  border-radius: 24px;
+  background: #fff;
+  color: #2a1036;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.tousc span,
+.tousc b {
+  display: block;
+}
+.tousc b {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .imp {
   pointer-events: auto;
   flex: none;
@@ -817,6 +839,20 @@ a:hover {
   .etapes b {
     display: inline-block;
     min-width: 13mm;
+  }
+  .longue .plan {
+    height: 92mm;
+  }
+  .longue .cols {
+    grid-template-columns: 1fr 2.2fr;
+    gap: 6mm;
+    font-size: 9pt;
+  }
+  .longue .etapes {
+    columns: 2;
+  }
+  .longue .etapes li {
+    break-inside: avoid;
   }
   .missions {
     display: grid;
