@@ -1,0 +1,29 @@
+{
+  "name": "tortillard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Des circuits de train en bois faisables avec les rails que tu as déjà.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@fontsource/bagel-fat-one": "^6.0.1",
+    "@fontsource/figtree": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  }
+}
