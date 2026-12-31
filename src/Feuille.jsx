@@ -4,7 +4,10 @@ import { useEffect, useRef } from 'react';
 export default function Feuille({ titre, fermer, children, pied, large }) {
   const ref = useRef(null);
   useEffect(() => {
+    const avant = document.activeElement;
     ref.current.showModal();
+    // La fenêtre fermée, on revient au bouton qui l'a ouverte.
+    return () => avant?.isConnected && avant.focus({ preventScroll: true });
   }, []);
   return (
     <dialog

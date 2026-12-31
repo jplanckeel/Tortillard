@@ -16,6 +16,7 @@ function Accueil({ v }) {
   return (
     <section
       aria-label="Circuits"
+      data-ecran="home"
       style={{
         position: 'absolute',
         inset: '0',
@@ -26,24 +27,13 @@ function Accueil({ v }) {
         transition: `opacity .35s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.home.d}`,
       }}
     >
-      <div
-        className="hh"
-        style={{
-          position: 'absolute',
-          left: '22px',
-          right: '22px',
-          top: '26px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
+      <div className="hh">
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '9px',
-            fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+            fontFamily: 'var(--titre)',
             fontWeight: '400',
             fontSize: '23px',
           }}
@@ -90,8 +80,8 @@ function Accueil({ v }) {
               height: '46px',
               padding: '0 13px',
               borderRadius: '23px',
-              backgroundColor: '#2A1036',
-              color: '#fff',
+              backgroundColor: 'var(--encre)',
+              color: 'var(--blanc)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -121,13 +111,14 @@ function Accueil({ v }) {
           </button>
         </div>
       </div>
-      <div className="ht" style={{ position: 'absolute', left: '22px', right: '22px', top: '92px' }}>
+      <div className="ht">
         <h1
+          data-titre
+          tabIndex="-1"
           style={{
             margin: '0',
-            fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+            fontFamily: 'var(--titre)',
             fontWeight: '400',
-            fontSize: '58px',
             lineHeight: '.92',
             letterSpacing: '-.5px',
             whiteSpace: 'pre-line',
@@ -142,14 +133,15 @@ function Accueil({ v }) {
           onClick={v.choisir || undefined}
           style={{
             pointerEvents: v.choisir ? 'auto' : 'none',
+            minHeight: v.choisir ? '44px' : undefined,
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
             marginTop: '16px',
             padding: '8px 14px 8px 9px',
             borderRadius: '20px',
-            backgroundColor: '#fff',
-            color: '#2A1036',
+            backgroundColor: 'var(--blanc)',
+            color: 'var(--encre)',
             fontSize: '15px',
             fontWeight: '700',
             animation: `${v.titleAnim} .7s cubic-bezier(.2,1.2,.3,1) backwards`,
@@ -182,33 +174,9 @@ function Accueil({ v }) {
           {v.okText}
         </Pastille>
       </div>
-      <div
-        className="hb"
-        style={{
-          position: 'absolute',
-          left: '22px',
-          right: '22px',
-          bottom: '104px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '14px',
-        }}
-      >
+      <div className="hb">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button
-            onClick={v.prev}
-            aria-label="Circuit précédent"
-            style={{
-              pointerEvents: 'auto',
-              width: '46px',
-              height: '46px',
-              borderRadius: '50%',
-              backgroundColor: '#fff',
-              color: '#2A1036',
-              display: 'grid',
-              placeItems: 'center',
-            }}
-          >
+          <button onClick={v.prev} aria-label="Circuit précédent" className="rb">
             <svg
               width="20"
               height="20"
@@ -227,20 +195,7 @@ function Accueil({ v }) {
             <span>{v.meta}</span>
             <b>{v.rang}, voir tous</b>
           </button>
-          <button
-            onClick={v.next}
-            aria-label="Circuit suivant"
-            style={{
-              pointerEvents: 'auto',
-              width: '46px',
-              height: '46px',
-              borderRadius: '50%',
-              backgroundColor: '#fff',
-              color: '#2A1036',
-              display: 'grid',
-              placeItems: 'center',
-            }}
-          >
+          <button onClick={v.next} aria-label="Circuit suivant" className="rb">
             <svg
               width="20"
               height="20"
@@ -265,10 +220,10 @@ function Accueil({ v }) {
               height: '62px',
               borderRadius: '31px',
               backgroundColor: v.btnBg,
-              color: '#2A1036',
+              color: 'var(--encre)',
               fontSize: '19px',
               fontWeight: '800',
-              boxShadow: '0 6px 0 #2A1036',
+              boxShadow: '0 6px 0 var(--encre)',
               transition: 'background-color .6s, transform .18s',
             }}
           >
@@ -279,20 +234,7 @@ function Accueil({ v }) {
           </button>
         </div>
       </div>
-      <div
-        className="hs sc"
-        style={{
-          pointerEvents: 'auto',
-          position: 'absolute',
-          left: '0',
-          right: '0',
-          bottom: '0',
-          padding: '20px 40px 26px',
-          display: 'none',
-          gap: '14px',
-          overflowX: 'auto',
-        }}
-      >
+      <div className="hs sc">
         {v.strip.map((k, index) => (
           <Fragment key={index}>
             <button
@@ -307,7 +249,7 @@ function Accueil({ v }) {
                 backgroundColor: k.bg,
                 color: k.fg,
                 border: `4px solid ${k.ring}`,
-                boxShadow: '0 0 0 4px #ffffff',
+                boxShadow: '0 0 0 4px var(--blanc)',
                 textAlign: 'left',
                 display: 'flex',
                 flexDirection: 'column',
@@ -337,6 +279,7 @@ function Detail({ v }) {
   return (
     <section
       aria-label="Détail du circuit"
+      data-ecran="detail"
       style={{
         position: 'absolute',
         inset: '0',
@@ -346,31 +289,8 @@ function Detail({ v }) {
         transition: `opacity .3s, visibility 0s linear ${v.detail.d}`,
       }}
     >
-      <div
-        className="dh"
-        style={{
-          position: 'absolute',
-          left: '20px',
-          right: '20px',
-          top: '26px',
-          display: 'flex',
-          justifyContent: 'space-between',
-        }}
-      >
-        <button
-          onClick={v.goHome}
-          aria-label="Retour aux circuits"
-          style={{
-            pointerEvents: 'auto',
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            backgroundColor: '#fff',
-            color: '#2A1036',
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
+      <div className="dh">
+        <button onClick={v.goHome} aria-label="Retour aux circuits" className="rb">
           <svg
             width="22"
             height="22"
@@ -390,10 +310,10 @@ function Detail({ v }) {
             pointerEvents: 'auto',
             position: 'relative',
             display: 'flex',
-            backgroundColor: '#fff',
-            borderRadius: '24px',
+            backgroundColor: 'var(--blanc)',
+            borderRadius: '26px',
             padding: '4px',
-            color: '#2A1036',
+            color: 'var(--encre)',
             fontSize: '15px',
             fontWeight: '700',
           }}
@@ -404,24 +324,24 @@ function Detail({ v }) {
               left: '4px',
               top: '4px',
               width: '78px',
-              height: '40px',
-              borderRadius: '20px',
-              backgroundColor: '#2A1036',
+              height: '44px',
+              borderRadius: '22px',
+              backgroundColor: 'var(--encre)',
               transform: `translateX(${v.viewX}px)`,
-              transition: 'transform .45s cubic-bezier(.3,1.4,.5,1)',
+              transition: 'transform .45s cubic-bezier(.2,1,.3,1)',
             }}
           />
           <button
             onClick={v.view3d}
             aria-pressed={v.is3d}
-            style={{ position: 'relative', width: '78px', height: '40px', color: v.v3 }}
+            style={{ position: 'relative', width: '78px', height: '44px', color: v.v3 }}
           >
             Relief
           </button>
           <button
             onClick={v.viewPlan}
             aria-pressed={v.isPlan}
-            style={{ position: 'relative', width: '78px', height: '40px', color: v.vp }}
+            style={{ position: 'relative', width: '78px', height: '44px', color: v.vp }}
           >
             Plan
           </button>
@@ -460,30 +380,16 @@ function Detail({ v }) {
           </button>
         </div>
       </div>
-      <div
-        className="ds"
-        style={{
-          pointerEvents: 'auto',
-          position: 'absolute',
-          left: '0',
-          right: '0',
-          bottom: '0',
-          height: '446px',
-          padding: '24px 22px 0',
-          borderRadius: '38px 38px 0 0',
-          backgroundColor: '#fff',
-          color: '#2A1036',
-          transform: v.detail.t,
-          transition: 'transform .65s cubic-bezier(.2,1,.3,1)',
-        }}
-      >
+      <div className="ds" style={{ transform: v.detail.t }}>
         <div
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px' }}
         >
           <h2
+            data-titre
+            tabIndex="-1"
             style={{
               margin: '0',
-              fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+              fontFamily: 'var(--titre)',
               fontWeight: '400',
               fontSize: v.c.flat.length > 24 ? '20px' : v.c.flat.length > 18 ? '24px' : '29px',
               lineHeight: '1.05',
@@ -491,10 +397,12 @@ function Detail({ v }) {
           >
             {v.c.flat}
           </h2>
-          <span style={{ flex: 'none', fontSize: '15px', color: '#6B5676' }}>{v.c.age}</span>
+          <span style={{ flex: 'none', fontSize: '15px', color: 'var(--gris)' }}>{v.c.age}</span>
         </div>
         <p className="esp">{v.place}</p>
-        <div style={{ display: 'flex', gap: '22px', marginTop: '8px', borderBottom: '2px solid #EFE7F4' }}>
+        <div
+          style={{ display: 'flex', gap: '22px', marginTop: '8px', borderBottom: '2px solid var(--lilas-2)' }}
+        >
           <button
             onClick={v.tabP}
             aria-pressed={v.isP}
@@ -503,7 +411,7 @@ function Detail({ v }) {
               fontSize: '16px',
               fontWeight: '700',
               color: v.tpC,
-              boxShadow: `0 ${v.tpB}px 0 #FF4A2B`,
+              boxShadow: `0 ${v.tpB}px 0 var(--rouge)`,
             }}
           >
             Pièces
@@ -516,7 +424,7 @@ function Detail({ v }) {
               fontSize: '16px',
               fontWeight: '700',
               color: v.tmC,
-              boxShadow: `0 ${v.tmB}px 0 #FF4A2B`,
+              boxShadow: `0 ${v.tmB}px 0 var(--rouge)`,
             }}
           >
             Missions à jouer
@@ -526,14 +434,10 @@ function Detail({ v }) {
           <>
             <div
               className="sc dl"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: `repeat(${v.cols}, minmax(0, 1fr))`,
-                gap: '8px',
-                height: '214px',
-                padding: '12px 0',
-                alignContent: 'start',
-              }}
+              tabIndex="0"
+              role="group"
+              aria-label="Pièces du circuit"
+              style={{ gridTemplateColumns: `repeat(${v.cols}, minmax(0, 1fr))` }}
             >
               {v.need.map((p, index) => (
                 <Fragment key={index}>
@@ -576,16 +480,7 @@ function Detail({ v }) {
         )}
         {v.isM && (
           <>
-            <div
-              className="dl"
-              style={{
-                height: '214px',
-                padding: '14px 0 18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
-              }}
-            >
+            <div className="dl mi">
               <div style={{ display: 'flex', gap: '8px' }}>
                 {v.ages.map((a, index) => (
                   <Fragment key={index}>
@@ -612,7 +507,7 @@ function Detail({ v }) {
                   flex: '1',
                   padding: '14px 16px',
                   borderRadius: '22px',
-                  backgroundColor: '#FFC2E2',
+                  backgroundColor: 'var(--rose)',
                   animation: `${v.missAnim} .45s cubic-bezier(.2,1.2,.3,1) backwards`,
                 }}
               >
@@ -638,11 +533,11 @@ function Detail({ v }) {
             width: '100%',
             height: '60px',
             borderRadius: '30px',
-            backgroundColor: '#FF4A2B',
-            color: '#2A1036',
+            backgroundColor: 'var(--rouge)',
+            color: 'var(--encre)',
             fontSize: '19px',
             fontWeight: '800',
-            boxShadow: '0 5px 0 #2A1036',
+            boxShadow: '0 5px 0 var(--encre)',
           }}
         >
           {v.buildLabel}
@@ -656,6 +551,7 @@ function Montage({ v }) {
   return (
     <section
       aria-label="Montage guidé"
+      data-ecran="build"
       style={{
         position: 'absolute',
         inset: '0',
@@ -665,32 +561,8 @@ function Montage({ v }) {
         transition: `opacity .3s, visibility 0s linear ${v.build.d}`,
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          left: '20px',
-          right: '20px',
-          top: '26px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-        }}
-      >
-        <button
-          onClick={v.openDetail}
-          aria-label="Quitter le montage"
-          style={{
-            pointerEvents: 'auto',
-            flex: 'none',
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            backgroundColor: '#fff',
-            color: '#2A1036',
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
+      <div className="em">
+        <button onClick={v.openDetail} aria-label="Quitter le montage" className="rb">
           <svg
             width="20"
             height="20"
@@ -710,7 +582,7 @@ function Montage({ v }) {
             flex: '1',
             height: '16px',
             borderRadius: '8px',
-            backgroundColor: '#fff',
+            backgroundColor: 'var(--blanc)',
           }}
         >
           <span
@@ -722,32 +594,14 @@ function Montage({ v }) {
               width: `${v.prog}%`,
               minWidth: '10px',
               borderRadius: '5px',
-              backgroundColor: '#FF4A2B',
-              transition: 'width .6s cubic-bezier(.3,1.3,.5,1)',
+              backgroundColor: 'var(--rouge)',
+              transition: 'width .6s cubic-bezier(.2,1,.3,1)',
             }}
           />
         </div>
         <span style={{ flex: 'none', fontWeight: '800', fontSize: '17px' }}>{v.stepOf}</span>
       </div>
-      <div
-        className="cd"
-        style={{
-          pointerEvents: 'auto',
-          position: 'absolute',
-          left: '14px',
-          right: '14px',
-          bottom: '16px',
-          padding: '20px',
-          borderRadius: '36px',
-          backgroundColor: '#fff',
-          color: '#2A1036',
-          transform: v.build.t,
-          transition: 'transform .65s cubic-bezier(.2,1,.3,1)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-        }}
-      >
+      <div className="cd" style={{ transform: v.build.t }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div
             style={{
@@ -755,7 +609,7 @@ function Montage({ v }) {
               width: '124px',
               height: '112px',
               borderRadius: '26px',
-              backgroundColor: '#FFD02E',
+              backgroundColor: 'var(--jaune)',
               display: 'grid',
               placeItems: 'center',
             }}
@@ -778,7 +632,7 @@ function Montage({ v }) {
           <div style={{ minWidth: '0' }}>
             <div
               style={{
-                fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+                fontFamily: 'var(--titre)',
                 fontWeight: '400',
                 fontSize: '46px',
                 lineHeight: '1',
@@ -787,10 +641,14 @@ function Montage({ v }) {
             >
               {v.st.q}
             </div>
-            <div style={{ fontSize: '19px', fontWeight: '800', lineHeight: '1.15', marginTop: '4px' }}>
+            <h2
+              data-titre
+              tabIndex="-1"
+              style={{ fontSize: '19px', fontWeight: '800', lineHeight: '1.15', margin: '4px 0 0' }}
+            >
               {v.st.n}
-            </div>
-            <div style={{ fontSize: '15px', fontWeight: '500', color: '#6B5676', marginTop: '3px' }}>
+            </h2>
+            <div style={{ fontSize: '15px', fontWeight: '500', color: 'var(--gris)', marginTop: '3px' }}>
               {v.st.h}
             </div>
           </div>
@@ -804,7 +662,7 @@ function Montage({ v }) {
               width: '64px',
               height: '64px',
               borderRadius: '32px',
-              backgroundColor: '#EFE7F4',
+              backgroundColor: 'var(--lilas-2)',
               display: 'grid',
               placeItems: 'center',
             }}
@@ -830,10 +688,10 @@ function Montage({ v }) {
               flex: '1',
               height: '64px',
               borderRadius: '32px',
-              backgroundColor: '#FF4A2B',
+              backgroundColor: 'var(--rouge)',
               fontSize: '21px',
               fontWeight: '800',
-              boxShadow: '0 5px 0 #2A1036',
+              boxShadow: '0 5px 0 var(--encre)',
             }}
           >
             {v.nextLabel}
@@ -848,6 +706,7 @@ function Jeu({ v }) {
   return (
     <section
       aria-label="Faire rouler le train"
+      data-ecran="play"
       style={{
         position: 'absolute',
         inset: '0',
@@ -857,23 +716,14 @@ function Jeu({ v }) {
         transition: `opacity .3s, visibility 0s linear ${v.play.d}`,
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          left: '22px',
-          right: '22px',
-          top: '26px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-        }}
-      >
+      <div className="ej">
         <h2
+          data-titre
+          tabIndex="-1"
           style={{
             margin: '6px 0 0',
-            fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+            fontFamily: 'var(--titre)',
             fontWeight: '400',
-            fontSize: '52px',
             lineHeight: '.92',
             opacity: v.playTitle,
             transition: 'opacity .3s',
@@ -891,37 +741,22 @@ function Jeu({ v }) {
             height: '48px',
             padding: '0 18px',
             borderRadius: '24px',
-            backgroundColor: '#fff',
-            color: '#2A1036',
+            backgroundColor: 'var(--blanc)',
+            color: 'var(--encre)',
             fontWeight: '700',
           }}
         >
           Terminer
         </button>
       </div>
-      <div
-        className="cd"
-        style={{
-          pointerEvents: 'auto',
-          position: 'absolute',
-          left: '14px',
-          right: '14px',
-          bottom: '16px',
-          padding: '18px 20px 20px',
-          borderRadius: '36px',
-          backgroundColor: '#fff',
-          color: '#2A1036',
-          transform: v.play.t,
-          transition: 'transform .65s cubic-bezier(.2,1,.3,1)',
-        }}
-      >
+      <div className="cd jeu sc" style={{ transform: v.play.t }}>
         <div
           style={{
             display: 'flex',
             gap: '12px',
             padding: '12px 14px',
             borderRadius: '22px',
-            backgroundColor: '#FFC2E2',
+            backgroundColor: 'var(--rose)',
             fontSize: '15px',
             lineHeight: '1.3',
           }}
@@ -961,10 +796,10 @@ function Jeu({ v }) {
               flex: '1.200',
               height: '60px',
               borderRadius: '30px',
-              backgroundColor: '#FFD02E',
+              backgroundColor: 'var(--jaune)',
               fontSize: '19px',
               fontWeight: '800',
-              boxShadow: '0 5px 0 #2A1036',
+              boxShadow: '0 5px 0 var(--encre)',
             }}
           >
             Tchou tchou !
@@ -979,22 +814,19 @@ function Bac({ v }) {
   return (
     <section
       aria-label="Mon bac"
+      data-ecran="bac"
       className="sc bc"
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'absolute',
-        inset: '0',
-        backgroundColor: '#FFD02E',
-        color: '#2A1036',
         opacity: v.bac.o,
         transform: v.bac.t,
         visibility: v.bac.v,
         transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.bac.d}`,
       }}
     >
-      <div className="b1" style={{ flex: 'none', padding: '34px 22px 22px' }}>
-        <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '800' }}>Mon bac</h2>
+      <div className="b1">
+        <h2 data-titre tabIndex="-1" style={{ margin: '0', fontSize: '18px', fontWeight: '800' }}>
+          Mon bac
+        </h2>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '12px', marginTop: '4px' }}>
           <div
             role="img"
@@ -1004,7 +836,7 @@ function Bac({ v }) {
               flex: 'none',
               height: '112px',
               overflow: 'hidden',
-              fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+              fontFamily: 'var(--titre)',
               fontWeight: '400',
               fontSize: '120px',
               lineHeight: '112px',
@@ -1042,8 +874,8 @@ function Bac({ v }) {
             width: '100%',
             height: '62px',
             borderRadius: '31px',
-            backgroundColor: '#2A1036',
-            color: '#fff',
+            backgroundColor: 'var(--encre)',
+            color: 'var(--blanc)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1070,22 +902,11 @@ function Bac({ v }) {
         </button>
         <BoutonInstaller installer={v.installer} />
       </div>
-      <div
-        className="b2 sc"
-        style={{
-          flex: '1 0 auto',
-          padding: '24px 22px 120px',
-          borderRadius: '38px 38px 0 0',
-          backgroundColor: '#fff',
-        }}
-      >
+      <div className="b2 sc">
         <Extensions {...v.sets} pieces={v.stock.filter((p) => p.speciale)} />
         <Occasion {...v.occ} />
         <h3 className="tt3">Mes rails, tout compris</h3>
-        <div
-          className="bg"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}
-        >
+        <div className="bg">
           {v.stock
             .filter((p) => !p.speciale || p.q)
             .map((p) => (
@@ -1094,7 +915,7 @@ function Bac({ v }) {
                   style={{
                     padding: '14px 10px 10px',
                     borderRadius: '24px',
-                    backgroundColor: '#F5EFF8',
+                    backgroundColor: 'var(--lilas)',
                     textAlign: 'center',
                   }}
                 >
@@ -1115,7 +936,7 @@ function Bac({ v }) {
                         width: '44px',
                         height: '44px',
                         borderRadius: '50%',
-                        backgroundColor: '#fff',
+                        backgroundColor: 'var(--blanc)',
                         fontSize: '24px',
                         fontWeight: '700',
                       }}
@@ -1124,7 +945,7 @@ function Bac({ v }) {
                     </button>
                     <strong
                       style={{
-                        fontFamily: "'Bagel Fat One', sans-serif",
+                        fontFamily: 'var(--titre)',
                         fontWeight: '400',
                         fontSize: '26px',
                       }}
@@ -1138,7 +959,7 @@ function Bac({ v }) {
                         width: '44px',
                         height: '44px',
                         borderRadius: '50%',
-                        backgroundColor: '#fff',
+                        backgroundColor: 'var(--blanc)',
                         fontSize: '24px',
                         fontWeight: '700',
                       }}
@@ -1172,20 +993,9 @@ function Navigation({ v }) {
       aria-label="Navigation"
       className="nv"
       style={{
-        position: 'absolute',
-        left: 'calc(50% - 173px)',
-        width: '346px',
-        bottom: '20px',
-        height: '66px',
-        padding: '6px',
-        borderRadius: '33px',
-        backgroundColor: '#fff',
-        boxShadow: '0 10px 30px #2a103640',
-        color: '#2A1036',
-        display: 'flex',
         transform: v.navT,
         visibility: v.navV,
-        transition: `transform .55s cubic-bezier(.3,1.2,.4,1), visibility 0s linear ${v.navD}`,
+        transition: `transform .55s cubic-bezier(.2,1,.3,1), visibility 0s linear ${v.navD}`,
       }}
     >
       <span
@@ -1196,9 +1006,9 @@ function Navigation({ v }) {
           width: '111px',
           height: '54px',
           borderRadius: '27px',
-          backgroundColor: '#2A1036',
+          backgroundColor: 'var(--encre)',
           transform: `translateX(${v.navX}px)`,
-          transition: 'transform .5s cubic-bezier(.3,1.35,.5,1)',
+          transition: 'transform .5s cubic-bezier(.2,1,.3,1)',
         }}
       />
       {v.tabs.map((t, index) => (
@@ -1244,42 +1054,21 @@ function Photo({ v }) {
   return (
     <section
       aria-label="Photo du bac"
+      data-ecran="scan"
       style={{
         position: 'absolute',
         inset: '0',
-        backgroundColor: '#2A1036',
-        color: '#fff',
+        backgroundColor: 'var(--encre)',
+        color: 'var(--blanc)',
         opacity: v.scan.o,
         transform: v.scan.t,
         visibility: v.scan.v,
         transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.scan.d}`,
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          left: '20px',
-          right: '20px',
-          top: '26px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
+      <div className="ep">
         <strong style={{ fontSize: '18px', fontWeight: '800' }}>Photo d'exemple</strong>
-        <button
-          onClick={v.closeScan}
-          aria-label="Fermer la photo"
-          style={{
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            backgroundColor: '#fff',
-            color: '#2A1036',
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
+        <button onClick={v.closeScan} aria-label="Fermer la photo" className="rb">
           <svg
             width="20"
             height="20"
@@ -1294,19 +1083,7 @@ function Photo({ v }) {
           </svg>
         </button>
       </div>
-      <div
-        className="s1"
-        style={{
-          position: 'absolute',
-          left: 'calc(50% - 179px)',
-          top: '92px',
-          width: '358px',
-          height: '490px',
-          borderRadius: '36px',
-          backgroundColor: '#8FD3FF',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="s1">
         {v.found.map((f, index) => (
           <Fragment key={index}>
             <div
@@ -1338,7 +1115,7 @@ function Photo({ v }) {
                     style={{
                       position: 'absolute',
                       inset: '0',
-                      border: '4px solid #2A1036',
+                      border: '4px solid var(--encre)',
                       borderRadius: '22px',
                       animation: 'ttPop .45s backwards',
                     }}
@@ -1350,8 +1127,8 @@ function Photo({ v }) {
                       top: '-10px',
                       padding: '3px 9px',
                       borderRadius: '12px',
-                      backgroundColor: '#2A1036',
-                      color: '#fff',
+                      backgroundColor: 'var(--encre)',
+                      color: 'var(--blanc)',
                       fontSize: '13px',
                       fontWeight: '700',
                       whiteSpace: 'nowrap',
@@ -1374,17 +1151,20 @@ function Photo({ v }) {
                 right: '0',
                 top: '0',
                 height: '8px',
-                backgroundColor: '#FF4A2B',
+                backgroundColor: 'var(--rouge)',
                 animation: 'ttScan 1.500s cubic-bezier(.5,0,.5,1) 2 alternate both',
               }}
             />
           </>
         )}
       </div>
-      <div className="s2" style={{ position: 'absolute', left: '22px', right: '22px', bottom: '26px' }}>
-        <div
+      <div className="s2">
+        <h2
+          data-titre
+          tabIndex="-1"
           style={{
-            fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+            margin: '0',
+            fontFamily: 'var(--titre)',
             fontWeight: '400',
             fontSize: '42px',
             lineHeight: '1',
@@ -1392,7 +1172,7 @@ function Photo({ v }) {
           }}
         >
           {v.scanTitle}
-        </div>
+        </h2>
         <p style={{ margin: '10px 0 18px', fontSize: '16px', fontWeight: '500' }}>{v.scanText}</p>
         <button
           onClick={v.addFound}
@@ -1401,8 +1181,8 @@ function Photo({ v }) {
             width: '100%',
             height: '62px',
             borderRadius: '31px',
-            backgroundColor: '#FFD02E',
-            color: '#2A1036',
+            backgroundColor: 'var(--jaune)',
+            color: 'var(--encre)',
             fontSize: '19px',
             fontWeight: '800',
             opacity: v.scanBtn,
@@ -1420,11 +1200,12 @@ function Ouverture({ v }) {
   return (
     <section
       aria-label="Accueil"
+      data-ecran="splash"
       style={{
         position: 'absolute',
         inset: '0',
-        backgroundColor: '#FF4A2B',
-        color: '#fff',
+        backgroundColor: 'var(--rouge)',
+        color: 'var(--blanc)',
         overflow: 'hidden',
         borderRadius: `0 0 ${v.splashR}px ${v.splashR}px`,
         transform: v.splash.t,
@@ -1451,26 +1232,26 @@ function Ouverture({ v }) {
           style={{ position: 'absolute', left: '0', top: '0', overflow: 'visible' }}
         >
           <path
-            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H1100"
+            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H2400"
             fill="none"
             stroke="#B92A12"
             strokeWidth="42"
             transform="translate(0 7)"
           />
           <path
-            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H1100"
+            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H2400"
             fill="none"
             stroke="#EFC189"
             strokeWidth="42"
           />
           <path
-            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H1100"
+            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H2400"
             fill="none"
             stroke="#B0763B"
             strokeWidth="30"
           />
           <path
-            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H1100"
+            d="M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H2400"
             fill="none"
             stroke="#EFC189"
             strokeWidth="19"
@@ -1489,7 +1270,7 @@ function Ouverture({ v }) {
             top: '62px',
             margin: '0',
             width: '342px',
-            fontFamily: "'Bagel Fat One', 'Arial Black', sans-serif",
+            fontFamily: 'var(--titre)',
             fontWeight: '400',
             fontSize: '128px',
             lineHeight: '156px',
@@ -1531,7 +1312,7 @@ function Ouverture({ v }) {
                   height: '32px',
                   borderRadius: '9px',
                   backgroundColor: k.c,
-                  border: '4px solid #2A1036',
+                  border: '4px solid var(--encre)',
                   offsetPath: "path('M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H1100')",
                   offsetDistance: `${k.at}%`,
                   animation: `ttRide 11s ${k.dl}s linear infinite`,
@@ -1541,14 +1322,13 @@ function Ouverture({ v }) {
           ))}
         </div>
       </div>
-      <div className="sp" style={{ position: 'absolute', left: '24px', right: '24px', bottom: v.spB }}>
+      <div className="sp" style={{ bottom: v.spB }}>
         <p
           style={{
             margin: '0 0 20px',
-            fontSize: '21px',
             fontWeight: '700',
             lineHeight: '1.25',
-            color: '#2A1036',
+            color: 'var(--encre)',
           }}
         >
           Vide le bac de rails sur le tapis. On te trouve un circuit qui se referme.
@@ -1559,11 +1339,11 @@ function Ouverture({ v }) {
             width: '100%',
             height: '66px',
             borderRadius: '33px',
-            backgroundColor: '#FFD02E',
-            color: '#2A1036',
+            backgroundColor: 'var(--jaune)',
+            color: 'var(--encre)',
             fontSize: '21px',
             fontWeight: '800',
-            boxShadow: '0 6px 0 #2A1036',
+            boxShadow: '0 6px 0 var(--encre)',
           }}
         >
           C'est parti
@@ -1576,13 +1356,12 @@ function Ouverture({ v }) {
 
 export default function View({ v }) {
   return (
-    <div
+    <main
       className="tt"
       style={{
         position: 'relative',
         width: '100%',
         height: v.rootH,
-        minHeight: '560px',
         overflow: 'hidden',
         backgroundColor: v.c.bg,
         color: v.c.fg,
@@ -1603,32 +1382,36 @@ export default function View({ v }) {
         aria-label={v.sceneLabel}
         style={{ position: 'absolute', left: '0', top: '0', width: '100%', height: '100%' }}
       />
-      <div
-        onPointerDown={v.down}
-        onPointerMove={v.move}
-        onPointerUp={v.up}
-        onPointerCancel={v.up}
-        style={{ position: 'absolute', inset: '0', touchAction: 'none', cursor: 'grab' }}
-      />
+      <div inert={!!v.atelier} style={{ display: 'contents' }}>
+        <div
+          onPointerDown={v.down}
+          onPointerMove={v.move}
+          onPointerUp={v.up}
+          onPointerCancel={v.up}
+          style={{ position: 'absolute', inset: '0', touchAction: 'pinch-zoom', cursor: 'grab' }}
+        />
 
-      <Accueil v={v} />
+        <Accueil v={v} />
 
-      <Detail v={v} />
+        <Detail v={v} />
 
-      <Montage v={v} />
+        <Montage v={v} />
 
-      <Jeu v={v} />
+        <Jeu v={v} />
 
-      <Bac v={v} />
+        <Bac v={v} />
 
-      <Trains v={v} />
+        <Trains v={v} />
 
-      <Navigation v={v} />
+        <Navigation v={v} />
 
-      <Photo v={v} />
+        <Photo v={v} />
 
-      <Ouverture v={v} />
-
+        <Ouverture v={v} />
+      </div>
+      <p className="lu" role="status">
+        {v.annonce}
+      </p>
       {v.atelier && <Atelier v={v.atelier} />}
       {v.print && <Impression v={v} />}
       {v.galerie && <Galerie v={v.galerie} />}
@@ -1636,6 +1419,6 @@ export default function View({ v }) {
       {v.accueil && <Catalogue {...v.accueil} />}
 
       {v.aideInst && <Installation {...v.aideInst} />}
-    </div>
+    </main>
   );
 }
