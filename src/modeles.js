@@ -696,3 +696,6 @@ export function portrait(t) {
     [x0, y0] = [Math.min(...xs), Math.min(...ys)];
   return { faces, x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 };
 }
+
+// Les phares existent sur les trains à piles ou télécommandés. `feux` permet de corriger pour un modèle précis.
+export const aDesFeux = (t) => t.feux ?? t.pow !== 'push';

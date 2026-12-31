@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { BLUE, MARQUES, PINK, POW, RED, YEL } from '../shared/data.js';
 import { nouvelId } from './memoire.js';
-import { FORMES, portrait } from './modeles.js';
+import { FORMES, aDesFeux, portrait } from './modeles.js';
 import Feuille, { Choix, Compteur } from './Feuille.jsx';
 
 const COULEURS = [
@@ -36,31 +36,6 @@ export function Portrait({ t }) {
         />
       ))}
     </svg>
-  );
-}
-// Choix des trains pendant qu'ils roulent.
-export function Aiguilleur({ v }) {
-  if (!v.liste.length) return null;
-  return (
-    <div className="aig">
-      <div className="sc" role="group" aria-label={`Trains sur le circuit, ${v.max} au maximum`}>
-        {v.liste.map((t) => {
-          const on = v.piste.includes(t.id);
-          return (
-            <button
-              key={t.id}
-              aria-pressed={on}
-              disabled={!on && v.plein}
-              aria-label={t.n}
-              onClick={() => v.rouler(t.id)}
-            >
-              <Portrait t={{ ...t, w: 0 }} />
-            </button>
-          );
-        })}
-      </div>
-      {v.trop && <small>{v.trop}</small>}
-    </div>
   );
 }
 // Réduit la photo avant de l'enregistrer : la mémoire du navigateur est petite.
@@ -150,6 +125,15 @@ function Formulaire({ depart, valider, supprimer, fermer }) {
         options={Object.entries(POW)}
         v={t.pow}
         set={(v) => maj({ pow: v })}
+      />
+      <Choix
+        titre="Des phares ?"
+        options={[
+          [true, 'Oui'],
+          [false, 'Non'],
+        ]}
+        v={aDesFeux(t)}
+        set={(v) => maj({ feux: v })}
       />
       <Choix
         titre="Marque"

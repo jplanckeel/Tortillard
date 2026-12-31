@@ -8,7 +8,8 @@ import { ecouterInstallation, installable, installer } from './installation.js';
 import { accueillir, charger, enregistrer } from './memoire.js';
 import { NOMS, SAISONS, saisonDu } from './saisons.js';
 import { Scene } from './scene.js';
-import { longueur, rame } from './modeles.js';
+import { aDesFeux, longueur, rame } from './modeles.js';
+import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.js';
 import { Historique } from './retour.js';
 import { MAX_TRAINS, quiTient } from './trafic.js';
 import { circuitDemande } from './lien.js';
@@ -54,6 +55,10 @@ export default class App extends Component {
       dice: 0,
       speed: 45,
       fol: 0,
+      ordres: {}, // télécommande : { idTrain: { sens, feux } }
+      pilote: null,
+      air: null,
+      nez: false,
       scan: 0,
       saison: saisonDu(), // le bouton la change pour la visite, sans l'enregistrer
     };
@@ -63,6 +68,7 @@ export default class App extends Component {
   }
   componentDidMount() {
     this.sc = new Scene(this.el);
+    this.sc.onnez = (nez) => this.setState({ nez });
     this.sc.garage = this.enPiste();
     this.sc.load(CIRCUITS[this.state.i]);
     this.sc.onload = () => this.aim();
@@ -183,8 +189,8 @@ export default class App extends Component {
             [0, W / 2 - 12, 76, H - 12],
           ],
           play: [
-            [0, W, 158, H - 356],
-            [0, W, 180, H - 424],
+            [0, W, 130, H - 440],
+            [0, W, 180, H - 500],
             [0, W - 500, 130, H - 40],
             [0, W / 2 - 12, 76, H - 12],
           ],
@@ -365,33 +371,86 @@ export default class App extends Component {
       );
     this.tm = setTimeout(f, 1100);
   }
-  toot() {
-    this.sc.puff = 14;
+  // Trains commandables : ceux de la collection, ou la locomotive d'office quand elle est vide.
+  aPiloter(s = this.state) {
+    const l = this.enPiste(s);
+    return l.length ? l : [{ id: 'c', n: 'Locomotive', f: 'vapeur', pow: 'pile' }];
+  }
+  ordonner(id, o) {
+    this.sc.user = 1;
     this.wake();
-    try {
-      const A = (this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)()),
-        t = A.currentTime;
-      [
-        [0, 0.22],
-        [0.32, 0.55],
-      ].forEach(([a, l]) =>
-        [523, 659, 784].forEach((f) => {
-          const o = A.createOscillator(),
-            g = A.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(f * 0.96, t + a);
-          o.frequency.linearRampToValueAtTime(f, t + a + 0.07);
-          g.gain.setValueAtTime(0, t + a);
-          g.gain.linearRampToValueAtTime(0.09, t + a + 0.04);
-          g.gain.linearRampToValueAtTime(0, t + a + l);
-          o.connect(g).connect(A.destination);
-          o.start(t + a);
-          o.stop(t + a + l);
+    this.setState(
+      (s) => ({ ordres: { ...s.ordres, [id]: { ...s.ordres[id], ...o } } }),
+      () => this.sc.commander(this.state.ordres),
+    );
+  }
+  // En quittant le jeu, tous les trains repartent en marche avant.
+  ranger() {
+    arreterMusique();
+    const ordres = Object.fromEntries(
+      Object.entries(this.state.ordres).map(([k, q]) => [k, { ...q, sens: 1 }]),
+    );
+    this.sc.commander(ordres);
+    this.setState({ ordres, air: null });
+  }
+  telecommande() {
+    const s = this.state,
+      l = this.aPiloter(),
+      t = l.find((q) => q.id === s.pilote) || l[0],
+      o = s.ordres[t.id] || {},
+      rang = l.indexOf(t) + 1;
+    return {
+      t,
+      sens: o.sens ?? 1,
+      feux: !!o.feux,
+      aDesFeux: aDesFeux(t),
+      nez: s.nez,
+      suivi: s.fol === rang,
+      suivre: () => this.setState({ fol: s.fol === rang ? 0 : rang }, () => this.aim()),
+      aller: (sens) => {
+        this.ordonner(t.id, { sens });
+        if (sens && !s.speed) {
+          this.sc.speed = 1;
+          this.setState({ speed: 45 });
+        }
+      },
+      allumer: () => this.ordonner(t.id, { feux: !o.feux }),
+      cri: (KLAXONS[t.f] || KLAXONS.vapeur).n,
+      klaxon: () => {
+        this.sc.puff = 14;
+        this.sc.siffle = t.id;
+        this.wake();
+        klaxonner(t.f);
+      },
+      air: (MUSIQUES[t.f] || MUSIQUES.vapeur).n,
+      musique: s.air === t.id,
+      jouer: () => {
+        if (s.air === t.id) {
+          arreterMusique();
+          return this.setState({ air: null });
+        }
+        if (jouer(t.f, () => this.setState({ air: null }))) this.setState({ air: t.id });
+      },
+      choisir: (id) => {
+        const rang = s.piste.indexOf(id) + 1;
+        if (rang) return this.setState({ pilote: id, fol: s.fol ? rang : 0 }, () => this.aim());
+        this.setState({ piste: [...s.piste, id].slice(0, MAX_TRAINS), pilote: id, fol: 0 }, () => this.aim());
+      },
+      retirer:
+        s.piste.length > 1 &&
+        (() => {
+          if (s.air === t.id) arreterMusique();
+          this.setState(
+            {
+              piste: s.piste.filter((x) => x !== t.id),
+              pilote: null,
+              fol: 0,
+              air: s.air === t.id ? null : s.air,
+            },
+            () => this.aim(),
+          );
         }),
-      );
-    } catch {
-      /* son indisponible */
-    }
+    };
   }
   values() {
     const s = this.state,
@@ -497,7 +556,10 @@ export default class App extends Component {
       invention: s.invente && this.invention(),
       accueil: s.accueil && this.accueil(),
       openDetail: () => this.go({ screen: 'detail' }),
-      goHome: () => this.go({ screen: 'home', view: '3d', fol: 0 }),
+      goHome: () => {
+        this.ranger();
+        this.go({ screen: 'home', view: '3d', fol: 0 });
+      },
       enter: () => {
         this.sc.t0 = performance.now() + 420;
         this.go({ screen: 'home', accueil: s.pret ? null : { ...s.sets } });
@@ -598,12 +660,6 @@ export default class App extends Component {
         this.wake();
         this.setState({ speed: v });
       },
-      follow: () => this.setState({ fol: s.fol < this.sc.trains.length ? s.fol + 1 : 0 }, () => this.aim()),
-      following: !!s.fol,
-      foBg: s.fol ? INK : '#EFE7F4',
-      foFg: s.fol ? '#fff' : INK,
-      foLabel: !s.fol ? 'Suivre un train' : s.fol < nT ? 'Train suivant' : 'Vue entière',
-      whistle: () => this.toot(),
       total: tot,
       digits: String(tot)
         .padStart(2, '0')
@@ -634,6 +690,7 @@ export default class App extends Component {
       addFound: () => this.go({ screen: 'bac' }),
       occ: { occ: s.occ, changer: (occ) => this.setState({ occ }) },
       trains: {
+        ...this.telecommande(),
         liste: s.trains,
         piste: s.piste,
         max: MAX_TRAINS,
