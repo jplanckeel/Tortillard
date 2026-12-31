@@ -661,6 +661,59 @@ a:hover {
   background-color: var(--blanc);
   color: var(--encre);
 }
+.da {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.tt .par {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 30px;
+  background: var(--lilas);
+}
+.recu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 52px;
+  margin-top: 10px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 26px;
+  background: var(--lilas);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.recu:has(.qc) {
+  padding-left: 4px;
+}
+.recu.manque {
+  background: var(--alerte);
+}
+.recu span {
+  flex: 1;
+}
+.tt .recu button {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--encre);
+  color: var(--blanc);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tt .recu .qc {
+  flex: 1;
+  padding: 0 8px;
+  background: var(--jaune);
+  color: var(--encre);
+}
 .esp {
   margin: 4px 0 0;
   font-size: 14px;

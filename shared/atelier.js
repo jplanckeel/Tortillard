@@ -279,7 +279,7 @@ export function versCircuit({ id, nom, ton, m, inv }) {
   return build({
     id,
     title: nom,
-    age: inv ? 'inventé' : 'fait maison',
+    age: id === 'recu' ? 'reçu' : inv ? 'inventé' : 'fait maison',
     perso: true,
     inv,
     missions: MISSIONS_PERSO,
