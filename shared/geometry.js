@@ -1,13 +1,17 @@
 // Géométrie des rails : pose, fermeture des boucles, icônes et plans.
-import { CIRCUITS, RAD, RAY, dim } from './data.js';
+import { ACC, CIRCUITS, RAD, RAY, dim } from './data.js';
 
-export const arcPts = (x, y, h, r, a, s) => {
+// Aiguillage pris par la pointe (la voie se sépare) ou par le talon (les voies se rejoignent).
+export const depart = (t) => t[0] === 'L' || t === 'O1';
+export const arrivee = (t) => t[0] === 'M' || t === 'P1';
+export const HAUT = 72;
+export const arcPts = (x, y, h, r, a, s, z = 0) => {
   const o = [];
   for (let i = 0; i <= 8; i++) {
     const t = (a * i) / 8,
       l = r * Math.sin(t),
       v = s * r * (1 - Math.cos(t));
-    o.push([x + l * Math.cos(h) - v * Math.sin(h), y + l * Math.sin(h) + v * Math.cos(h), 0]);
+    o.push([x + l * Math.cos(h) - v * Math.sin(h), y + l * Math.sin(h) + v * Math.cos(h), z]);
   }
   return o;
 };
@@ -53,11 +57,87 @@ export const boxOf = (ls, m) => {
   return [a, b, Math.max(...x) + m - a, Math.max(...y) + m - b].map((v) => v.toFixed(0)).join(' ');
 };
 
+// Pont levant avec ses deux rampes : monte, passe à plat, redescend.
+const levant = (c, L) => {
+  const at = (u) => [c.x + u * Math.cos(c.h), c.y + u * Math.sin(c.h)],
+    m = (L - 432) / 2 + 216;
+  return [
+    ...linePts(c.x, c.y, c.h, 216, 0, HAUT),
+    [...at(m), HAUT],
+    ...linePts(...at(L - 216), c.h, 216, HAUT, 0),
+  ];
+};
+// Place d'un accessoire le long de son rail : [u0, u1, v0, v1] en mm depuis le milieu du rail, v vers la gauche.
+export const EMPRISE = {
+  TU: [-85, 85, -68, 68],
+  GR: [-45, 45, -45, 45],
+  GB: [-105, 105, 32, 152],
+  SI: [-10, 10, 32, 52],
+  ET: [-65, 65, 40, 150],
+  CA: [-65, 65, 40, 150],
+};
+// Repère local d'un rail : (u le long de la voie, v vers la gauche) donne [x, y].
+export const repere = (p) => {
+  const l = p.lines[0],
+    a = l[0],
+    b = l[l.length - 1],
+    d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    C = (b[0] - a[0]) / d,
+    S = (b[1] - a[1]) / d,
+    mx = (a[0] + b[0]) / 2,
+    my = (a[1] + b[1]) / 2;
+  return (u, v) => [mx + u * C - v * S, my + u * S + v * C];
+};
+export const coins = (a) => {
+  const [u0, u1, v0, v1] = EMPRISE[a.t],
+    W = repere(a.sur);
+  return [W(u0, v0 * a.s), W(u1, v0 * a.s), W(u1, v1 * a.s), W(u0, v1 * a.s)];
+};
+// Arbres posés d'office dans les plus grands vides, loin des rails et des accessoires.
+function arbres(c) {
+  const pris = [...c.all, ...c.acc.flatMap((a) => [...coins(a), repere(a.sur)(0, 90 * a.s)])],
+    o = [];
+  if (c.eau != null)
+    pris.push(
+      ...berge(c).flatMap(([a, b]) =>
+        [0, 0.25, 0.5, 0.75, 1].map((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]),
+      ),
+    );
+  for (let n = 0; n < 4; n++) {
+    let best,
+      bd = 78;
+    for (let x = -c.rad; x <= c.rad; x += 24)
+      for (let y = -c.rad; y <= c.rad; y += 24) {
+        if (Math.hypot(x, y) > c.rad) continue;
+        const q = [c.cx + x, c.cy + y],
+          d = Math.min(
+            190,
+            ...pris.map((r) => Math.hypot(r[0] - q[0], r[1] - q[1])),
+            ...o.map((r) => Math.hypot(r[0] - q[0], r[1] - q[1]) * 0.55),
+          );
+        if (d > bd + 1) [best, bd] = [q, d];
+      }
+    if (!best) break;
+    o.push(best);
+  }
+  return o;
+}
+// Ruisseau sous un pont : du bord du tapis jusqu'à une mare à l'intérieur du circuit.
+export function berge(c) {
+  const p = c.posees[c.eau],
+    W = repere(p),
+    m = W(0, 0),
+    g = W(0, 1),
+    s = Math.hypot(g[0] - c.cx, g[1] - c.cy) < Math.hypot(m[0] - c.cx, m[1] - c.cy) ? 1 : -1;
+  let f = 60;
+  while (Math.hypot(W(0, -s * f)[0] - c.cx, W(0, -s * f)[1] - c.cy) < c.rad + 20) f += 8;
+  return [[W(0, -s * f), W(0, s * 105)]];
+}
 export function place(t, s, z1, c) {
   const h = c.h,
     p = { t, s, lines: [] };
   if (RAY[t]) {
-    const l = arcPts(c.x, c.y, h, dim(t, c), 45 * RAD, s);
+    const l = arcPts(c.x, c.y, h, dim(t, c), 45 * RAD, s, c.z);
     p.lines = [l];
     const e = l[8];
     c.x = e[0];
@@ -67,11 +147,11 @@ export function place(t, s, z1, c) {
   }
   const L = dim(t, c),
     sr = dim(t[1] === '1' ? 'E1' : 'E', c),
-    l = linePts(c.x, c.y, h, L, c.z, z1);
+    l = t === 'PL' ? levant(c, L) : linePts(c.x, c.y, h, L, c.z, z1);
   p.lines = [l];
   const e = l[l.length - 1];
-  if (t[0] === 'L') p.lines.push(arcPts(c.x, c.y, h, sr, 45 * RAD, s));
-  if (t[0] === 'M') p.lines.push(arcPts(e[0], e[1], h + Math.PI, sr, 45 * RAD, -s).reverse());
+  if (depart(t)) p.lines.push(arcPts(c.x, c.y, h, sr, 45 * RAD, s));
+  if (arrivee(t)) p.lines.push(arcPts(e[0], e[1], h + Math.PI, sr, 45 * RAD, -s).reverse());
   if (t === 'H') {
     const mx = (c.x + e[0]) / 2,
       my = (c.y + e[1]) / 2;
@@ -84,7 +164,7 @@ export function place(t, s, z1, c) {
 }
 // Plus petit rectangle qui contient le circuit posé, bords des rails et bâtiment de la gare compris, en cm.
 // Arrondi aux 5 cm supérieurs. `jeu` ajoute 50 cm de chaque côté pour s'asseoir autour.
-export function espace(ps) {
+export function espace(ps, acc = []) {
   const pts = [];
   ps.forEach((p) => {
     p.lines.forEach((l) => pts.push(...outline(l)));
@@ -95,6 +175,7 @@ export function espace(ps) {
       [a, b].forEach((q) => pts.push([q[0] + n[0] * 210, q[1] + n[1] * 210]));
     }
   });
+  acc.forEach((a) => pts.push(...coins(a)));
   let best;
   for (let i = 0; i < 36; i++) {
     const t = i * 5 * RAD,
@@ -107,13 +188,14 @@ export function espace(ps) {
   const [l, p] = best.sort((a, b) => b - a).map((q) => Math.ceil(q / 50) * 5);
   return { l, p, jeu: [l + 100, p + 100] };
 }
+const pres = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 12;
 // Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
 export function build(c) {
   const lu = c.lu,
     k = { x: 0, y: 0, h: 0, z: 0, lu },
     ps = [],
-    path = [];
-  let sw;
+    path = [],
+    posees = [];
   // L'écart de fermeture est réparti sur les joints, comme le jeu réel des rails.
   const spread = (list, dx, dy) =>
     list.forEach((p, i) =>
@@ -126,35 +208,46 @@ export function build(c) {
     );
   c.seq.forEach(([t, s = 1, z = 0]) => {
     const p = place(t, s, z, k);
-    if (t[0] === 'L') sw = p;
     path.push(p.lines[0]);
     p.hi = p.lines[0].every((q) => q[2] > 60);
+    posees.push(p);
     if (t !== 'h') ps.push(p);
   });
   c.gap = Math.hypot(k.x, k.y);
   if (!c.seq.some((q) => q[0] === 'h')) spread(ps, k.x, k.y);
-  let laps = [path];
-  if (c.side) {
-    const iL = c.seq.findIndex((q) => q[0][0] === 'L'),
-      iM = c.seq.findIndex((q) => q[0][0] === 'M'),
-      m = ps[iM],
-      e = sw.lines[1][8],
-      b = { x: e[0], y: e[1], h: Math.atan2(e[1] - sw.lines[1][7][1], e[0] - sw.lines[1][7][0]), z: 0, lu };
-    b.h = Math.round(b.h / RAD / 45) * 45 * RAD;
-    const sp = c.side.map(([t, s = 1]) => place(t, s, 0, b)),
-      f = m.lines[1][0];
-    c.gap2 = Math.hypot(b.x - f[0], b.y - f[1]);
-    spread(
-      [{ lines: [] }, ...sp],
-      ((b.x - f[0]) * (sp.length + 1)) / sp.length,
-      ((b.y - f[1]) * (sp.length + 1)) / sp.length,
-    );
-    ps.splice(iL + 1, 0, ...sp);
-    laps = [
-      path,
-      [...path.slice(0, iL), sw.lines[1], ...sp.map((p) => p.lines[0]), m.lines[1], ...path.slice(iM + 1)],
-    ];
-  }
+  // Voies secondaires. `de` : rang de l'aiguillage de départ, `vers` : rang de celui d'arrivée.
+  // Avec un seul des deux, la voie finit en cul-de-sac et le train n'y va pas de lui-même.
+  const laps = [path],
+    rangs = (f) => c.seq.map((q, i) => i).filter((i) => f(c.seq[i][0])),
+    [iL, iM] = [rangs(depart), rangs(arrivee)];
+  c.sides = c.sides || (c.side ? [{ de: 0, vers: 0, seq: c.side }] : []);
+  c.gap2 = 0;
+  c.sides.forEach((v) => {
+    const boucle = v.de != null && v.vers != null,
+      a = posees[v.de != null ? iL[v.de] : iM[v.vers]],
+      l = v.de != null ? a.lines[1] : a.lines[1].slice().reverse(),
+      e = l[8],
+      b = { x: e[0], y: e[1], z: 0, lu };
+    b.h = Math.round(Math.atan2(e[1] - l[7][1], e[0] - l[7][0]) / RAD / 45) * 45 * RAD;
+    const sp = v.seq.map(([t, s = 1, z = 0]) => place(t, s, z, b));
+    sp.forEach((p) => (p.hi = p.lines[0].every((q) => q[2] > 60)));
+    if (boucle) {
+      const m = posees[iM[v.vers]],
+        f = m.lines[1][0],
+        k = (sp.length + 1) / sp.length;
+      c.gap2 = Math.max(c.gap2, Math.hypot(b.x - f[0], b.y - f[1]));
+      spread([{ lines: [] }, ...sp], (b.x - f[0]) * k, (b.y - f[1]) * k);
+      laps.push([
+        ...path.slice(0, iL[v.de]),
+        a.lines[1],
+        ...sp.map((p) => p.lines[0]),
+        m.lines[1],
+        ...path.slice(iM[v.vers] + 1),
+      ]);
+    }
+    ps.splice(ps.indexOf(a) + 1, 0, ...sp);
+  });
+  c.posees = posees;
   c.pieces = ps;
   const dense = [];
   [].concat(...laps).forEach((l) =>
@@ -181,6 +274,24 @@ export function build(c) {
   c.cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   c.all = all;
   c.rad = Math.max(...all.map((q) => Math.hypot(q[0] - c.cx, q[1] - c.cy)));
+  // Accessoires : [nom, rang du rail dans la suite, côté]. Ils ne changent pas le tracé.
+  c.acc = (c.acc || []).map(([t, i, s = 1]) => ({ t, s, sur: posees[i] }));
+  // Une pile sous chaque joint en hauteur. Le viaduc et le pont levant ont les leurs.
+  c.piles = [];
+  ps.forEach((p) => {
+    if (p.t === 'VI' || p.t === 'PL') return;
+    const l = p.lines[0],
+      n = l.length - 1,
+      vi = (q) => ps.some((o) => o.t === 'VI' && [o.lines[0][0], o.lines[0].at(-1)].some((r) => pres(q, r)));
+    [
+      [l[0], l[1]],
+      [l[n], l[n - 1]],
+    ].forEach(([a, b]) => {
+      if (a[2] > 60 && !vi(a) && !c.piles.some((q) => pres(a, q)))
+        c.piles.push([a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0])]);
+    });
+  });
+  if (!c.trees && !c.center) c.trees = arbres(c);
   if (c.center)
     c.trees = [
       [c.cx, c.cy + 40],
@@ -197,6 +308,8 @@ export function build(c) {
     p.out = p.lines.map(outline);
     p.gr = [].concat(...p.lines.map((l) => [offset(l, 13), offset(l, -13)]));
   });
+  c.acc.forEach((a) => (c.need[a.t] = (c.need[a.t] || 0) + 1));
+  if (c.piles.length) c.need.PI = c.piles.length;
   c.metres = ps.reduce((a, p) => a + (RAY[p.t] ? dim(p.t, c) * 45 * RAD : dim(p.t, c)), 0) / 1000;
   c.steps = [];
   ps.forEach((p) => {
@@ -205,19 +318,36 @@ export function build(c) {
     else c.steps.push({ t: p.t, s: p.s, n: 1 });
     p.st = c.steps.length - 1;
   });
+  c.acc.forEach((a) => {
+    c.steps.push({ t: a.t, s: a.s, n: 1, acc: 1 });
+    a.st = c.steps.length - 1;
+  });
   c.d = toD(ps.map((p) => p.lines[0]));
-  if (c.side) c.d += toD([sw.lines[1], ...ps.filter((p) => p.t[0] === 'M').map((p) => p.lines[1])]);
+  if (c.sides.length) c.d += toD(ps.filter((p) => depart(p.t) || arrivee(p.t)).map((p) => p.lines[1]));
   c.vb = boxOf(
     ps.map((p) => p.lines[0]),
     60,
   );
-  c.espace = espace(ps);
-  c.end = { x: k.x, y: k.y, h: k.h };
+  c.espace = espace(ps, c.acc);
+  c.end = { x: k.x, y: k.y, h: k.h, z: k.z };
   c.flat = c.title.replace('\n', ' ');
   return c;
 }
+const CADRE = { GA: '-6 -172 227 206', PL: '-10 -110 685 190', VI: '-10 -30 380 136', BU: '-30 -40 100 80' };
+// Dessins des accessoires : [corps, partie bleue], dans un cadre de 200 × 120.
+const DESSIN = {
+  TU: ['M10 110V80A90 72 0 0 1 190 80V110Z', 'M62 110V88A38 38 0 0 1 138 88V110Z'],
+  GR: ['M60 110V40H76V110ZM40 110H120V98H40Z', 'M52 22H180V38H52ZM160 38H166V76H160ZM150 76H176V94H150Z'],
+  GB: ['M20 110V56H180V110Z', 'M8 56L46 20H154L192 56Z'],
+  SI: ['M94 110V52H106V110ZM76 110H124V100H76Z', 'M78 10H122V56H78Z'],
+  ET: ['M44 110V62H156V110Z', 'M34 62L62 26L100 12L138 26L166 62Z'],
+  CA: ['M40 110V44H136V110ZM136 110V14H166V110Z', 'M54 110V66H122V110Z'],
+  PI: ['M70 110V34H130V110Z', 'M58 34V18H142V34Z'],
+};
 CIRCUITS.forEach(build);
 export const icon = (t, s = 1) => {
+  if (ACC.includes(t))
+    return { wo: '#F0C48C', d: 'M0 0', pa: DESSIN[t][0], pb: DESSIN[t][1], vb: '0 0 200 120' };
   const wo = t === 'P' || t === 'GA' ? '#A79FB6' : '#F0C48C',
     gr = t === 'P' || t === 'GA' ? '#2E2838' : '#B57A3D',
     pa =
@@ -227,8 +357,17 @@ export const icon = (t, s = 1) => {
           ? 'M21 -20H87V20H21Z'
           : t === 'GA'
             ? 'M0 -20V-160H215V-20Z'
-            : 'M0 0',
-    pb = t === 'GA' ? 'M28 -34V-110A80 46 0 0 1 187 -110V-34Z' : 'M0 0';
+            : t === 'BU'
+              ? 'M26 -32H44V32H26Z'
+              : t === 'VI'
+                ? 'M0 24H360V96H330V60H270V96H210V60H150V96H90V60H30V96H0Z'
+                : 'M0 0',
+    pb =
+      t === 'GA'
+        ? 'M28 -34V-110A80 46 0 0 1 187 -110V-34Z'
+        : t === 'PL'
+          ? 'M216 -90H240V60H216ZM425 -90H449V60H425ZM216 -90H449V-70H216Z'
+          : 'M0 0';
   if (t === 'N') {
     const l = [
       [
@@ -241,7 +380,7 @@ export const icon = (t, s = 1) => {
     return { wo, gr, pa, pb, d: toD(l), vb: boxOf(l, 26) };
   }
   const p = place(t, s, 0, { x: 0, y: 0, h: 0, z: 0 });
-  return { wo, gr, pa, pb, d: toD(p.lines), vb: t === 'GA' ? '-6 -172 227 206' : boxOf(p.lines, 26) };
+  return { wo, gr, pa, pb, d: toD(p.lines), vb: CADRE[t] || boxOf(p.lines, 26) };
 };
 export const mix = (a, b, t) => {
   const f = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),

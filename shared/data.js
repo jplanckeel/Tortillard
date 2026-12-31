@@ -1,3 +1,5 @@
+import { MISSIONS_SUITE, SUITE } from './circuits.js';
+
 // Données : couleurs, rails, circuits, missions et coffrets.
 export const RAD = Math.PI / 180,
   INK = '#2A1036',
@@ -21,8 +23,40 @@ export const NAMES = {
   L1: ['Petit aiguillage départ', 'Petits aiguillages départ'],
   M1: ['Petit aiguillage arrivée', 'Petits aiguillages arrivée'],
   PN1: ['Petit passage à niveau', 'Petits passages à niveau'],
+  A2: ['Mini droit', 'Mini droits'],
+  O1: ['Aiguillage court départ', 'Aiguillages courts départ'],
+  P1: ['Aiguillage court arrivée', 'Aiguillages courts arrivée'],
+  BU: ['Butoir', 'Butoirs'],
+  VI: ['Viaduc', 'Viaducs'],
+  PL: ['Pont levant', 'Ponts levants'],
+  PI: ['Pile de pont', 'Piles de pont'],
+  TU: ['Tunnel', 'Tunnels'],
+  GR: ['Grue', 'Grues'],
+  GB: ['Gare à poser', 'Gares à poser'],
+  SI: ['Signal', 'Signaux'],
+  ET: ['Étable', 'Étables'],
+  CA: ['Caserne', 'Casernes'],
 };
-export const LEN = { D: 216, A: 144, A1: 108, N: 216, H: 108, L: 144, M: 144, L1: 144, M1: 144, PN1: 108 },
+// Accessoires posés sur ou à côté des rails : le circuit se monte aussi sans eux.
+export const ACC = ['PI', 'TU', 'GR', 'GB', 'SI', 'ET', 'CA'];
+export const LEN = {
+    D: 216,
+    A: 144,
+    A1: 108,
+    N: 216,
+    H: 108,
+    L: 144,
+    M: 144,
+    L1: 144,
+    M1: 144,
+    PN1: 108,
+    A2: 54,
+    O1: 108,
+    P1: 108,
+    BU: 40,
+    VI: 360,
+    PL: 665,
+  },
   RAY = { E: 202, E1: 110 };
 // Cotes LUPILU : longueurs Lidl, rayons relevés sur photo (catalogue). P et PN n'existent que dans le coffret Chantier. GA est la gare LUPILU 23 pièces : son quai porte un rail (215 estimé sur photo).
 export const LU = { A: 150, A1: 107, D: 215, L: 148, M: 148, P: 107, PN: 150, GA: 215, E: 204, E1: 106 },
@@ -223,7 +257,7 @@ export const CIRCUITS = [
     rug: RED,
     rug2: '#E23A1D',
     loco: BLUE,
-    tunnel: [108, 404],
+    acc: [['TU', 5]],
     seq: [['D'], ...rep(4, G), ['D'], ...rep(4, G)],
     trees: [
       [30, 150],
@@ -232,8 +266,10 @@ export const CIRCUITS = [
       [-230, -90],
     ],
   },
+  ...SUITE,
 ];
 export const MISSIONS = {
+  ...MISSIONS_SUITE,
   ville: [
     ['Bonjour la ville', 'Fais le tour des immeubles et dis bonjour à chaque habitant.'],
     ['Pompiers en route', 'Le camion doit traverser au passage à niveau. Le train le laisse passer.'],
@@ -288,20 +324,46 @@ export const MISSIONS = {
     ['Contre la montre', 'Trois tours en comptant à voix haute. Peux-tu battre ton score ?'],
   ],
 };
+// `estime` précise ce que la marque ne détaille pas. Les genres d'aiguillages viennent souvent par paire départ + arrivée.
 export const SETS = [
-  { id: 'cha', n: 'LUPILU Chantier, 59 pièces', p: { E: 8, E1: 2, A: 1, A1: 2, P: 3, PN: 1, L: 1, M: 1 } },
+  {
+    id: 'cha',
+    n: 'LUPILU Chantier, 59 pièces',
+    p: { E: 8, E1: 2, A: 1, A1: 2, P: 3, PN: 1, L: 1, M: 1, GR: 1 },
+  },
   { id: 'gar', n: 'LUPILU Gare, 23 pièces', p: { GA: 1 } },
   // Détail des rails estimé d'après les photos et la taille annoncée : le vendeur ne le donne pas.
   {
     id: 'vil',
     n: 'WOOD N PLAY Ville, 100 pièces',
     p: { D: 3, A: 1, A1: 2, E1: 14, N: 2, PN1: 1, L1: 1, M1: 1 },
-    estime: 1,
+    estime: 'estimés sur photo, à corriger plus bas',
   },
-  { id: 'h8', n: 'BRIO Circuit en 8 voyageurs', p: { E: 12, D: 2, N: 2 } },
+  { id: 'h8', n: 'BRIO Circuit en 8 voyageurs', p: { E: 12, D: 2, N: 2, SI: 1 } },
+  { id: 'deb', n: 'BRIO Évolution débutant', p: { D: 2, E: 4, A: 1, A1: 1, A2: 1 } },
   { id: 'int', n: 'BRIO Évolution intermédiaire', p: { D: 4, E: 2, E1: 2, A: 2, A1: 2, L: 1, M: 1 } },
+  { id: 'ava', n: 'BRIO Évolution avancé', p: { H: 1, O1: 1, P1: 1, BU: 2 } },
+  {
+    id: 'b50',
+    n: 'BRIO 50 rails',
+    p: { E: 8, E1: 8, D: 4, A: 4, A1: 4, L: 1, M: 1, N: 2, A2: 4, BU: 2, PI: 4 },
+    estime: ', répartition des mini droits supposée',
+  },
+  {
+    id: 'b70',
+    n: 'BRIO Rails deluxe, 70 pièces',
+    p: { D: 1, A: 4, A1: 10, E: 12, E1: 11, N: 2, L: 2, M: 2, O1: 2, P1: 2, BU: 2, PI: 5 },
+    estime: ', types d’aiguillages supposés',
+  },
+  { id: 'niv', n: 'BRIO Extension double niveau', p: { E: 4, N: 2, PI: 6 } },
+  { id: 'pol', n: 'BRIO Pont levant', p: { PL: 1 } },
+  { id: 'via', n: 'BRIO Viaduc', p: { VI: 1 } },
   { id: 'lil', n: 'LILLABO Train de base', p: { E: 12, D: 2, N: 2 } },
-  { id: 'lup', n: 'LUPILU Rails et aiguillages', p: { D: 4, A: 2, A1: 2, E: 2, E1: 2, L: 1, M: 1 } },
+  {
+    id: 'lup',
+    n: 'LUPILU Rails et aiguillages',
+    p: { D: 4, A: 2, A1: 2, E: 2, E1: 2, L: 1, M: 1, O1: 1, P1: 1, H: 1, BU: 2 },
+  },
 ];
 export const FOUND = [
   ['D', 18, 38, 18],
@@ -332,4 +394,8 @@ export const MARQUES = ['BRIO', 'LILLABO', 'LUPILU', 'Autre'];
 const cm = (v) => (v / 10).toFixed(1).replace('.0', '').replace('.', ',') + ' cm';
 // Ce qu'on peut mesurer à la règle pour reconnaître un rail trouvé en brocante.
 export const mesure = (k) =>
-  RAY[k] ? cm(2 * RAY[k] * Math.sin(22.5 * RAD)) + ' d’un bout à l’autre' : cm(dim(k, {})) + ' de long';
+  ACC.includes(k)
+    ? 'Accessoire'
+    : RAY[k]
+      ? cm(2 * RAY[k] * Math.sin(22.5 * RAD)) + ' d’un bout à l’autre'
+      : cm(dim(k, {})) + ' de long';

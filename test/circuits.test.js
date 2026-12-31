@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUITS, MISSIONS, NAMES, SETS } from '../shared/data.js';
+import { ACC, CIRCUITS, MISSIONS, NAMES, SETS } from '../shared/data.js';
 import '../shared/geometry.js';
 
 // Jeu réel admis entre des rails en bois, réparti sur tous les joints de la boucle.
@@ -24,5 +24,6 @@ test('le coffret Chantier et la gare suffisent pour les quatre circuits LUPILU',
   const lupilu = CIRCUITS.filter((c) => c.lu);
   assert.equal(lupilu.length, 4);
   for (const c of lupilu)
-    for (const [k, n] of Object.entries(c.need)) assert.ok((bac[k] || 0) >= n, `${c.flat} : il manque ${k}`);
+    for (const [k, n] of Object.entries(c.need))
+      if (!ACC.includes(k)) assert.ok((bac[k] || 0) >= n, `${c.flat} : il manque ${k}`);
 });
