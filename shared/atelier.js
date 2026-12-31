@@ -272,15 +272,16 @@ export function terminer(m, voie, stock, delai = 1500) {
   return null;
 }
 // Fiche complète d'un circuit enregistré, au même format que ceux de l'application. Null s'il n'est pas montable.
-export function versCircuit({ id, nom, ton, m }) {
+export function versCircuit({ id, nom, ton, m, inv }) {
   const p = m?.length && choisir(m);
   if (!p || !p.ferme) return null;
   const [bg, fg, rug, rug2, loco] = TONS[ton] || TONS.jaune;
   return build({
     id,
     title: nom,
-    age: 'fait maison',
+    age: inv ? 'inventé' : 'fait maison',
     perso: true,
+    inv,
     missions: MISSIONS_PERSO,
     ...{ bg, fg, rug, rug2, loco },
     lu: p.lu,

@@ -44,25 +44,41 @@ const Produit = ({ t, q, set }) => (
   </li>
 );
 
-function Catalogue({ sets, changer, pieces, fermer }) {
+// `accueil` : première visite. On montre d'abord les coffrets, avec le nombre de circuits qu'ils permettent.
+export function Catalogue({ sets, changer, pieces, fermer, accueil }) {
   const [mot, setMot] = useState(''),
+    [tout, setTout] = useState(!accueil),
     [b, setB] = useState(''),
     [c, setC] = useState(''),
     mots = simple(mot).split(/\s+/).filter(Boolean),
     trouve = (x) => mots.every((m) => x.includes(m)),
-    liste = PRODUITS.filter((t) => (!b || t.b === b) && (!c || t.c === c) && trouve(TEXTES.get(t.id))),
-    seules = !b && (!c || c === 'unite') ? pieces.filter((p) => trouve(simple(NAMES[p.k].join(' ')))) : [];
+    liste = PRODUITS.filter(
+      (t) =>
+        (!b || t.b === b) &&
+        (!c || t.c === c) &&
+        (tout || mot || t.c === 'coffrets' || sets[t.id] > 0) &&
+        trouve(TEXTES.get(t.id)),
+    ),
+    seules =
+      tout && !b && (!c || c === 'unite') ? pieces.filter((p) => trouve(simple(NAMES[p.k].join(' ')))) : [];
   return (
     <Feuille
       large
-      titre="Coffrets et extensions"
+      titre={accueil ? 'Quels coffrets as-tu ?' : 'Coffrets et extensions'}
       fermer={fermer}
       pied={
         <button className="gros" onClick={fermer}>
-          C’est tout
+          {!accueil ? 'C’est tout' : accueil.rails ? 'Voir mes circuits' : 'Je regarde d’abord'}
         </button>
       }
     >
+      {accueil && (
+        <p className="aide" aria-live="polite">
+          {accueil.rails
+            ? `${accueil.rails} rails dans ton bac. ${accueil.texte}`
+            : 'On te proposera des circuits à monter avec tes rails. Tu pourras changer plus tard dans « Mon bac ».'}
+        </p>
+      )}
       <label className="champ">
         Nom ou référence
         <input
@@ -73,21 +89,28 @@ function Catalogue({ sets, changer, pieces, fermer }) {
         />
       </label>
       <Choix titre="Marque" options={[['', 'Toutes'], ...MARQUES.map((m) => [m, m])]} v={b} set={setB} />
-      <Choix
-        titre="Genre"
-        options={[['', 'Tout'], ...Object.entries(GENRES), ['unite', 'Pièces à l’unité']]}
-        v={c}
-        set={(x) => {
-          setC(x);
-          if (x === 'unite') setB('');
-        }}
-      />
+      {tout && (
+        <Choix
+          titre="Genre"
+          options={[['', 'Tout'], ...Object.entries(GENRES), ['unite', 'Pièces à l’unité']]}
+          v={c}
+          set={(x) => {
+            setC(x);
+            if (x === 'unite') setB('');
+          }}
+        />
+      )}
       {liste.length > 0 && (
         <ul className="occ prod">
           {liste.map((t) => (
             <Produit key={t.id} t={t} q={+sets[t.id] || 0} set={(q) => changer({ ...sets, [t.id]: q })} />
           ))}
         </ul>
+      )}
+      {!tout && (
+        <button className="ajout" onClick={() => setTout(true)}>
+          <b aria-hidden="true">+</b> J’ai aussi des extensions ou des rails à l’unité
+        </button>
       )}
       {seules.length > 0 && (
         <>
