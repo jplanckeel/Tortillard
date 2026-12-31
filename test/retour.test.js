@@ -15,7 +15,6 @@ const suite = (s) => {
 test('Retour remonte écran par écran jusqu’à l’accueil', () => {
   assert.deepEqual(suite({ screen: 'build' }), ['detail', 'home']);
   assert.deepEqual(suite({ screen: 'play', fol: 1 }), ['detail', 'home']);
-  assert.deepEqual(suite({ screen: 'scan' }), ['bac', 'home']);
   assert.deepEqual(suite({ screen: 'trains' }), ['home']);
   assert.deepEqual(suite({ screen: 'home' }), []);
   assert.deepEqual(suite({ screen: 'splash' }), []);

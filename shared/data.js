@@ -455,13 +455,6 @@ export const PRODUITS = [
   }),
   ...EXTENSIONS,
 ];
-export const FOUND = [
-  ['D', 18, 38, 18],
-  ['A', 212, 62, -34],
-  ['E', 112, 186, 200],
-  ['D', 18, 338, 24],
-  ['E1', 214, 332, -60],
-];
 
 // Trains dessinés aux formes et couleurs des vrais jouets (photos des vendeurs). pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons. set : coffret qui contient ce train.
 export const TRAINS = [

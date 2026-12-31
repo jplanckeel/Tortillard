@@ -41,6 +41,22 @@ Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit 
 
 L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
 
+## Mentions légales
+
+Le build écrit `/mentions-legales/`, liée en bas de chaque page publique et de « Mon bac ». Le dépôt étant public, les informations de l'éditeur n'y sont pas : elles se mettent dans un fichier `.env` à côté de `compose.yaml`. Tant qu'il en manque une, la page affiche « À compléter » et le build le signale.
+
+```sh
+HEBERGEUR_NOM="Nom de la société"
+HEBERGEUR_ADRESSE="Adresse complète"
+HEBERGEUR_TEL="Numéro de téléphone"
+CONTACT="adresse@exemple.fr"
+JOURNAUX_JOURS=30   # durée de garde des journaux du reverse proxy, 0 s'il n'en tient pas
+```
+
+Le conteneur ne tient pas de journal des visites, mais le reverse proxy placé devant peut en tenir un.
+
+La page dit que l'éditeur est un particulier non professionnel qui garde l'anonymat (article 1-1 de la loi n° 2004-575). Ce texte n'est juste que si l'hébergeur connaît son identité et si le site ne rapporte rien : une publicité ou un lien rémunéré oblige à le réécrire. Il est aussi à revoir si l'application envoie un jour des données au serveur.
+
 ## Organisation du code
 
 | Fichier                | Contenu                                                       |
@@ -88,8 +104,6 @@ L'atelier (« Construire ») sert à créer son propre circuit avec les rails du
 Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, pas d'accessoires. Les pièces de `shared/extensions.js` n'y sont pas, sauf les droits de 24 et 7,2 cm. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
 Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
-
-Ce qui est encore simulé : la photo du bac affiche toujours le même exemple et ne change pas le bac.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 

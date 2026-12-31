@@ -215,6 +215,17 @@ td {
 .bas p {
   margin: 0;
 }
+.bas a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+mark {
+  background: #ffd02e;
+  color: inherit;
+  padding: 0 6px;
+  border-radius: 6px;
+}
 @media print {
   .haut nav,
   .appel,

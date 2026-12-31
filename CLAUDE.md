@@ -23,7 +23,7 @@ docker compose up -d --build                                # http://127.0.0.1:8
 
 **`shared/` : données et géométrie, sans DOM.** `data.js` déclare rails, circuits, missions, coffrets et trains. `geometry.js` exécute `CIRCUITS.forEach(build)` à l'import et **modifie les objets de `CIRCUITS`** : `need`, `steps`, `pieces`, `path`, `gap`, `espace`, `flat`, `d`, `vb`… n'existent qu'une fois `geometry.js` importé (d'où l'import sans nom dans `test/circuits.test.js`). `shared/` et `src/memoire.js` doivent rester importables par Node, les tests en dépendent.
 
-**`src/App.jsx` : tout l'état.** Un seul composant classe. `values()` calcule à chaque rendu un gros objet `v` (textes, couleurs, dimensions, actions) que `View.jsx` affiche ; la logique va dans `values()`, pas dans les vues. Il n'y a pas de routeur : `state.screen` vaut `splash`, `home`, `detail`, `build`, `play`, `bac`, `trains` ou `scan`. Tous les écrans restent montés et `lay()` les montre ou les cache. `go()` change d'écran puis appelle `aim()`. Chaque section porte `data-ecran` et un titre `data-titre` : `componentDidUpdate` y place le focus. `v.annonce` est lu par les lecteurs d'écran.
+**`src/App.jsx` : tout l'état.** Un seul composant classe. `values()` calcule à chaque rendu un gros objet `v` (textes, couleurs, dimensions, actions) que `View.jsx` affiche ; la logique va dans `values()`, pas dans les vues. Il n'y a pas de routeur : `state.screen` vaut `splash`, `home`, `detail`, `build`, `play`, `bac` ou `trains`. Tous les écrans restent montés et `lay()` les montre ou les cache. `go()` change d'écran puis appelle `aim()`. Chaque section porte `data-ecran` et un titre `data-titre` : `componentDidUpdate` y place le focus. `v.annonce` est lu par les lecteurs d'écran.
 
 **`src/retour.js` : bouton Retour.** Une entrée d'historique par niveau ouvert. Tout nouvel écran ou nouvelle fenêtre tenue dans l'état d'`App` s'ajoute à `ECRANS` ou `FENETRES`. Les fenêtres propres à un écran (`Feuille`) sont fermées par leur événement `cancel`.
 
@@ -48,7 +48,8 @@ docker compose up -d --build                                # http://127.0.0.1:8
 
 ## À savoir
 
-- La photo du bac est une démonstration (`FOUND`) et ne change pas le bac. « Inventer » (`src/Invention.jsx`) cherche de nouveaux circuits avec `shared/generateur.js`, dans un worker, et les range dans `persos` avec `inv: true`.
+- « Inventer » (`src/Invention.jsx`) cherche de nouveaux circuits avec `shared/generateur.js`, dans un worker, et les range dans `persos` avec `inv: true`.
 - L'application ne lit pas `catalogue/`, mais le guide public (`site/`) s'en sert ; les cotes utilisées sont dans `shared/data.js`. `python3 catalogue/verifier-circuits.py` contrôle le catalogue. ESLint et Prettier ignorent ce dossier.
+- Les mentions légales (`/mentions-legales/`, `site/mentions.js`) disent que rien n'est envoyé au serveur et qu'il n'y a ni cookie ni mesure d'audience : les mettre à jour si cela change. Les informations de l'éditeur viennent de l'environnement, jamais du dépôt, qui est public.
 - Certaines cotes et le contenu du coffret WOOD N PLAY sont estimés sur photo : garder cette mention (`estime`, commentaires, README).
 - Le serveur MCP (connexion avec Claude) est en pause sur la branche `feat/serveur-mcp`.

@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { ACC, CIRCUITS, FOUND, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.js';
+import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.js';
 import { SPECIALES } from '../shared/extensions.js';
 import { arrivee, depart, icon } from '../shared/geometry.js';
 import { versCircuit } from '../shared/atelier.js';
@@ -53,7 +53,6 @@ export default class App extends Component {
       dice: 0,
       speed: 45,
       fol: 0,
-      scan: 0,
     };
     this.cv = (el) => {
       this.el = el;
@@ -81,24 +80,19 @@ export default class App extends Component {
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
       if (atelier || galerie || print || accueil || invente) return;
-      if (s === 'bac' || s === 'trains' || s === 'scan' || s === 'splash') return;
+      if (s === 'bac' || s === 'trains' || s === 'splash') return;
       this.sc.frame(now, dt);
     };
     this.raf = requestAnimationFrame(tick);
     this.histo = new Historique(
       () => this.state,
-      (o) => {
-        clearTimeout(this.tm);
-        this.go(o);
-      },
+      (o) => this.go(o),
     );
-    if (this.state.screen === 'scan') this.runScan();
     if (this.state.screen === 'build') this.setState({ step: 2 }, () => this.aim());
   }
   componentWillUnmount() {
     cancelAnimationFrame(this.raf);
     this.ro && this.ro.disconnect();
-    clearTimeout(this.tm);
     this.finInst();
     this.histo.fin();
   }
@@ -348,20 +342,6 @@ export default class App extends Component {
       .map((k) => [k, c.need[k] - (st[k] || 0)])
       .filter((q) => q[1] > 0);
   }
-  runScan() {
-    clearTimeout(this.tm);
-    const done = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.setState({ scan: done ? 6 : 0 });
-    if (done) return;
-    const f = () =>
-      this.setState(
-        (s) => ({ scan: s.scan + 1 }),
-        () => {
-          if (this.state.scan < 6) this.tm = setTimeout(f, this.state.scan < 5 ? 330 : 500);
-        },
-      );
-    this.tm = setTimeout(f, 1100);
-  }
   toot() {
     this.sc.puff = 14;
     this.wake();
@@ -426,16 +406,11 @@ export default class App extends Component {
           ? Math.min(W / 390, (H - 250 - bi) / 545)
           : Math.min(W / 390, (H - 200 - bi) / 545),
       spX = cote ? W * 0.03 : (W - 390 * spK) / 2,
-      spY = cote ? (H - 600 * spK) / 2 : 0,
-      fst = { ...st };
-    FOUND.forEach(([k]) => {
-      fst[k] = (fst[k] || 0) + 1;
-    });
+      spY = cote ? (H - 600 * spK) / 2 : 0;
     const nT = quiTient(
       c,
       this.enPiste().map((t) => ({ long: longueur(rame(t)) })),
     ).length;
-    const nw = CIRCUITS.filter((q) => this.lack(q, st).length && !this.lack(q, fst).length);
     return {
       cv: this.cv,
       c,
@@ -445,9 +420,8 @@ export default class App extends Component {
       detail: lay(scr === 'detail', 'translateY(420px)'),
       build: lay(scr === 'build', 'translateY(320px)'),
       play: lay(scr === 'play', 'translateY(320px)'),
-      bac: lay(scr === 'bac' || scr === 'scan', 'translateY(60px)'),
+      bac: lay(scr === 'bac', 'translateY(60px)'),
       garage: lay(scr === 'trains', 'translateY(60px)'),
-      scan: lay(scr === 'scan', 'translateY(120px)'),
       splash: lay(scr === 'splash', 'translateY(-102%)'),
       splashR: scr === 'splash' ? 0 : 120,
       choisir: vide && (() => this.setState({ accueil: { ...s.sets } })),
@@ -609,26 +583,6 @@ export default class App extends Component {
       feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
       sets: { sets: s.sets, changer: (sets) => this.setState({ sets }) },
       stock: this.pieces(st),
-      openScan: () => {
-        this.go({ screen: 'scan' });
-        this.runScan();
-      },
-      closeScan: () => {
-        clearTimeout(this.tm);
-        this.go({ screen: 'bac' });
-      },
-      scanning: s.scan < 6,
-      scanBtn: s.scan < 6 ? 0.35 : 1,
-      scanAnim: s.scan < 6 ? 'ttB' : 'ttA',
-      scanTitle: s.scan < 6 ? 'Je regarde…' : '5 rails trouvés',
-      scanText:
-        s.scan < 6
-          ? 'Pose les rails à plat, sans les empiler.'
-          : nw.length
-            ? 'Avec eux, ' + nw[0].flat + ' deviendrait possible. Ceci est une démo : ton bac ne change pas.'
-            : 'Ceci est une démo : ton bac ne change pas.',
-      found: FOUND.map(([k, x, y, r], i) => ({ ...icon(k), x, y, r, n: NAMES[k][0], on: s.scan > i })),
-      addFound: () => this.go({ screen: 'bac' }),
       occ: { occ: s.occ, changer: (occ) => this.setState({ occ }) },
       trains: {
         liste: s.trains,
