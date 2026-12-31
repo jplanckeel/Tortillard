@@ -33,6 +33,8 @@ docker compose up -d --build                                # http://127.0.0.1:8
 
 **`src/scene.js` : le relief, hors de React.** `Scene` dessine sur un canvas 2D (pas de WebGL). `App` la pilote en écrivant directement ses propriétés (`sc.step`, `sc.speed`, `sc.fol`…) et en appelant `load`, `change`, `fit`, `frame`. `aim()` cadre la caméra dans la zone laissée libre par l'interface : si la mise en page d'un écran change, ajuster aussi ses zones `Z`, avec les seuils de 740 et 1000 px, et `couche()` pour le téléphone couché (au moins 560 px de large, moins de 560 de haut).
 
+**`src/decor.js`, `src/vie.js`, `src/saisons.js` : décors vivants.** `decorer(c)` place une fois mare, route, maisons, arbres et bonshommes dans les vides ; `vie.js` les dessine et les anime ; la saison suit la date (`sc.saison`). Coupés sur le plan (`sc.vie`) et pendant le montage.
+
 **`src/ordre.js` : ordre de peinture.** Un plan de séparation décide, pour deux volumes qui se recouvrent, lequel passe devant. Tout nouveau volume de la scène passe par ce tri.
 
 **`src/memoire.js` : enregistrement** dans `localStorage`, clé `tortillard.v1`. Un nouveau champ à garder se déclare dans `DEFAUT`, `charger`, `enregistrer` et la liste de clés de `componentDidUpdate`. `charger` doit accepter des données absentes ou abîmées. À la première visite, le bac et les trains sont vides : `pret` reste faux jusqu'à la réponse à « Quels coffrets as-tu ? ». Le bac (`stock()`) additionne coffrets et extensions avec leur quantité (`sets`, liste `PRODUITS`), pièces d'occasion (`occ`) et corrections manuelles (`extra`, qui peuvent être négatives).

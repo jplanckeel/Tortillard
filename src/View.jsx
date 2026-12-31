@@ -9,7 +9,41 @@ import Invention from './Invention.jsx';
 import Liens from './Liens.jsx';
 import Occasion from './Occasion.jsx';
 import Partage, { LienCasse } from './Partage.jsx';
-import Trains, { Aiguilleur } from './Trains.jsx';
+import Telecommande from './Telecommande.jsx';
+import Trains from './Trains.jsx';
+
+const DESSINS_SAISON = {
+  printemps:
+    'M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M12 9.500c-3-3-2-6 0-6.500 2 .5 3 3.500 0 6.500M12 14.500c-3 3-2 6 0 6.500 2-.5 3-3.500 0-6.500M9.500 12c-3-3-6-2-6.500 0 .5 2 3.500 3 6.500 0M14.500 12c3-3 6-2 6.500 0-.5 2-3.500 3-6.500 0',
+  ete: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19',
+  automne: 'M4 20L14 10M6 18C2 9 9 3 21 3c0 12-6 19-15 15',
+  hiver:
+    'M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500M3 11l3.700-1.500L6 5.500M21 13l-3.700 1.500.7 4M3 13l3.700 1.500-.7 4M21 11l-3.700-1.500.7-4',
+};
+function Saison({ id, nom, changer }) {
+  return (
+    <button
+      onClick={changer}
+      aria-label={`Saison : ${nom}. Changer de saison`}
+      title={nom}
+      className="imp blanc saison"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={DESSINS_SAISON[id]} />
+      </svg>
+    </button>
+  );
+}
 
 function Accueil({ v }) {
   // Bac vide : la pastille devient un bouton pour dire quels coffrets on a.
@@ -174,6 +208,7 @@ function Accueil({ v }) {
           </span>
           {v.okText}
         </Pastille>
+        <Saison {...v.saison} />
       </div>
       <div className="hb">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -769,6 +804,7 @@ function Jeu({ v }) {
       </div>
       <div className="cd jeu sc" style={{ transform: v.play.t }}>
         <div
+          className="mis"
           style={{
             display: 'flex',
             gap: '12px',
@@ -784,44 +820,10 @@ function Jeu({ v }) {
             <span style={{ fontWeight: '500' }}>{v.mText}</span>
           </span>
         </div>
-        <Aiguilleur v={v.trains} />
-        <label
-          htmlFor="tt-speed"
-          style={{ display: 'block', marginTop: '12px', fontSize: '15px', fontWeight: '700' }}
-        >
-          Vitesse
-        </label>
-        <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
-        <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-          <button
-            onClick={v.follow}
-            aria-pressed={v.following}
-            style={{
-              flex: '1',
-              height: '60px',
-              borderRadius: '30px',
-              backgroundColor: v.foBg,
-              color: v.foFg,
-              fontSize: '16px',
-              fontWeight: '700',
-            }}
-          >
-            {v.foLabel}
-          </button>
-          <button
-            onClick={v.whistle}
-            style={{
-              flex: '1.200',
-              height: '60px',
-              borderRadius: '30px',
-              backgroundColor: 'var(--jaune)',
-              fontSize: '19px',
-              fontWeight: '800',
-              boxShadow: '0 5px 0 var(--encre)',
-            }}
-          >
-            Tchou tchou !
-          </button>
+        <Telecommande v={v.trains} />
+        <div className="vit">
+          <label htmlFor="tt-speed">Vitesse</label>
+          <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
         </div>
       </div>
     </section>
@@ -1380,7 +1382,7 @@ export default function View({ v }) {
         position: 'relative',
         width: '100%',
         height: v.rootH,
-        overflow: 'hidden',
+        overflow: 'clip',
         backgroundColor: v.c.bg,
         color: v.c.fg,
         fontFamily: "Figtree, 'Segoe UI', sans-serif",
