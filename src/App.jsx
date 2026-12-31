@@ -6,6 +6,7 @@ import { versCircuit } from '../shared/atelier.js';
 import { courbes } from '../shared/generateur.js';
 import { ecouterInstallation, installable, installer } from './installation.js';
 import { accueillir, charger, enregistrer } from './memoire.js';
+import { NOMS, SAISONS, saisonDu } from './saisons.js';
 import { Scene } from './scene.js';
 import { aDesFeux, longueur, rame } from './modeles.js';
 import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.js';
@@ -59,6 +60,7 @@ export default class App extends Component {
       air: null,
       nez: false,
       scan: 0,
+      saison: saisonDu(), // le bouton la change pour la visite, sans l'enregistrer
     };
     this.cv = (el) => {
       this.el = el;
@@ -164,6 +166,7 @@ export default class App extends Component {
     sc.step = null;
     sc.orbit = sc.tilt = 0;
     sc.sway = s.screen === 'home';
+    sc.vie = !(s.screen === 'detail' && s.view === 'plan');
     // Zone libre [x0, x1, y0, y1] pour la scène : téléphone, tablette debout, tablette couchée ou ordinateur, téléphone couché.
     const Z =
         {
@@ -740,6 +743,15 @@ export default class App extends Component {
       atelier: s.atelier && this.atelier(),
       construire: () => this.setState({ atelier: { m: s.brouillon } }),
       modifier: c.perso && (() => this.setState({ atelier: s.persos.find((p) => p.id === c.id) })),
+      saison: {
+        id: s.saison,
+        nom: NOMS[s.saison],
+        changer: () => {
+          const saison = SAISONS[(SAISONS.indexOf(s.saison) + 1) % 4];
+          this.sc.saison = saison;
+          this.setState({ saison });
+        },
+      },
       openGalerie: () => this.setState({ galerie: true }),
       installer: s.inst && (() => installer().then((aide) => this.setState({ aideInst: aide }))),
       aideInst: s.aideInst && { quoi: s.aideInst, fermer: () => this.setState({ aideInst: null }) },

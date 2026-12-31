@@ -3,7 +3,10 @@ import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.js';
 import { berge, circ, mix, repere, rr, HAUT } from '../shared/geometry.js';
 import { facettes, longueur, rame } from './modeles.js';
 import { enveloppe, ranger } from './ordre.js';
+import { decorer, LAC, RIVIERE } from './decor.js';
+import { saisonDu, TEINTES, vent } from './saisons.js';
 import { avancer, nezANez, placer, position, quiTient } from './trafic.js';
+import { arbre, meteo, peupler, sol } from './vie.js';
 
 export class Scene {
   constructor(cv) {
@@ -21,6 +24,12 @@ export class Scene {
     this.drag = 0;
     this.orbit = 0;
     this.tilt = 0;
+    this.saison = saisonDu();
+    this.vie = true; // décors vivants et météo, coupés pendant le montage et sur le plan
+    this.nu = 0; // de 0 (caché) à 1 (visible)
+    this.blanc = 0; // épaisseur de neige sur le tapis et les toits
+    this.ailes = 0.4;
+    this.vole = [];
     this.rm = matchMedia('(prefers-reduced-motion: reduce)');
   }
   P(p, dz = 0) {
@@ -76,6 +85,10 @@ export class Scene {
       this.poly(up, h1);
       x.closePath();
       x.fill();
+      if (this.toits) {
+        x.fillStyle = `rgba(255,255,255,${this.toits})`;
+        x.fill();
+      }
     }
   }
   load(c, inst) {
@@ -385,41 +398,6 @@ export class Scene {
       },
     };
   }
-  tree([X, Y], i) {
-    const r = 34 + (i % 3) * 8;
-    return {
-      pts: circ(X, Y, r * 0.8, 8),
-      z0: 0,
-      z1: 58 + r * 1.5,
-      f: () => {
-        const x = this.x,
-          s = this.k.s,
-          g = this.P([X, Y, 0]),
-          t = this.P([X, Y, 58 + r * 0.5]);
-        x.fillStyle = 'rgba(42,16,54,.22)';
-        x.beginPath();
-        x.ellipse(g[0] + 12 * s, g[1] + 6 * s, r * s * 0.9, r * s * 0.9 * this.k.sp, 0, 0, 7);
-        x.fill();
-        x.strokeStyle = '#8A5428';
-        x.lineWidth = 11 * s;
-        x.beginPath();
-        x.moveTo(g[0], g[1]);
-        x.lineTo(t[0], t[1]);
-        x.stroke();
-        x.fillStyle = '#0F7A48';
-        x.beginPath();
-        x.arc(t[0], t[1], r * s, 0, 7);
-        x.fill();
-        x.save();
-        x.clip();
-        x.fillStyle = '#4CCB83';
-        x.beginPath();
-        x.arc(t[0] - r * 0.3 * s, t[1] - r * 0.32 * s, r * 0.86 * s, 0, 7);
-        x.fill();
-        x.restore();
-      },
-    };
-  }
   // Gare LUPILU : voûte bleue, pignons en brique, porte tournante et panneaux.
   gare(W) {
     const pf = [
@@ -483,7 +461,10 @@ export class Scene {
           cl = ['#1677C4', '#2389D8', '#2E9BE6', '#45ACF0', '#2E9BE6', '#2389D8'],
           R = rf.slice(1).map((b, i) => [rf[i], b, cl[i]]);
         (sd > 0 ? R.reverse() : R).forEach(([a, b, k]) =>
-          f([q(-94, a[0], a[1]), q(94, a[0], a[1]), q(94, b[0], b[1]), q(-94, b[0], b[1])], k),
+          f(
+            [q(-94, a[0], a[1]), q(94, a[0], a[1]), q(94, b[0], b[1]), q(-94, b[0], b[1])],
+            this.toits && (k === cl[2] || k === cl[3]) ? mix(k, '#ffffff', this.toits) : k,
+          ),
         );
         const s0 = W(94, 52),
           a = this.P(s0, 12),
@@ -722,7 +703,8 @@ export class Scene {
             [...coupe].reverse().map((q) => [-L, ...q]),
             '#0F7A48',
           );
-          long(a, b, i > 8 ? '#0F7A48' : i > 4 ? '#1FA463' : '#4CCB83');
+          const vert = i > 8 ? '#0F7A48' : i > 4 ? '#1FA463' : '#4CCB83';
+          long(a, b, this.toits && i > 2 && i < 9 ? mix(vert, '#ffffff', this.toits) : vert);
         },
       });
     }
@@ -774,6 +756,16 @@ export class Scene {
     const rs =
       (c.rad + 62) *
       (this.out ? 1 - oa * 0.25 : 0.75 + 0.25 * Math.min(1, 1 - Math.pow(1 - Math.min(1, age / 450), 3)));
+    const temps = now / 1000,
+      fige = this.rm.matches,
+      v = fige ? 0 : vent(temps),
+      d = decorer(c),
+      eau = TEINTES[this.saison].eau,
+      tend = (k, but) => (this[k] += (but - this[k]) * (fige ? 1 : 1 - Math.exp(-dt * 4)));
+    tend('nu', this.vie && step == null ? 1 : 0);
+    tend('blanc', this.saison === 'hiver' && this.vie && step == null ? 1 : 0);
+    this.ailes += fige ? 0 : dt * (0.7 + v * 3.5);
+    const neige = (k) => (this.blanc > 0.01 ? mix(k, '#ffffff', this.blanc * 0.82) : k);
     x.globalAlpha = ga;
     const rug = circ(c.cx, c.cy, rs, 64);
     x.fillStyle = c.rug2;
@@ -781,10 +773,10 @@ export class Scene {
       this.poly(rug, -9 + i * 2.2);
       x.fill();
     }
-    x.fillStyle = c.rug;
+    x.fillStyle = neige(c.rug);
     this.poly(rug, 0);
     x.fill();
-    x.strokeStyle = c.rug2;
+    x.strokeStyle = this.blanc > 0.01 ? mix(c.rug2, '#ffffff', this.blanc * 0.5) : c.rug2;
     x.lineWidth = 9 * K.s;
     this.poly(circ(c.cx, c.cy, rs - 20, 64), 0);
     x.closePath();
@@ -793,7 +785,7 @@ export class Scene {
       x.save();
       this.poly(circ(c.cx, c.cy, rs - 26, 64), 0);
       x.clip();
-      x.strokeStyle = x.fillStyle = '#8FD3FF';
+      x.strokeStyle = x.fillStyle = eau;
       x.lineWidth = 78 * K.s;
       berge(c).forEach((l) => {
         this.poly(l, 0);
@@ -804,23 +796,14 @@ export class Scene {
       x.restore();
     }
     if (c.river) {
-      x.strokeStyle = '#8FD3FF';
+      x.strokeStyle = eau;
       x.lineCap = 'round';
       x.lineWidth = 84 * K.s;
-      this.poly(
-        [
-          [288, -90],
-          [286, 10],
-          [296, 90],
-          [330, 170],
-          [390, 215],
-        ],
-        0,
-      );
+      this.poly(RIVIERE, 0);
       x.stroke();
-      x.fillStyle = '#8FD3FF';
+      x.fillStyle = eau;
       this.poly(
-        circ(385, 210, 92, 30).map((p) => [385 + (p[0] - 385) * 1.35, p[1]]),
+        circ(...LAC, 30).map((p) => [LAC[0] + (p[0] - LAC[0]) * 1.35, p[1]]),
         0,
       );
       x.fill();
@@ -842,6 +825,12 @@ export class Scene {
         x.stroke();
       });
       x.lineCap = 'butt';
+    }
+    const deco = this.out ? 1 - oa : Math.min(1, Math.max(0, (age - 300) / 400)),
+      vit = this.nu * deco;
+    if (vit > 0.01) {
+      x.globalAlpha = vit;
+      sol(this, d, now);
     }
     x.globalAlpha = 1;
     const st = c.pieces.map((p, i) => {
@@ -892,8 +881,7 @@ export class Scene {
         this.piece(c.pieces[i], Math.max(0, st[i][0]), st[i][1], st[i][2], now);
     });
     const items = [],
-      built = step == null && !this.out && age > 700 + c.pieces.length * 48,
-      deco = this.out ? 1 - oa : Math.min(1, Math.max(0, (age - 300) / 400));
+      built = step == null && !this.out && age > 700 + c.pieces.length * 48;
     c.piles.forEach(([X, Y, h], k) => {
       if (!c.pieces.some((p, i) => p.piles.includes(k) && st[i] && st[i][0] < 30)) return;
       const C = Math.cos(h),
@@ -937,7 +925,7 @@ export class Scene {
       });
     });
     if (deco > 0) {
-      c.trees.forEach((q, i) => items.push(this.tree(q, i)));
+      d.arbres.forEach((q, i) => items.push(arbre(this, q, i, temps, v)));
       c.pieces.forEach((p, i) => {
         if (['P', 'PN', 'PN1', 'GA', 'BU', 'VI', 'PL'].includes(p.t) && st[i] && st[i][1] === 1 && !this.out)
           this.props(
@@ -986,6 +974,14 @@ export class Scene {
         }),
       );
     items.push(...cars);
+    if (vit > 0.01) {
+      const n = items.length,
+        nez = built ? this.trains.flatMap((t) => [this.at(t.d), this.at(t.d - t.long)]) : [];
+      peupler(this, d, items, fige ? 0 : temps, (X, Y) =>
+        nez.some((q) => Math.hypot(q[0] - X, q[1] - Y) < 170),
+      );
+      for (let i = n; i < items.length; i++) items[i].vit = 1;
+    }
     // Ombre portée sur la voie à l'intérieur des tunnels.
     if (deco > 0 && !this.out)
       c.acc.forEach((a) => {
@@ -999,8 +995,11 @@ export class Scene {
       });
     // Direction de l'œil au sol : opposée à la profondeur.
     ranger(items, (q) => this.P(q), [-K.sy, -K.cy]).forEach((q) => {
-      if (!q.plein) x.globalAlpha = deco;
+      if (!q.plein) x.globalAlpha = q.vit ? vit : deco;
+      // La neige se pose sur les bâtiments et les accessoires, pas sur les rails ni sur les trains.
+      this.toits = q.plein || q.nu ? 0 : this.blanc * 0.88;
       q.f();
+      this.toits = 0;
       x.globalAlpha = 1;
     });
     if (built && !this.rm.matches) {
@@ -1016,11 +1015,19 @@ export class Scene {
         });
         this.puff = Math.max(0, (this.puff || 0) - 1);
       }
+      // Quand il fait froid, les cheminées des maisons fument aussi.
+      this.sc = (this.sc || 0) + dt;
+      if (this.sc > 0.5 && vit > 0.9 && (this.saison === 'hiver' || this.saison === 'automne')) {
+        this.sc = 0;
+        items.forEach((q) => q.vit && q.cheminee && this.smoke.push([...q.cheminee(), 4, 0]));
+      }
     }
-    x.fillStyle = '#fff';
+    x.fillStyle = this.blanc > 0.5 ? '#E4E0EE' : '#fff';
     this.smoke = this.smoke.filter((q) => {
       q[4] += dt;
       q[2] += 62 * dt;
+      q[0] += v * 150 * K.cy * dt;
+      q[1] -= v * 150 * K.sy * dt;
       const l = q[4] / 1.3;
       if (l > 1) return 0;
       const p = this.P(q);
@@ -1029,6 +1036,11 @@ export class Scene {
       x.fill();
       return 1;
     });
+    if (this.nu > 0.01) {
+      x.globalAlpha = this.nu;
+      meteo(this, now, dt, v);
+      x.globalAlpha = 1;
+    }
     this.conf = this.conf.filter((q) => {
       q.t += dt;
       q.vy += 620 * dt;
