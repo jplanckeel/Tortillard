@@ -1,0 +1,5538 @@
+{
+ "version": "0.1",
+ "date": "2026-12-31",
+ "units": "mm, degrés",
+ "conventions": {
+  "axis": "Toutes les cotes suivent l'axe de la voie, hors tenon. y positif = à gauche en entrant par le port 0.",
+  "port": "x, y, heading = direction sortante (0 = +x, 90 = +y), g = M (tenon) ou F (trou)",
+  "joint": "Deux ports se joignent si leurs positions coïncident, leurs directions sont opposées et l'un est M, l'autre F.",
+  "flip": "flippable = true : rainures des deux côtés, la pièce se retourne (y -> -y). null = non vérifié. Une courbe retournée tourne à droite.",
+  "scurve": "Tracé en S entre deux voies parallèles : seules les extrémités comptent, la forme est schématique.",
+  "tolerance": {
+   "per_joint_mm": 3,
+   "note": "2 à 3 mm et quelques degrés de jeu par joint chez BRIO (woodenrailway.info) ; non publié pour IKEA et Lidl."
+  }
+ },
+ "profile": {
+  "width": 40,
+  "thickness": 12,
+  "groove_width": 6,
+  "groove_depth": 3,
+  "groove_spacing": 26,
+  "brands": "BRIO ; Lidl annonce aussi 40 × 12 ; Lillabo 40 de large, rainures à 25,7",
+  "double_track_spacing": {
+   "brio": 46,
+   "lillabo": 40
+  }
+ },
+ "compatibility_sources": [
+  "tefit"
+ ],
+ "compatibility": [
+  "BRIO et Lidl : compatibles d'après Lidl et un test de papatestet.de.",
+  "IKEA avec BRIO ou Lidl : même rayon à 3 mm près, mais col du tenon IKEA plus court (11 contre 12 mm) : les raccords peuvent coincer, avis d'utilisateurs partagés."
+ ],
+ "confidence": {
+  "sourcé": "valeur publiée par une source",
+  "déduit": "calculée à partir de valeurs publiées",
+  "estimé": "supposée ou relevée sur photo, à mesurer",
+  "inconnu": "introuvable"
+ },
+ "sources": {
+  "wr": {
+   "title": "BRIO Track Guide (woodenrailway.info)",
+   "url": "https://woodenrailway.info/track/brio-track-guide",
+   "used_for": "dimensions, connecteurs (tableau officiel BRIO 2002 reproduit)"
+  },
+  "wrm": {
+   "title": "Track Math (woodenrailway.info)",
+   "url": "https://woodenrailway.info/track/track-math",
+   "used_for": "longueurs, travées de ponts"
+  },
+  "te": {
+   "title": "BRIO track geometry (trackengineer.com)",
+   "url": "https://trackengineer.com/guides/brio-track-geometry/",
+   "used_for": "rayons d'axe 202 et 110 mm, jeu des joints"
+  },
+  "td": {
+   "title": "IKEA Lillabo (trackdrawer.com)",
+   "url": "https://trackdrawer.com/systemen/ikea-lillabo",
+   "used_for": "dimensions Lillabo ; le site ne dit pas lesquelles sont mesurées"
+  },
+  "td2": {
+   "title": "Layout plans (trackdrawer.com)",
+   "url": "https://trackdrawer.com/gids/wooden-train-track-layout-plans",
+   "used_for": "branche en Y Lillabo : 146 mm, bras à 40 mm"
+  },
+  "td20": {
+   "title": "Lillabo 20 pièces (trackdrawer.com)",
+   "url": "https://trackdrawer.com/startset/ikea-lillabo-20",
+   "used_for": "composition"
+  },
+  "td30": {
+   "title": "Lillabo 20 + 10 (trackdrawer.com)",
+   "url": "https://trackdrawer.com/startset/ikea-lillabo-20-10",
+   "used_for": "composition"
+  },
+  "td50": {
+   "title": "Lillabo 50 pièces (trackdrawer.com)",
+   "url": "https://trackdrawer.com/startset/ikea-lillabo-50",
+   "used_for": "composition"
+  },
+  "tefit": {
+   "title": "Marques compatibles BRIO (trackengineer.com)",
+   "url": "https://trackengineer.com/guides/wooden-track-brands-that-fit-brio/",
+   "used_for": "compatibilité"
+  },
+  "ikea": {
+   "title": "Série LILLABO (ikea.com)",
+   "url": "https://www.ikea.com/us/en/cat/lillabo-series-11673/",
+   "used_for": "liste des produits"
+  },
+  "ikea45": {
+   "title": "LILLABO 45 pièces (ikea.com)",
+   "url": "https://www.ikea.com/gb/en/p/lillabo-45-piece-train-set-with-rail-20330066",
+   "used_for": "contenu non détaillé"
+  },
+  "l27": {
+   "title": "LUPILU rails et aiguillages 27 pièces (lidl.de)",
+   "url": "https://www.lidl.de/p/lupilu-schienen-und-weichen-set-27-teilig/p100412520",
+   "used_for": "composition, désignations, photos à plat"
+  },
+  "l42": {
+   "title": "LUPILU 42 pièces (lidl.de)",
+   "url": "https://www.lidl.de/p/lupilu-holzeisenbahn-set-42-teilig/p100412555",
+   "used_for": "composition"
+  },
+  "lmeb": {
+   "title": "LUPILU Meine erste Bahn (lidl.de)",
+   "url": "https://www.lidl.de/p/lupilu-eisenbahnset-meine-erste-bahn/p100412314",
+   "used_for": "composition"
+  },
+  "lext": {
+   "title": "Playtive extensions (lidl.de)",
+   "url": "https://www.lidl.de/p/playtive-eisenbahn-erweiterung-mit-buchenholz/p100380861001",
+   "used_for": "accessoires"
+  },
+  "lgar": {
+   "title": "Playtive gares (lidl.de)",
+   "url": "https://www.lidl.de/p/playtive-lokschuppen-bahnhof-weichenhaeuschen-verladestation/p100381049",
+   "used_for": "accessoires"
+  },
+  "b401": {
+   "title": "BRIO 33401 (kaufland.de)",
+   "url": "https://www.kaufland.de/product/20803821/",
+   "used_for": "composition"
+  },
+  "b402": {
+   "title": "BRIO 33402 (alternate.de)",
+   "url": "https://www.alternate.de/BRIO-World/World-Mittleres-Schienensortiment-Bahn/html/product/1288605",
+   "used_for": "composition"
+  },
+  "b307": {
+   "title": "BRIO 33307 (faoschwarz.com)",
+   "url": "https://faoschwarz.com/products/advanced-expansion-pack",
+   "used_for": "composition"
+  },
+  "b772": {
+   "title": "BRIO 50 rails (ravensburger.us)",
+   "url": "https://ravensburger.us/products/brio/brio-railway/special-track-pack-63377200/index.html",
+   "used_for": "composition"
+  },
+  "b030": {
+   "title": "BRIO Deluxe Track Pack (target.com)",
+   "url": "https://www.target.com/p/brio-deluxe-track-pack-playset/-/A-1013594304",
+   "used_for": "composition"
+  },
+  "b099": {
+   "title": "BRIO Starter Track Pack (harrods.com)",
+   "url": "https://www.harrods.com/en-gb/p/brio-strarter-track-pack-000000000007678572",
+   "used_for": "composition"
+  },
+  "b773": {
+   "title": "BRIO 33773 (hobbyco.com.au)",
+   "url": "https://www.hobbyco.com.au/products/railway-starter-set-a-26-pcs",
+   "used_for": "composition"
+  },
+  "b028": {
+   "title": "BRIO 33028 (kaufland.fr)",
+   "url": "https://www.kaufland.fr/product/210716371/",
+   "used_for": "composition"
+  },
+  "b052": {
+   "title": "BRIO 33052 (ravensburger.us)",
+   "url": "https://www.ravensburger.us/products/brio/brio-railway/deluxe-railway-set-63305200/index.html",
+   "used_for": "composition"
+  },
+  "b766": {
+   "title": "BRIO 33766 (ravensburger.us)",
+   "url": "https://ravensburger.us/products/brio/brio-railway/railway-world-deluxe-set-63376600/index.html",
+   "used_for": "composition"
+  },
+  "b995": {
+   "title": "BRIO 33995 (greenweez.com)",
+   "url": "https://www.greenweez.com/produit/circuit-dextension-double-niveau/1BRIO0286",
+   "used_for": "composition"
+  },
+  "bvia": {
+   "title": "BRIO 33351 (toysandco.com)",
+   "url": "https://toysandco.com/product/viaduct-bridge/",
+   "used_for": "longueur"
+  },
+  "b361": {
+   "title": "BRIO 33361 (kaufland.fr)",
+   "url": "https://www.kaufland.fr/product/41400661/",
+   "used_for": "plaque tournante"
+  },
+  "b476": {
+   "title": "BRIO 33476 (greenweez.com)",
+   "url": "https://www.greenweez.com/produit/plaque-tournante-et-personnage/1BRIO0278",
+   "used_for": "plaque tournante"
+  },
+  "b757": {
+   "title": "BRIO 33757 (kaufland.fr)",
+   "url": "https://www.kaufland.fr/product/198236621/",
+   "used_for": "pont levant"
+  },
+  "b989": {
+   "title": "BRIO 33989 (natureetdecouvertes.com)",
+   "url": "https://www.natureetdecouvertes.com/enfant/jeux-construction/circuits-train/circuit-gare-centrale-97596750",
+   "used_for": "gare"
+  },
+  "wise": {
+   "title": "Ponts, tunnels, gares BRIO (wiseowltoys.co.uk)",
+   "url": "https://www.wiseowltoys.co.uk/c/more/brio/bridges-tunnels-stations",
+   "used_for": "liste d'accessoires"
+  },
+  "ljb": {
+   "title": "Gares, ponts, bâtiments BRIO (lesjouetsenbois.eu)",
+   "url": "https://www.lesjouetsenbois.eu/catalog/categories/brio-stations-bridges-and-buildings",
+   "used_for": "liste d'accessoires"
+  },
+  "lcha": {
+   "title": "LUPILU Coffret de train Chantier / Parc d'attractions (lidl.fr)",
+   "url": "https://www.lidl.fr/p/lupilu-coffret-de-train-chantier-parc-d-attractions/p100395147001",
+   "used_for": "coffret Chantier, photos du circuit"
+  },
+  "lgar23": {
+   "title": "LUPILU Extension de train en bois, modèle gare (lidl.fr)",
+   "url": "https://www.lidl.fr/p/lupilu-extension-de-train-en-bois/p100412274002",
+   "used_for": "gare 23 pièces : contenu et rail du quai (photo)"
+  }
+ },
+ "pieces": [
+  {
+   "id": "brio:D",
+   "brand": "brio",
+   "code": "D",
+   "name": "Droit long",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 216,
+   "ref": "33341",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:A",
+   "brand": "brio",
+   "code": "A",
+   "name": "Droit moyen",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 144,
+   "ref": "33335",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:A1",
+   "brand": "brio",
+   "code": "A1",
+   "name": "Droit court",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 108,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 108,
+   "ref": "33334",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:A3",
+   "brand": "brio",
+   "code": "A3",
+   "name": "Droit 72 mm",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 72,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 72
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 72,
+   "ref": "33323",
+   "retired": true,
+   "flippable": true
+  },
+  {
+   "id": "brio:A2",
+   "brand": "brio",
+   "code": "A2",
+   "name": "Mini droit",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 54,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 54
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 54,
+   "ref": "33333",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:B",
+   "brand": "brio",
+   "code": "B",
+   "name": "Adaptateur 2 tenons",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 144,
+   "ref": "33339",
+   "retired": true,
+   "flippable": true
+  },
+  {
+   "id": "brio:B1",
+   "brand": "brio",
+   "code": "B1",
+   "name": "Adaptateur 2 tenons",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 108,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 108,
+   "ref": "33338 (ancien)",
+   "retired": true,
+   "flippable": true
+  },
+  {
+   "id": "brio:B2",
+   "brand": "brio",
+   "code": "B2",
+   "name": "Adaptateur 2 tenons",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 54,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 54
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 54,
+   "ref": "33333",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:C",
+   "brand": "brio",
+   "code": "C",
+   "name": "Adaptateur 2 trous",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 144,
+   "ref": "33339",
+   "retired": true,
+   "flippable": true
+  },
+  {
+   "id": "brio:C1",
+   "brand": "brio",
+   "code": "C1",
+   "name": "Adaptateur 2 trous",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 108,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 108,
+   "ref": "33338 (ancien)",
+   "retired": true,
+   "flippable": true
+  },
+  {
+   "id": "brio:C2",
+   "brand": "brio",
+   "code": "C2",
+   "name": "Adaptateur 2 trous",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 54,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 54
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 54,
+   "ref": "33333",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:E",
+   "brand": "brio",
+   "code": "E",
+   "name": "Grande courbe",
+   "kind": "courbe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr",
+    "te"
+   ],
+   "radius": 202,
+   "angle": 45,
+   "ref": "33342",
+   "note": "Rayon publié 182 mm = bord intérieur ; axe = 182 + 20.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:E1",
+   "brand": "brio",
+   "code": "E1",
+   "name": "Petite courbe",
+   "kind": "courbe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 77.78,
+     "y": 32.22,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr",
+    "te"
+   ],
+   "radius": 110,
+   "angle": 45,
+   "ref": "33337",
+   "note": "Rayon publié 90 mm = bord intérieur ; axe = 90 + 20.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:L",
+   "brand": "brio",
+   "code": "L",
+   "name": "Aiguillage courbe",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33346",
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A + E)",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:L1",
+   "brand": "brio",
+   "code": "L1",
+   "name": "Aiguillage courbe mécanique",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33344",
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A + E)",
+   "flippable": false,
+   "retired": false
+  },
+  {
+   "id": "brio:M",
+   "brand": "brio",
+   "code": "M",
+   "name": "Aiguillage courbe",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33346",
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A + E)",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:M1",
+   "brand": "brio",
+   "code": "M1",
+   "name": "Aiguillage courbe mécanique",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33344",
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A + E)",
+   "flippable": false,
+   "retired": false
+  },
+  {
+   "id": "brio:O1",
+   "brand": "brio",
+   "code": "O1",
+   "name": "Petit aiguillage",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 108,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 77.78,
+     "y": 32.22,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33439 / 33394 / 33307",
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A1 + E1)",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:P1",
+   "brand": "brio",
+   "code": "P1",
+   "name": "Petit aiguillage",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 108,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 77.78,
+     "y": 32.22,
+     "heading": 45,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33439 / 33394 / 33307",
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A1 + E1)",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:O",
+   "brand": "brio",
+   "code": "O",
+   "name": "Petit aiguillage en Y",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 77.78,
+     "y": 32.22,
+     "heading": 45,
+     "g": "M"
+    },
+    {
+     "x": 77.78,
+     "y": -32.22,
+     "heading": 315,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": -45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33350",
+   "retired": true,
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (2 × E1)",
+   "flippable": true
+  },
+  {
+   "id": "brio:P",
+   "brand": "brio",
+   "code": "P",
+   "name": "Petit aiguillage en Y",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 77.78,
+     "y": 32.22,
+     "heading": 45,
+     "g": "F"
+    },
+    {
+     "x": 77.78,
+     "y": -32.22,
+     "heading": 315,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": -45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33350",
+   "retired": true,
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (2 × E1)",
+   "flippable": true
+  },
+  {
+   "id": "brio:I",
+   "brand": "brio",
+   "code": "I",
+   "name": "Aiguillage 3 voies",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "M"
+    },
+    {
+     "x": 142.84,
+     "y": -59.16,
+     "heading": 315,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": -45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33347",
+   "retired": true,
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A + 2 × E)",
+   "flippable": true
+  },
+  {
+   "id": "brio:J",
+   "brand": "brio",
+   "code": "J",
+   "name": "Aiguillage 3 voies",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "F"
+    },
+    {
+     "x": 142.84,
+     "y": -59.16,
+     "heading": 315,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": -45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33347",
+   "retired": true,
+   "note": "Géométrie déduite : le guide dit que la pièce est la réunion des rails de base indiqués. (A + 2 × E)",
+   "flippable": true
+  },
+  {
+   "id": "brio:F",
+   "brand": "brio",
+   "code": "F",
+   "name": "Dédoublement symétrique",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 23,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 150,
+     "y": -23,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 150,
+       "dy": 23
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 150,
+       "dy": -23
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33348",
+   "retired": true,
+   "note": "150 mm et entraxe 46 mm publiés ; décalage ±23 déduit.",
+   "flippable": true
+  },
+  {
+   "id": "brio:G",
+   "brand": "brio",
+   "code": "G",
+   "name": "Dédoublement symétrique",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 150,
+     "y": 23,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": -23,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 150,
+       "dy": 23
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 150,
+       "dy": -23
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33348",
+   "retired": true,
+   "note": "150 mm et entraxe 46 mm publiés ; décalage ±23 déduit.",
+   "flippable": true
+  },
+  {
+   "id": "brio:F1",
+   "brand": "brio",
+   "code": "F1",
+   "name": "Dédoublement parallèle",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 46,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 144,
+       "dy": 46
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33466",
+   "retired": true,
+   "note": "144 mm et entraxe 46 mm publiés.",
+   "flippable": true
+  },
+  {
+   "id": "brio:G1",
+   "brand": "brio",
+   "code": "G1",
+   "name": "Dédoublement parallèle",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 46,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 144,
+       "dy": 46
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33466",
+   "retired": true,
+   "note": "144 mm et entraxe 46 mm publiés.",
+   "flippable": true
+  },
+  {
+   "id": "brio:F2",
+   "brand": "brio",
+   "code": "F2",
+   "name": "Triple dédoublement",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 46,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": -46,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 144,
+       "dy": 46
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 144,
+       "dy": -46
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33338",
+   "retired": true,
+   "note": "Disposition symétrique supposée.",
+   "flippable": true
+  },
+  {
+   "id": "brio:G2",
+   "brand": "brio",
+   "code": "G2",
+   "name": "Triple dédoublement",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 46,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": -46,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 144,
+       "dy": 46
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 144,
+       "dy": -46
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33338",
+   "retired": true,
+   "note": "Disposition symétrique supposée.",
+   "flippable": true
+  },
+  {
+   "id": "brio:Q",
+   "brand": "brio",
+   "code": "Q",
+   "name": "Aiguillage 5 voies",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "M"
+    },
+    {
+     "x": 142.84,
+     "y": -59.16,
+     "heading": 315,
+     "g": "M"
+    },
+    {
+     "x": 140.06,
+     "y": 27.86,
+     "heading": 22.5,
+     "g": "M"
+    },
+    {
+     "x": 140.06,
+     "y": -27.86,
+     "heading": 337.5,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": -45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 4,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 366,
+       "a": 22.5
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 5,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 366,
+       "a": -22.5
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33462",
+   "retired": true,
+   "note": "Angles publiés ; rayon des voies à 22,5° supposé, connecteurs non vérifiés.",
+   "flippable": true
+  },
+  {
+   "id": "brio:H",
+   "brand": "brio",
+   "code": "H",
+   "name": "Croisement 90° (2 parties)",
+   "kind": "croisement",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 108,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 54.0,
+     "y": -54.0,
+     "heading": 270,
+     "g": "F"
+    },
+    {
+     "x": 54.0,
+     "y": 54.0,
+     "heading": 90,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "line",
+       "L": 108
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 108,
+   "ref": "33387",
+   "retired": true,
+   "flippable": true
+  },
+  {
+   "id": "brio:H1",
+   "brand": "brio",
+   "code": "H1",
+   "name": "Croisement 90°",
+   "kind": "croisement",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 116,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 58.0,
+     "y": -58.0,
+     "heading": 270,
+     "g": "F"
+    },
+    {
+     "x": 58.0,
+     "y": 58.0,
+     "heading": 90,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 116
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "line",
+       "L": 116
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 116,
+   "ref": "33464 / 33307",
+   "note": "Mêmes connecteurs aux deux bouts d'une voie. Se loge entre L et M joints par leur courbe.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:H2",
+   "brand": "brio",
+   "code": "H2",
+   "name": "Croisement 45°",
+   "kind": "croisement",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 21.09,
+     "y": -50.91,
+     "heading": 225,
+     "g": "F"
+    },
+    {
+     "x": 122.91,
+     "y": 50.91,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "line",
+       "L": 144
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33384",
+   "retired": true,
+   "note": "Deux A qui se croisent à 45° ; ne tombe juste qu'avec le jeu des joints.",
+   "flippable": true
+  },
+  {
+   "id": "brio:H3",
+   "brand": "brio",
+   "code": "H3",
+   "name": "Double courbe tangente",
+   "kind": "croisement",
+   "ports": [
+    {
+     "x": -77.3,
+     "y": 15.38,
+     "heading": 157.5,
+     "g": "F"
+    },
+    {
+     "x": 77.3,
+     "y": 15.38,
+     "heading": 22.5,
+     "g": "M"
+    },
+    {
+     "x": -77.3,
+     "y": -15.38,
+     "heading": 202.5,
+     "g": "F"
+    },
+    {
+     "x": 77.3,
+     "y": -15.38,
+     "heading": 337.5,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": -45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 22.5
+      },
+      {
+       "t": "arc",
+       "R": 202,
+       "a": -22.5
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": -22.5
+      },
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 22.5
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33307",
+   "note": "Deux E qui se touchent en leur milieu ; les passages en diagonale sont déduits du dessin.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:T",
+   "brand": "brio",
+   "code": "T",
+   "name": "Aiguillage en T",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 108,
+     "y": 108,
+     "heading": 90,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 108,
+       "a": 90
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 108,
+       "a": 90
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33463",
+   "note": "Rayon intérieur 88 mm publié, soit axe 108 = moitié de 216.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:X",
+   "brand": "brio",
+   "code": "X",
+   "name": "Étoile 4 directions",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 108,
+     "y": 108,
+     "heading": 90,
+     "g": "F"
+    },
+    {
+     "x": 108,
+     "y": -108,
+     "heading": 270,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    },
+    {
+     "from": 3,
+     "to": 2,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 108,
+       "a": 90
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 108,
+       "a": 90
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 108,
+       "a": -90
+      }
+     ]
+    },
+    {
+     "from": 3,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 108,
+       "a": -90
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33465",
+   "retired": true,
+   "note": "Géométrie déduite comme T ; répartition des connecteurs non vérifiée.",
+   "flippable": true
+  },
+  {
+   "id": "brio:K1",
+   "brand": "brio",
+   "code": "K1",
+   "name": "Double droit",
+   "kind": "voie double",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 0,
+     "y": 46,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 46,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33467",
+   "retired": true,
+   "note": "Entraxe 46 mm publié.",
+   "flippable": true
+  },
+  {
+   "id": "brio:K",
+   "brand": "brio",
+   "code": "K",
+   "name": "Double droit avec bretelle",
+   "kind": "voie double",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 0,
+     "y": 46,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 46,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 216,
+       "dy": 46
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 216,
+       "dy": -46
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33345",
+   "retired": true,
+   "note": "Entraxe 46 mm publié ; tracé de la bretelle schématique.",
+   "flippable": true
+  },
+  {
+   "id": "brio:EE",
+   "brand": "brio",
+   "code": "EE",
+   "name": "Double courbe parallèle",
+   "kind": "voie double",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 142.84,
+     "y": 59.16,
+     "heading": 45,
+     "g": "M"
+    },
+    {
+     "x": 0,
+     "y": -46,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 175.36,
+     "y": 26.64,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 202,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 248,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33398",
+   "retired": true,
+   "note": "Voie intérieure = E ou E1 ; voie extérieure déduite de l'entraxe 46 mm.",
+   "flippable": true
+  },
+  {
+   "id": "brio:EE1",
+   "brand": "brio",
+   "code": "EE1",
+   "name": "Double courbe parallèle",
+   "kind": "voie double",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 77.78,
+     "y": 32.22,
+     "heading": 45,
+     "g": "M"
+    },
+    {
+     "x": 0,
+     "y": -46,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 110.31,
+     "y": -0.31,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 110,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 156,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "wr"
+   ],
+   "ref": "33399",
+   "retired": true,
+   "note": "Voie intérieure = E ou E1 ; voie extérieure déduite de l'entraxe 46 mm.",
+   "flippable": true
+  },
+  {
+   "id": "brio:N",
+   "brand": "brio",
+   "code": "N",
+   "name": "Rampe montante",
+   "kind": "rampe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 216,
+   "ref": "33332",
+   "rise": 64,
+   "retired": false,
+   "flippable": false,
+   "note": "Montée 64 mm. 216 est la longueur publiée ; la longueur au sol, un peu plus courte (≥ 206 mm par calcul), reste à mesurer."
+  },
+  {
+   "id": "brio:N1",
+   "brand": "brio",
+   "code": "N1",
+   "name": "Rampe montante",
+   "kind": "rampe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 216,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 216
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 216,
+   "ref": "33397",
+   "rise": 64,
+   "retired": true,
+   "flippable": false,
+   "note": "Montée 64 mm. 216 est la longueur publiée ; la longueur au sol, un peu plus courte (≥ 206 mm par calcul), reste à mesurer."
+  },
+  {
+   "id": "brio:R",
+   "brand": "brio",
+   "code": "R",
+   "name": "Butoir",
+   "kind": "butoir",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 40
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 40,
+   "ref": "33385",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:S",
+   "brand": "brio",
+   "code": "S",
+   "name": "Butoir",
+   "kind": "butoir",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 40
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 40,
+   "ref": "33385",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:U",
+   "brand": "brio",
+   "code": "U",
+   "name": "Rampe d'accès au sol",
+   "kind": "accès",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 54
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 54,
+   "ref": "33385",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "brio:V",
+   "brand": "brio",
+   "code": "V",
+   "name": "Rampe d'accès au sol",
+   "kind": "accès",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 54
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "wr"
+   ],
+   "length": 54,
+   "ref": "33385",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lillabo:LB-240",
+   "brand": "lillabo",
+   "code": "LB-240",
+   "name": "Droit 240 mm",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 240,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 240
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 240,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-205",
+   "brand": "lillabo",
+   "code": "LB-205",
+   "name": "Droit 205 mm",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 205,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 205
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 205,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-146",
+   "brand": "lillabo",
+   "code": "LB-146",
+   "name": "Droit 146 mm",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 146,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 146
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 146,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-100",
+   "brand": "lillabo",
+   "code": "LB-100",
+   "name": "Droit 100 mm",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 100,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 100
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 100,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-50",
+   "brand": "lillabo",
+   "code": "LB-50",
+   "name": "Droit 50 mm",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 50,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 50
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 50,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-50PP",
+   "brand": "lillabo",
+   "code": "LB-50PP",
+   "name": "Adaptateur 2 tenons",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 50,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 50
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 50,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-50NN",
+   "brand": "lillabo",
+   "code": "LB-50NN",
+   "name": "Adaptateur 2 trous",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 50,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 50
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "length": 50,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-B45",
+   "brand": "lillabo",
+   "code": "LB-B45",
+   "name": "Grande courbe",
+   "kind": "courbe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144.96,
+     "y": 60.04,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 205,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "radius": 205,
+   "angle": 45,
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-B22",
+   "brand": "lillabo",
+   "code": "LB-B22",
+   "name": "Courbe courte",
+   "kind": "courbe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 76.54,
+     "y": 15.22,
+     "heading": 22.5,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 200,
+       "a": 22.5
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "td"
+   ],
+   "radius": 200,
+   "angle": 22.5,
+   "note": "Demi-courbe : il en faut 2 pour remplacer une grande courbe, 16 pour un cercle.",
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-Y1",
+   "brand": "lillabo",
+   "code": "LB-Y1",
+   "name": "Branche en Y",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 146,
+     "y": 20,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 146,
+     "y": -20,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 146,
+       "dy": 20
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 146,
+       "dy": -20
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "td",
+    "td2"
+   ],
+   "note": "146 mm et 40 mm entre les bras publiés ; symétrie ±20 mm supposée, sens « longueur totale » à vérifier.",
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-Y2",
+   "brand": "lillabo",
+   "code": "LB-Y2",
+   "name": "Branche en Y",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 146,
+     "y": 20,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 146,
+     "y": -20,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 146,
+       "dy": 20
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "scurve",
+       "dx": 146,
+       "dy": -20
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "td",
+    "td2"
+   ],
+   "note": "146 mm et 40 mm entre les bras publiés ; symétrie ±20 mm supposée, sens « longueur totale » à vérifier.",
+   "retired": false,
+   "flippable": null
+  },
+  {
+   "id": "lillabo:LB-OPRIT",
+   "brand": "lillabo",
+   "code": "LB-OPRIT",
+   "name": "Rampe de pont",
+   "kind": "rampe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 205,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 205
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "td"
+   ],
+   "length": 205,
+   "rise": null,
+   "flippable": false,
+   "note": "Longueur publiée ; hauteur introuvable.",
+   "retired": false
+  },
+  {
+   "id": "lidl:G215",
+   "brand": "lidl",
+   "code": "G215",
+   "name": "Droit 215",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 215,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 215
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "l27"
+   ],
+   "length": 215,
+   "note": "Longueur = désignation Lidl (« 215er »).",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:G150",
+   "brand": "lidl",
+   "code": "G150",
+   "name": "Droit 150",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 150
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "l27"
+   ],
+   "length": 150,
+   "note": "Longueur = désignation Lidl (« 150er »). La photo donne plutôt 145 à 148 mm.",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:G107",
+   "brand": "lidl",
+   "code": "G107",
+   "name": "Droit 107",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 107,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 107
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "l27"
+   ],
+   "length": 107,
+   "note": "Longueur = désignation Lidl (« 107er »).",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:G60PP",
+   "brand": "lidl",
+   "code": "G60PP",
+   "name": "Adaptateur 2 tenons",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 60,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 60
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "length": 60,
+   "note": "Désigné « 60er », mais la photo donne environ 55 mm : à mesurer.",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:G60NN",
+   "brand": "lidl",
+   "code": "G60NN",
+   "name": "Adaptateur 2 trous",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 60,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 60
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "length": 60,
+   "note": "Désigné « 60er », mais la photo donne environ 55 mm : à mesurer.",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:K160",
+   "brand": "lidl",
+   "code": "K160",
+   "name": "Grande courbe",
+   "kind": "courbe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 144.25,
+     "y": 59.75,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "radius": 204,
+   "angle": 45,
+   "note": "Angle de 45° mesuré sur la photo Lidl (43,8 à 45,3°). Rayon calculé en lisant 160 comme longueur d'arc.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:K80",
+   "brand": "lidl",
+   "code": "K80",
+   "name": "Petite courbe",
+   "kind": "courbe",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 74.95,
+     "y": 31.05,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 106,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "radius": 106,
+   "angle": 45,
+   "note": "Angle de 45° mesuré sur la photo (43,6 à 46,6°). Rayon incertain : 102 mm d'après « 80er », 105 à 109 mm d'après la photo.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:W295-F",
+   "brand": "lidl",
+   "code": "W295-F",
+   "name": "Aiguillage courbe",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 148,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 144.25,
+     "y": 59.75,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 148
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "note": "Même forme que L/M de BRIO sur la photo ; longueur droite relevée sur la photo.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:W295-M",
+   "brand": "lidl",
+   "code": "W295-M",
+   "name": "Aiguillage courbe",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 148,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 144.25,
+     "y": 59.75,
+     "heading": 45,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 148
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "note": "Même forme que L/M de BRIO sur la photo ; longueur droite relevée sur la photo.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:W194-F",
+   "brand": "lidl",
+   "code": "W194-F",
+   "name": "Petit aiguillage",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 107,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 74.95,
+     "y": 31.05,
+     "heading": 45,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 107
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 106,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "note": "Même forme que O1/P1 de BRIO. 194 correspond à 107 + 87 (droit + petite courbe), lecture supposée.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:W194-M",
+   "brand": "lidl",
+   "code": "W194-M",
+   "name": "Petit aiguillage",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 107,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    },
+    {
+     "x": 74.95,
+     "y": 31.05,
+     "heading": 45,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 107
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 106,
+       "a": 45
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "note": "Même forme que O1/P1 de BRIO. 194 correspond à 107 + 87 (droit + petite courbe), lecture supposée.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:XW",
+   "brand": "lidl",
+   "code": "XW",
+   "name": "Double courbe tangente (X-Weiche)",
+   "kind": "croisement",
+   "ports": [
+    {
+     "x": -78.07,
+     "y": 15.53,
+     "heading": 157.5,
+     "g": "F"
+    },
+    {
+     "x": 78.07,
+     "y": 15.53,
+     "heading": 22.5,
+     "g": "M"
+    },
+    {
+     "x": -78.07,
+     "y": -15.53,
+     "heading": 202.5,
+     "g": "F"
+    },
+    {
+     "x": 78.07,
+     "y": -15.53,
+     "heading": 337.5,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": 45
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": -45
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 3,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": 22.5
+      },
+      {
+       "t": "arc",
+       "R": 204,
+       "a": -22.5
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 204,
+       "a": -22.5
+      },
+      {
+       "t": "arc",
+       "R": 204,
+       "a": 22.5
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "note": "Même forme que H3 de BRIO sur la photo.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:KR",
+   "brand": "lidl",
+   "code": "KR",
+   "name": "Croisement 90°",
+   "kind": "croisement",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    },
+    {
+     "x": 115,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 57.5,
+     "y": -57.5,
+     "heading": 270,
+     "g": "F"
+    },
+    {
+     "x": 57.5,
+     "y": 57.5,
+     "heading": 90,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 115
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "segs": [
+      {
+       "t": "line",
+       "L": 115
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "length": 115,
+   "note": "Même forme que H1 de BRIO ; environ 115 mm d'après la photo.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:KR3",
+   "brand": "lidl",
+   "code": "KR3",
+   "name": "Aiguillage en T (3er Kreuzung)",
+   "kind": "aiguillage",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 215,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    },
+    {
+     "x": 107.5,
+     "y": 107.5,
+     "heading": 90,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 215
+      }
+     ]
+    },
+    {
+     "from": 0,
+     "to": 2,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 107.5,
+       "a": 90
+      }
+     ]
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "segs": [
+      {
+       "t": "arc",
+       "R": 107.5,
+       "a": 90
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "note": "Même forme que T de BRIO ; taille supposée égale au droit 215.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:PB-M",
+   "brand": "lidl",
+   "code": "PB-M",
+   "name": "Butoir",
+   "kind": "butoir",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 40
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "length": 40,
+   "note": "Longueur supposée identique à BRIO.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:PB-F",
+   "brand": "lidl",
+   "code": "PB-F",
+   "name": "Butoir",
+   "kind": "butoir",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 40
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l27"
+   ],
+   "length": 40,
+   "note": "Longueur supposée identique à BRIO.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:RA-M",
+   "brand": "lidl",
+   "code": "RA-M",
+   "name": "Rampe d'accès au sol",
+   "kind": "accès",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 60
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "l27",
+    "lmeb"
+   ],
+   "length": 60,
+   "note": "Désignée « Rampe 60er ».",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:RA-F",
+   "brand": "lidl",
+   "code": "RA-F",
+   "name": "Rampe d'accès au sol",
+   "kind": "accès",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": null,
+     "segs": [
+      {
+       "t": "line",
+       "L": 60
+      }
+     ]
+    }
+   ],
+   "confidence": "sourcé",
+   "sources": [
+    "l27",
+    "lmeb"
+   ],
+   "length": 60,
+   "note": "Désignée « Rampe 60er ».",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:SA",
+   "brand": "lidl",
+   "code": "SA",
+   "name": "Rampe en S (S-Auffahrt)",
+   "kind": "rampe",
+   "ports": null,
+   "paths": null,
+   "confidence": "inconnu",
+   "sources": [
+    "l42"
+   ],
+   "note": "Dimensions introuvables.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:KP90",
+   "brand": "lidl",
+   "code": "KP90",
+   "name": "Courbe plastique 90° en 2 parties",
+   "kind": "courbe",
+   "ports": null,
+   "paths": null,
+   "confidence": "inconnu",
+   "sources": [
+    "l42"
+   ],
+   "angle": 90,
+   "note": "Rayon introuvable.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:DS150",
+   "brand": "lidl",
+   "code": "DS150",
+   "name": "Plaque tournante 150",
+   "kind": "spécial",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 150
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "lmeb"
+   ],
+   "length": 150,
+   "note": "Longueur = désignation ; connecteurs non vérifiés.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:PZ150",
+   "brand": "lidl",
+   "code": "PZ150",
+   "name": "Rail puzzle 150",
+   "kind": "spécial",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 150
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "lmeb"
+   ],
+   "length": 150,
+   "note": "Longueur = désignation ; connecteurs non vérifiés.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:XY150",
+   "brand": "lidl",
+   "code": "XY150",
+   "name": "Rail xylophone 150",
+   "kind": "spécial",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 150
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "lmeb"
+   ],
+   "length": 150,
+   "note": "Longueur = désignation ; connecteurs non vérifiés.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:KS150",
+   "brand": "lidl",
+   "code": "KS150",
+   "name": "Rail plastique 150",
+   "kind": "spécial",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 150
+      }
+     ]
+    }
+   ],
+   "confidence": "estimé",
+   "sources": [
+    "l42"
+   ],
+   "length": 150,
+   "note": "Longueur = désignation ; connecteurs non vérifiés.",
+   "retired": false,
+   "flippable": true
+  },
+  {
+   "id": "lidl:CH107",
+   "brand": "lidl",
+   "code": "CH107",
+   "name": "Rail plastique de chantier 107",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 107,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 107
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "lcha"
+   ],
+   "length": 107,
+   "note": "Trois exemplaires dans le coffret Chantier (chantier, grue, route défoncée). Longueur estimée sur photo ; connecteurs supposés F/M.",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:PNC150",
+   "brand": "lidl",
+   "code": "PNC150",
+   "name": "Passage à niveau du coffret Chantier",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 150,
+     "y": 0,
+     "heading": 0,
+     "g": "M"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 150
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "lcha"
+   ],
+   "length": 150,
+   "note": "Environ 150 mm d'après la photo ; la page Lidl dit 107. À mesurer.",
+   "retired": false,
+   "flippable": false
+  },
+  {
+   "id": "lidl:GA215",
+   "brand": "lidl",
+   "code": "GA215",
+   "name": "Quai de la gare LUPILU (rail intégré)",
+   "kind": "droit",
+   "ports": [
+    {
+     "x": 0,
+     "y": 0,
+     "heading": 180,
+     "g": "F"
+    },
+    {
+     "x": 215,
+     "y": 0,
+     "heading": 0,
+     "g": "F"
+    }
+   ],
+   "paths": [
+    {
+     "from": 0,
+     "to": 1,
+     "segs": [
+      {
+       "t": "line",
+       "L": 215
+      }
+     ]
+    }
+   ],
+   "confidence": "déduit",
+   "sources": [
+    "lgar23"
+   ],
+   "length": 215,
+   "note": "Longueur non publiée : 200 à 217 mm d'après la photo, 215 retenu. À mesurer. Deux entrées femelles ; un petit connecteur double mâle est fourni.",
+   "retired": false,
+   "flippable": false
+  }
+ ],
+ "accessories": [
+  {
+   "id": "brio:33351",
+   "brand": "brio",
+   "ref": "33351",
+   "name": "Viaduc",
+   "type": "pont",
+   "dims_mm": {
+    "length": 360
+   },
+   "sources": [
+    "bvia",
+    "wrm"
+   ],
+   "note": "Track Math classe les ponts BRIO en quatre travées : 144, 216, 324 et 360 mm."
+  },
+  {
+   "id": "brio:33757",
+   "brand": "brio",
+   "ref": "33757",
+   "name": "Pont levant",
+   "type": "pont",
+   "dims_mm": {
+    "length": 665
+   },
+   "sources": [
+    "b757"
+   ],
+   "note": "665 mm avec ses deux rampes ; la même fiche donne aussi 260 × 159 mm."
+  },
+  {
+   "id": "brio:33683",
+   "brand": "brio",
+   "ref": "33683",
+   "name": "Double pont suspendu",
+   "type": "pont",
+   "dims_mm": null,
+   "sources": [
+    "wise",
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33391",
+   "brand": "brio",
+   "ref": "33391",
+   "name": "Pont catastrophe",
+   "type": "pont",
+   "dims_mm": null,
+   "sources": [
+    "wise"
+   ],
+   "note": "Livré avec 2 rampes."
+  },
+  {
+   "id": "brio:33699",
+   "brand": "brio",
+   "ref": "33699",
+   "name": "Pont courbe",
+   "type": "pont",
+   "dims_mm": null,
+   "sources": [
+    "wise",
+    "ljb"
+   ],
+   "note": "Livré avec 2 rampes."
+  },
+  {
+   "id": "brio:36107",
+   "brand": "brio",
+   "ref": "36107",
+   "name": "Pont en arc",
+   "type": "pont",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33253",
+   "brand": "brio",
+   "ref": "33253",
+   "name": "Supports empilables",
+   "type": "support",
+   "dims_mm": null,
+   "sources": [
+    "wise"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33361",
+   "brand": "brio",
+   "ref": "33361",
+   "name": "Plaque tournante mécanique",
+   "type": "plaque tournante",
+   "dims_mm": {
+    "length": 144,
+    "width": 144,
+    "tracks": 6
+   },
+   "sources": [
+    "b361"
+   ],
+   "note": "D'autres lignes de la fiche donnent 162 mm."
+  },
+  {
+   "id": "brio:33476",
+   "brand": "brio",
+   "ref": "33476",
+   "name": "Plaque tournante et personnage",
+   "type": "plaque tournante",
+   "dims_mm": {
+    "tracks": 7
+   },
+   "sources": [
+    "b476"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33649",
+   "brand": "brio",
+   "ref": "33649",
+   "name": "Gare centrale",
+   "type": "gare",
+   "dims_mm": {
+    "tracks": 2
+   },
+   "sources": [
+    "wise",
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33989",
+   "brand": "brio",
+   "ref": "33989",
+   "name": "Coffret gare centrale",
+   "type": "gare",
+   "dims_mm": null,
+   "sources": [
+    "b989"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33574",
+   "brand": "brio",
+   "ref": "33574",
+   "name": "Garage à train",
+   "type": "gare",
+   "dims_mm": null,
+   "sources": [
+    "wise"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33674",
+   "brand": "brio",
+   "ref": "33674",
+   "name": "Poste de signalisation",
+   "type": "signal",
+   "dims_mm": null,
+   "sources": [
+    "wise"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33736",
+   "brand": "brio",
+   "ref": "33736",
+   "name": "Grand dépôt",
+   "type": "gare",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33709",
+   "brand": "brio",
+   "ref": "33709",
+   "name": "Tunnel flexible",
+   "type": "tunnel",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33481",
+   "brand": "brio",
+   "ref": "33481",
+   "name": "Tunnel aventure",
+   "type": "tunnel",
+   "dims_mm": null,
+   "sources": [
+    "wise",
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33889",
+   "brand": "brio",
+   "ref": "33889",
+   "name": "Tunnel montagne et grue",
+   "type": "tunnel",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33388",
+   "brand": "brio",
+   "ref": "33388",
+   "name": "Passage à niveau",
+   "type": "passage à niveau",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33750",
+   "brand": "brio",
+   "ref": "33750",
+   "name": "Passage à niveau",
+   "type": "passage à niveau",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33280",
+   "brand": "brio",
+   "ref": "33280",
+   "name": "Quai de chargement",
+   "type": "chargement",
+   "dims_mm": null,
+   "sources": [
+    "wise",
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33996",
+   "brand": "brio",
+   "ref": "33996",
+   "name": "Grue à conteneurs",
+   "type": "chargement",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33827",
+   "brand": "brio",
+   "ref": "33827",
+   "name": "Grue Smart Tech",
+   "type": "chargement",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33835",
+   "brand": "brio",
+   "ref": "33835",
+   "name": "Grue de chantier lumineuse",
+   "type": "chargement",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33866",
+   "brand": "brio",
+   "ref": "33866",
+   "name": "Petite grue",
+   "type": "chargement",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33833",
+   "brand": "brio",
+   "ref": "33833",
+   "name": "Caserne de pompiers",
+   "type": "bâtiment",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:36012",
+   "brand": "brio",
+   "ref": "36012",
+   "name": "Étable",
+   "type": "bâtiment",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:36150",
+   "brand": "brio",
+   "ref": "36150",
+   "name": "Navette spatiale",
+   "type": "bâtiment",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33569",
+   "brand": "brio",
+   "ref": "33569",
+   "name": "Ferry",
+   "type": "bâtiment",
+   "dims_mm": null,
+   "sources": [
+    "ljb"
+   ],
+   "note": null
+  },
+  {
+   "id": "lillabo:103.200.63",
+   "brand": "lillabo",
+   "ref": "103.200.63",
+   "name": "Pont, 5 pièces",
+   "type": "pont",
+   "dims_mm": null,
+   "sources": [
+    "ikea"
+   ],
+   "note": "Pont en arc orange ; hauteur introuvable."
+  },
+  {
+   "id": "lidl:arc",
+   "brand": "lidl",
+   "ref": "arc",
+   "name": "Pont en arc",
+   "type": "pont",
+   "dims_mm": {
+    "length": 324,
+    "width": 64,
+    "height": 176
+   },
+   "sources": [
+    "lext"
+   ],
+   "note": null
+  },
+  {
+   "id": "lidl:tunnel",
+   "brand": "lidl",
+   "ref": "tunnel",
+   "name": "Tunnel de métro",
+   "type": "tunnel",
+   "dims_mm": {
+    "length": 220,
+    "width": 79,
+    "height": 70
+   },
+   "sources": [
+    "lext"
+   ],
+   "note": null
+  },
+  {
+   "id": "lidl:grue",
+   "brand": "lidl",
+   "ref": "grue",
+   "name": "Grue de chargement",
+   "type": "chargement",
+   "dims_mm": {
+    "length": 201,
+    "width": 98,
+    "height": 211
+   },
+   "sources": [
+    "lext"
+   ],
+   "note": null
+  },
+  {
+   "id": "lidl:pn",
+   "brand": "lidl",
+   "ref": "pn",
+   "name": "Passage à niveau mécanique",
+   "type": "passage à niveau",
+   "dims_mm": null,
+   "sources": [
+    "lext"
+   ],
+   "note": null
+  },
+  {
+   "id": "lidl:depot",
+   "brand": "lidl",
+   "ref": "depot",
+   "name": "Rotonde à locomotives, 13 pièces",
+   "type": "gare",
+   "dims_mm": {
+    "length": 270,
+    "width": 215,
+    "height": 103
+   },
+   "sources": [
+    "lgar"
+   ],
+   "note": null
+  },
+  {
+   "id": "lidl:gare",
+   "brand": "lidl",
+   "ref": "gare",
+   "name": "Gare, 8 pièces",
+   "type": "gare",
+   "dims_mm": {
+    "length": 345,
+    "width": 290,
+    "height": 136
+   },
+   "sources": [
+    "lgar"
+   ],
+   "note": null
+  }
+ ],
+ "sets": [
+  {
+   "id": "brio:33401",
+   "brand": "brio",
+   "ref": "33401",
+   "name": "Coffret évolution débutant",
+   "declared_pieces": 11,
+   "tracks": {
+    "brio:D": 2,
+    "brio:E": 4,
+    "brio:A": 1,
+    "brio:A1": 1,
+    "brio:A2": 1,
+    "brio:B2": 1,
+    "brio:C2": 1
+   },
+   "other": null,
+   "confidence": "sourcé",
+   "sources": [
+    "b401"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33402",
+   "brand": "brio",
+   "ref": "33402",
+   "name": "Coffret évolution intermédiaire",
+   "declared_pieces": 16,
+   "tracks": {
+    "brio:D": 4,
+    "brio:E": 2,
+    "brio:E1": 2,
+    "brio:A": 2,
+    "brio:A1": 2,
+    "brio:B2": 1,
+    "brio:C2": 1,
+    "brio:L": 1,
+    "brio:M": 1
+   },
+   "other": null,
+   "confidence": "sourcé",
+   "sources": [
+    "b402"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33307",
+   "brand": "brio",
+   "ref": "33307",
+   "name": "Coffret évolution avancé",
+   "declared_pieces": 11,
+   "tracks": {
+    "brio:T": 1,
+    "brio:H1": 1,
+    "brio:H3": 2,
+    "brio:O1": 1,
+    "brio:P1": 1,
+    "brio:R": 1,
+    "brio:S": 1,
+    "brio:U": 1,
+    "brio:V": 1,
+    "brio:B2": 1
+   },
+   "other": null,
+   "confidence": "déduit",
+   "sources": [
+    "b307",
+    "wr"
+   ],
+   "note": "Quantités publiées ; lettres attribuées par recoupement avec le guide. D'anciennes versions contiennent aussi O et P."
+  },
+  {
+   "id": "brio:33772",
+   "brand": "brio",
+   "ref": "33772",
+   "name": "50 rails",
+   "declared_pieces": 50,
+   "tracks": {
+    "brio:E1": 8,
+    "brio:E": 8,
+    "brio:D": 4,
+    "brio:A": 4,
+    "brio:A1": 4,
+    "brio:L": 1,
+    "brio:M": 1,
+    "brio:R": 1,
+    "brio:S": 1,
+    "brio:N": 2,
+    "brio:U": 2,
+    "brio:V": 2
+   },
+   "other": {
+    "mini droits (répartition A2/B2/C2 non précisée)": 8,
+    "piles de pont": 4
+   },
+   "confidence": "déduit",
+   "sources": [
+    "b772"
+   ],
+   "note": "Types d'aiguillage supposés ; « 2 ramps » lu comme N et « 4 ramp tracks » comme U/V."
+  },
+  {
+   "id": "brio:36030",
+   "brand": "brio",
+   "ref": "36030",
+   "name": "Coffret de rails deluxe",
+   "declared_pieces": 70,
+   "tracks": {
+    "brio:D": 1,
+    "brio:A": 4,
+    "brio:A1": 10,
+    "brio:E": 12,
+    "brio:E1": 11,
+    "brio:N": 2
+   },
+   "other": {
+    "mini droits (répartition non précisée)": 12,
+    "petits aiguillages (types non précisés)": 5,
+    "grands aiguillages (types non précisés)": 4,
+    "rampes d'accès": 2,
+    "butoirs": 2,
+    "supports": 5
+   },
+   "confidence": "déduit",
+   "sources": [
+    "b030"
+   ],
+   "note": "Référence lue dans le code-barres 7312350360301."
+  },
+  {
+   "id": "brio:36099",
+   "brand": "brio",
+   "ref": "36099",
+   "name": "Coffret de démarrage (rails)",
+   "declared_pieces": 12,
+   "tracks": {
+    "brio:D": 2,
+    "brio:A": 4,
+    "brio:A1": 2
+   },
+   "other": {
+    "adaptateurs": 2,
+    "aiguillages (types non précisés)": 2
+   },
+   "confidence": "déduit",
+   "sources": [
+    "b099"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33773",
+   "brand": "brio",
+   "ref": "33773",
+   "name": "Circuit en 8 voyageurs",
+   "declared_pieces": 26,
+   "tracks": {
+    "brio:E": 12,
+    "brio:D": 2,
+    "brio:N": 2
+   },
+   "other": {
+    "pont-tunnel": 1,
+    "signal": 1,
+    "train et personnages": 8
+   },
+   "confidence": "déduit",
+   "sources": [
+    "b773"
+   ],
+   "note": "Droits supposés longs (confirmé par une seconde fiche)."
+  },
+  {
+   "id": "brio:33028",
+   "brand": "brio",
+   "ref": "33028",
+   "name": "Circuit en 8 classique",
+   "declared_pieces": 22,
+   "tracks": {
+    "brio:E": 14
+   },
+   "other": {
+    "croisement-pont": 1,
+    "gare": 1,
+    "train": 3,
+    "arbres": 3
+   },
+   "confidence": "estimé",
+   "sources": [
+    "b028"
+   ],
+   "note": "14 rails courbes selon un revendeur ; les fiches se contredisent (14 ou 15 rails)."
+  },
+  {
+   "id": "brio:33995",
+   "brand": "brio",
+   "ref": "33995",
+   "name": "Extension double niveau",
+   "declared_pieces": 16,
+   "tracks": {
+    "brio:E": 4,
+    "brio:N": 2
+   },
+   "other": {
+    "courbes montantes plastique": 2,
+    "supports de courbe": 2,
+    "supports de rails": 6
+   },
+   "confidence": "déduit",
+   "sources": [
+    "b995"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33052",
+   "brand": "brio",
+   "ref": "33052",
+   "name": "Coffret deluxe",
+   "declared_pieces": 87,
+   "tracks": null,
+   "other": {
+    "rails (détail non publié)": 36,
+    "rampes": 2,
+    "passages à niveau": 2,
+    "supports": 9,
+    "ponts suspendus": 3,
+    "gares": 3
+   },
+   "confidence": "inconnu",
+   "sources": [
+    "b052"
+   ],
+   "note": null
+  },
+  {
+   "id": "brio:33766",
+   "brand": "brio",
+   "ref": "33766",
+   "name": "Coffret Monde deluxe",
+   "declared_pieces": 106,
+   "tracks": null,
+   "other": {
+    "rails (détail non publié)": 46,
+    "routes": 6,
+    "supports": 4,
+    "rampes": 4,
+    "gares": 2
+   },
+   "confidence": "inconnu",
+   "sources": [
+    "b766"
+   ],
+   "note": null
+  },
+  {
+   "id": "lillabo:003.200.54",
+   "brand": "lillabo",
+   "ref": "003.200.54",
+   "name": "Train de base, 20 pièces",
+   "declared_pieces": 20,
+   "tracks": {
+    "lillabo:LB-B45": 12,
+    "lillabo:LB-205": 2,
+    "lillabo:LB-OPRIT": 2
+   },
+   "other": {
+    "train et supports": 4
+   },
+   "confidence": "sourcé",
+   "sources": [
+    "td20"
+   ],
+   "note": null
+  },
+  {
+   "id": "lillabo:303.637.25",
+   "brand": "lillabo",
+   "ref": "303.637.25",
+   "name": "Rails, 10 pièces",
+   "declared_pieces": 10,
+   "tracks": {
+    "lillabo:LB-B45": 3,
+    "lillabo:LB-205": 2,
+    "lillabo:LB-240": 3,
+    "lillabo:LB-Y1": 1,
+    "lillabo:LB-Y2": 1
+   },
+   "other": null,
+   "confidence": "déduit",
+   "sources": [
+    "td30",
+    "td20"
+   ],
+   "note": "Obtenu par différence entre deux compositions publiées."
+  },
+  {
+   "id": "lillabo:103.200.77",
+   "brand": "lillabo",
+   "ref": "103.200.77",
+   "name": "Circuit, 50 pièces",
+   "declared_pieces": 50,
+   "tracks": {
+    "lillabo:LB-240": 5,
+    "lillabo:LB-205": 5,
+    "lillabo:LB-146": 5,
+    "lillabo:LB-100": 5,
+    "lillabo:LB-50": 2,
+    "lillabo:LB-50NN": 2,
+    "lillabo:LB-50PP": 2,
+    "lillabo:LB-B45": 10,
+    "lillabo:LB-B22": 10,
+    "lillabo:LB-Y1": 2,
+    "lillabo:LB-Y2": 2
+   },
+   "other": null,
+   "confidence": "sourcé",
+   "sources": [
+    "td50"
+   ],
+   "note": null
+  },
+  {
+   "id": "lillabo:203.300.66",
+   "brand": "lillabo",
+   "ref": "203.300.66",
+   "name": "Train avec rails, 45 pièces",
+   "declared_pieces": 45,
+   "tracks": null,
+   "other": null,
+   "confidence": "inconnu",
+   "sources": [
+    "ikea45"
+   ],
+   "note": "Détail non publié par IKEA."
+  },
+  {
+   "id": "lidl:100412520",
+   "brand": "lidl",
+   "ref": "100412520",
+   "name": "Rails et aiguillages LUPILU",
+   "declared_pieces": 27,
+   "tracks": {
+    "lidl:W295-F": 1,
+    "lidl:W295-M": 1,
+    "lidl:K80": 2,
+    "lidl:K160": 2,
+    "lidl:G215": 4,
+    "lidl:G150": 2,
+    "lidl:G107": 2,
+    "lidl:G60NN": 1,
+    "lidl:G60PP": 2,
+    "lidl:W194-F": 1,
+    "lidl:W194-M": 1,
+    "lidl:XW": 2,
+    "lidl:KR": 1,
+    "lidl:KR3": 1,
+    "lidl:RA-M": 1,
+    "lidl:RA-F": 1,
+    "lidl:PB-M": 1,
+    "lidl:PB-F": 1
+   },
+   "other": null,
+   "confidence": "sourcé",
+   "sources": [
+    "l27"
+   ],
+   "note": "IAN 552364_2601. Le set d'aiguillages (11) a le même contenu que le BRIO 33307."
+  },
+  {
+   "id": "lidl:100412555",
+   "brand": "lidl",
+   "ref": "100412555",
+   "name": "Train LUPILU en boîte",
+   "declared_pieces": 42,
+   "tracks": {
+    "lidl:SA": 3,
+    "lidl:K80": 6,
+    "lidl:K160": 2,
+    "lidl:G107": 1,
+    "lidl:G150": 4,
+    "lidl:KS150": 1,
+    "lidl:KP90": 1
+   },
+   "other": {
+    "droit 60 (connecteurs non précisés)": 1,
+    "pont": 1,
+    "connecteur": 1,
+    "train, décor et boîte (non détaillés)": null
+   },
+   "confidence": "déduit",
+   "sources": [
+    "l42"
+   ],
+   "note": null
+  },
+  {
+   "id": "lidl:100412314-M",
+   "brand": "lidl",
+   "ref": "100412314-M",
+   "name": "Mon premier train (Montessori)",
+   "declared_pieces": 47,
+   "tracks": {
+    "lidl:K80": 4,
+    "lidl:K160": 4,
+    "lidl:G150": 1,
+    "lidl:DS150": 1,
+    "lidl:PZ150": 1,
+    "lidl:XY150": 1,
+    "lidl:RA-M": 1,
+    "lidl:RA-F": 1
+   },
+   "other": {
+    "train": 4,
+    "blocs": null
+   },
+   "confidence": "déduit",
+   "sources": [
+    "lmeb"
+   ],
+   "note": "Connecteurs des deux rampes supposés."
+  },
+  {
+   "id": "lidl:100395147-chantier",
+   "brand": "lidl",
+   "ref": "100395147001",
+   "name": "LUPILU Coffret de train Chantier",
+   "declared_pieces": 59,
+   "tracks": {
+    "lidl:K160": 8,
+    "lidl:K80": 2,
+    "lidl:G150": 1,
+    "lidl:G107": 2,
+    "lidl:W295-F": 1,
+    "lidl:W295-M": 1,
+    "lidl:CH107": 3,
+    "lidl:PNC150": 1
+   },
+   "other": {
+    "locomotive électrique": 1,
+    "grue": 1,
+    "échafaudage": 1,
+    "figurines": 4,
+    "wagons, camion-benne, panneaux, cônes et barrières": null
+   },
+   "confidence": "déduit",
+   "sources": [
+    "lcha"
+   ],
+   "note": "« 8 droites 160 » est une erreur de traduction Lidl : la photo montre 8 grandes courbes K160. Liste recoupée avec la version Playtive du même coffret (lidl.fr, réf. 100381131)."
+  },
+  {
+   "id": "lidl:100395147-parc",
+   "brand": "lidl",
+   "ref": "100395147",
+   "name": "LUPILU Coffret de train Parc d'attractions",
+   "declared_pieces": 32,
+   "tracks": {
+    "lidl:K160": 4,
+    "lidl:K80": 6,
+    "lidl:G107": 2,
+    "lidl:G150": 2
+   },
+   "other": {
+    "rampe en S": 2,
+    "droit 60 (connecteurs non précisés)": 1,
+    "connecteur": 2,
+    "aiguillage 295 (genre non précisé)": 1,
+    "wagons": 3,
+    "figurines": 4,
+    "tunnel fantôme, grande roue, manège": null
+   },
+   "confidence": "déduit",
+   "sources": [
+    "lcha"
+   ],
+   "note": "La page allemande annonce 34 pièces."
+  },
+  {
+   "id": "lidl:100412274002",
+   "brand": "lidl",
+   "ref": "100412274002",
+   "name": "LUPILU Extension de train en bois, gare",
+   "declared_pieces": 23,
+   "tracks": {
+    "lidl:GA215": 1
+   },
+   "other": {
+    "connecteur double mâle": 1,
+    "petite rampe d'accès en bois": 2,
+    "train jaune en deux parties": 1,
+    "figurine": 1,
+    "porte tournante, toit, murs, banc et panneaux": null
+   },
+   "confidence": "déduit",
+   "sources": [
+    "lgar23"
+   ],
+   "note": "Contenu lu sur la photo des pièces."
+  }
+ ]
+}
