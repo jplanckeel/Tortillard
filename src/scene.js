@@ -3,7 +3,7 @@ import { BLUE, INK, PINK, RAD, RED, YEL } from '../shared/data.js';
 import { berge, circ, mix, repere, rr, HAUT } from '../shared/geometry.js';
 import { facettes, longueur, rame } from './modeles.js';
 import { enveloppe, ranger } from './ordre.js';
-import { avancer, placer, position, quiTient } from './trafic.js';
+import { avancer, nezANez, placer, position, quiTient } from './trafic.js';
 
 export class Scene {
   constructor(cv) {
@@ -13,6 +13,7 @@ export class Scene {
     this.cam = { pitch: 40, s: 0.3, cx: 0, cy: 0, x: 195, y: 420 };
     this.to = { ...this.cam };
     this.trains = [];
+    this.ordres = {};
     this.garage = [];
     this.speed = 1;
     this.smoke = [];
@@ -141,6 +142,7 @@ export class Scene {
       ),
       c.tours > 1 ? c.len / c.tours - 300 : 420,
     );
+    this.commander(this.ordres);
     this.smoke = [];
   }
   piece(p, dz, al, hot, now) {
@@ -288,6 +290,55 @@ export class Scene {
       },
     };
   }
+  // Ordres de la télécommande, par train : { sens, feux }.
+  commander(ordres) {
+    this.ordres = ordres;
+    this.trains.forEach((t) => {
+      t.sens = ordres[t.id]?.sens ?? 1;
+      t.feux = !!ordres[t.id]?.feux;
+    });
+  }
+  // Faisceau posé devant le bout qui mène, rangé avec les autres volumes pour passer derrière les décors.
+  faisceau(q, dir) {
+    const W = (u, w) => q.W(dir * u, dir * w, 3),
+      b = q.l / 2,
+      pts = [W(b, -9), W(b + 115, -24), W(b + 115, 24), W(b, 9)],
+      z = q.W(0, 0, 0)[2];
+    return {
+      pts,
+      z0: z + 3,
+      z1: z + 4,
+      plein: 1,
+      avec: q.avec,
+      f: () => {
+        const x = this.x,
+          a = this.P(W(b, 0)),
+          c = this.P(W(b + 115, 0)),
+          g = x.createLinearGradient(a[0], a[1], c[0], c[1]);
+        g.addColorStop(0, 'rgba(255,246,190,.85)');
+        g.addColorStop(1, 'rgba(255,246,190,0)');
+        x.fillStyle = g;
+        this.poly(pts, 0);
+        x.fill();
+      },
+    };
+  }
+  halo(q, dir) {
+    const m = q.W(0, 0, 20),
+      n = q.W((dir * q.l) / 2, 0, 20);
+    if (this.P(n)[2] > this.P(m)[2] + 2) return;
+    const x = this.x,
+      p = this.P(n),
+      r = 26 * this.k.s,
+      g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+    g.addColorStop(0, 'rgba(255,255,235,1)');
+    g.addColorStop(0.3, 'rgba(255,240,150,.85)');
+    g.addColorStop(1, 'rgba(255,240,150,0)');
+    x.fillStyle = g;
+    x.beginPath();
+    x.arc(p[0], p[1], r, 0, 7);
+    x.fill();
+  }
   voiture(t, v) {
     const e = v.l * 0.27,
       a = this.at(t.d - v.o - e),
@@ -307,6 +358,8 @@ export class Scene {
       };
     return {
       ...cadre,
+      W,
+      l: v.l,
       // Sur une rampe ou un pont, la voiture passe devant le rail qui la porte et derrière celui qui la surplombe.
       avec: (o) => {
         if (!o.rail) return 0;
@@ -893,7 +946,7 @@ export class Scene {
             p.t.startsWith('PN') &&
               built &&
               this.trains.some((t) =>
-                [-120, -40, t.long / 2, t.long].some((o) => {
+                [-120, -40, t.long / 2, t.long, t.long + 60].some((o) => {
                   const q = this.at(t.d - o);
                   return Math.hypot(q[0] - p.lines[0][0][0], q[1] - p.lines[0][0][1]) < 170;
                 }),
@@ -905,18 +958,31 @@ export class Scene {
     }
     if (built) {
       avancer(c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
+      const nez = nezANez(this.trains);
+      if (nez !== this.nez) {
+        this.nez = nez;
+        this.onnez && this.onnez(nez);
+      }
     } else this.trains.forEach((t) => (t.v = 0));
     const tunnels = c.acc.filter((a) => a.t === 'TU').map((a) => repere(a.sur)(0, 0)),
       couvert = (p) => tunnels.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 84);
     const cars = [],
       fumee = [];
     if (built)
-      this.trains.forEach((t, i) =>
+      this.trains.forEach((t) =>
         t.voitures.forEach((v, j) => {
           const q = this.voiture(t, v);
           q.plein = 1;
           cars.push(q);
-          if (!j && (t.f === 'vapeur' || t.f === 'diesel' || (!i && this.puff > 0))) fumee.push([t, q]);
+          if (!j && (t.f === 'vapeur' || t.f === 'diesel')) fumee.push([t, q]);
+          if (t.feux && j === (t.dir < 0 ? t.voitures.length - 1 : 0)) {
+            const f = q.f;
+            q.f = () => {
+              f();
+              this.halo(q, t.dir);
+            };
+            items.push(this.faisceau(q, t.dir));
+          }
         }),
       );
     items.push(...cars);
@@ -942,10 +1008,10 @@ export class Scene {
       if (this.sm > 0.17 || this.puff > 0) {
         this.sm = 0;
         fumee.forEach(([t, q]) => {
-          if (t.v < 25 && !(this.puff > 0)) return;
+          if (t.v < 25 && !(this.puff > 0 && t.id === this.siffle)) return;
           const p = q.cheminee();
           if (couvert(p)) return;
-          const r = t.f === 'vapeur' || this.puff > 0 ? 8 : 4;
+          const r = t.f === 'vapeur' || (this.puff > 0 && t.id === this.siffle) ? 8 : 4;
           this.smoke.push([p[0] + Math.random() * 6, p[1], p[2], r + Math.random() * 5, 0]);
         });
         this.puff = Math.max(0, (this.puff || 0) - 1);
