@@ -223,6 +223,16 @@
    "title": "Coffret circuit de train en bois 100 pièces (King Jouet)",
    "url": "https://www.king-jouet.com/jeu-jouet/vehicules-circuits-jouets-radiocommandes/trains-circuits/ref-963167-coffret-circuit-de-train-en-bois-100-pieces.htm",
    "used_for": "coffret WOOD N PLAY 963167 : nombre de pièces et taille du circuit"
+  },
+  "brioshop": {
+   "title": "BRIO (ravensburger.us), fiches des rails et bâtiments",
+   "url": "https://www.ravensburger.us/en-US/brio/products/railway-toys",
+   "used_for": "contenu des extensions BRIO"
+  },
+  "lidlfr": {
+   "title": "Extensions de train en bois LUPILU (lidl.fr)",
+   "url": "https://www.lidl.fr/p/p100412274",
+   "used_for": "contenu lu sur les photos"
   }
  },
  "pieces": [
@@ -4591,7 +4601,7 @@
     "bvia",
     "wrm"
    ],
-   "note": "Track Math classe les ponts BRIO en quatre travées : 144, 216, 324 et 360 mm."
+   "note": "Track Math classe les ponts BRIO en quatre travées : 144, 216, 324 et 360 mm. Livré avec 2 rampes."
   },
   {
    "id": "brio:33757",
@@ -4613,12 +4623,14 @@
    "ref": "33683",
    "name": "Double pont suspendu",
    "type": "pont",
-   "dims_mm": null,
+   "dims_mm": {
+    "length": 1134
+   },
    "sources": [
     "wise",
     "ljb"
    ],
-   "note": null
+   "note": "1134 mm monté : 2 ponts, 2 rampes, 1 rail."
   },
   {
    "id": "brio:33391",
@@ -4643,7 +4655,7 @@
     "wise",
     "ljb"
    ],
-   "note": "Livré avec 2 rampes."
+   "note": "Livré avec 3 rails ; 579 mm monté."
   },
   {
    "id": "brio:36107",
@@ -4651,11 +4663,13 @@
    "ref": "36107",
    "name": "Pont en arc",
    "type": "pont",
-   "dims_mm": null,
+   "dims_mm": {
+    "length": 559
+   },
    "sources": [
     "ljb"
    ],
-   "note": null
+   "note": "559 mm monté : 2 éléments, 1 rail."
   },
   {
    "id": "brio:33253",
@@ -5075,7 +5089,8 @@
     "brio:B2": 1,
     "brio:C2": 1,
     "brio:L": 1,
-    "brio:M": 1
+    "brio:M": 1,
+    "brio:A2": 1
    },
    "other": null,
    "confidence": "sourcé",
@@ -5176,18 +5191,17 @@
    "declared_pieces": 12,
    "tracks": {
     "brio:D": 2,
-    "brio:A": 4,
-    "brio:A1": 2
+    "brio:A": 4
    },
    "other": {
-    "adaptateurs": 2,
-    "aiguillages (types non précisés)": 2
+    "mini droits (longueur et répartition non précisées)": 4,
+    "aiguillages courbes": 2
    },
    "confidence": "déduit",
    "sources": [
     "b099"
    ],
-   "note": null
+   "note": "Fiche BRIO : 2 medium, 4 short, 4 mini straights, 2 curved switches."
   },
   {
    "id": "brio:33773",
@@ -5554,6 +5568,1504 @@
     "kj963167"
    ],
    "note": "Le vendeur ne détaille pas les rails. Circuit annoncé : 94 × 47 × 16 cm. L'application retient 25 rails estimés sur photo : 14 petites courbes, 3 droits 216, 1 droit 144, 2 droits 108, 2 rampes, 1 passage à niveau 108, 2 petits aiguillages. À compter sur le coffret réel."
+  }
+ ],
+ "products": [
+  {
+   "id": "brio:bri33344",
+   "brand": "brio",
+   "ref": "33344",
+   "name": "Aiguillages mécaniques",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "L",
+     "name": "Aiguillage départ",
+     "qty": 1
+    },
+    {
+     "app_code": "M",
+     "name": "Aiguillage arrivée",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33346",
+   "brand": "brio",
+   "ref": "33346",
+   "name": "Grands aiguillages",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "L",
+     "name": "Aiguillage départ",
+     "qty": 1
+    },
+    {
+     "app_code": "M",
+     "name": "Aiguillage arrivée",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33341",
+   "brand": "brio",
+   "ref": "33341",
+   "name": "Grands droits",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "D",
+     "name": "Grand droit",
+     "qty": 4
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33335",
+   "brand": "brio",
+   "ref": "33335",
+   "name": "Droits moyens",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 4
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33334",
+   "brand": "brio",
+   "ref": "33334",
+   "name": "Droits courts",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 4
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33333",
+   "brand": "brio",
+   "ref": "33333",
+   "name": "Mini droits et adaptateurs",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 2
+    },
+    {
+     "app_code": "B2",
+     "name": "Adaptateur 2 tenons",
+     "qty": 1
+    },
+    {
+     "app_code": "C2",
+     "name": "Adaptateur 2 trous",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri32931",
+   "brand": "brio",
+   "ref": "32931",
+   "name": "Mini droit",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri32933",
+   "brand": "brio",
+   "ref": "32933",
+   "name": "Droit moyen",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33342",
+   "brand": "brio",
+   "ref": "33342",
+   "name": "Grandes courbes",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 4
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33337",
+   "brand": "brio",
+   "ref": "33337",
+   "name": "Petites courbes",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "E1",
+     "name": "Petite courbe",
+     "qty": 4
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33332",
+   "brand": "brio",
+   "ref": "33332",
+   "name": "Rampes montantes",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "N",
+     "name": "Rampe",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36099",
+   "brand": "brio",
+   "ref": "36099",
+   "name": "Lot de rails débutant",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "D",
+     "name": "Grand droit",
+     "qty": 2
+    },
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 4
+    },
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 4
+    },
+    {
+     "app_code": "L",
+     "name": "Aiguillage départ",
+     "qty": 1
+    },
+    {
+     "app_code": "M",
+     "name": "Aiguillage arrivée",
+     "qty": 1
+    }
+   ],
+   "note": "types de rails déduits",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33361",
+   "brand": "brio",
+   "ref": "33361",
+   "name": "Plaque tournante mécanique",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "TQ",
+     "name": "Plaque tournante",
+     "qty": 1
+    }
+   ],
+   "note": "6 voies",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33476",
+   "brand": "brio",
+   "ref": "33476",
+   "name": "Plaque tournante et personnage",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "TQ",
+     "name": "Plaque tournante",
+     "qty": 1
+    }
+   ],
+   "note": "7 voies",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33388",
+   "brand": "brio",
+   "ref": "33388",
+   "name": "Passage à niveau",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "PN1",
+     "name": "Petit passage à niveau",
+     "qty": 1
+    }
+   ],
+   "note": "et 1 droit de longueur non publiée",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33750",
+   "brand": "brio",
+   "ref": "33750",
+   "name": "Passage à niveau magnétique",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "PN1",
+     "name": "Petit passage à niveau",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33683",
+   "brand": "brio",
+   "ref": "33683",
+   "name": "Double pont suspendu",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PS",
+     "name": "Pont suspendu",
+     "qty": 2
+    },
+    {
+     "app_code": "N",
+     "name": "Rampe",
+     "qty": 2
+    }
+   ],
+   "note": "113 cm monté, avec 1 rail de liaison",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33391",
+   "brand": "brio",
+   "ref": "33391",
+   "name": "Pont catastrophe",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PX",
+     "name": "Pont catastrophe",
+     "qty": 1
+    },
+    {
+     "app_code": "N",
+     "name": "Rampe",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33699",
+   "brand": "brio",
+   "ref": "33699",
+   "name": "Pont courbe",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PC",
+     "name": "Pont courbe",
+     "qty": 1
+    }
+   ],
+   "note": "57,9 cm monté, avec 3 rails",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36107",
+   "brand": "brio",
+   "ref": "36107",
+   "name": "Pont en arc",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PA",
+     "name": "Pont en arc",
+     "qty": 1
+    }
+   ],
+   "note": "55,9 cm monté, 2 éléments et 1 rail",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33253",
+   "brand": "brio",
+   "ref": "33253",
+   "name": "Supports empilables",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PI",
+     "name": "Pile de pont",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33254",
+   "brand": "brio",
+   "ref": "33254",
+   "name": "Super supports",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PI",
+     "name": "Pile de pont",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33709",
+   "brand": "brio",
+   "ref": "33709",
+   "name": "Tunnel flexible",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": "3 éléments",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33735",
+   "brand": "brio",
+   "ref": "33735",
+   "name": "Tunnel",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33481",
+   "brand": "brio",
+   "ref": "33481",
+   "name": "Tunnel aventure",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36044",
+   "brand": "brio",
+   "ref": "36044",
+   "name": "Tunnel explosif",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33889",
+   "brand": "brio",
+   "ref": "33889",
+   "name": "Tunnel montagne et grue",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    },
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    },
+    {
+     "app_code": "N",
+     "name": "Rampe",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33649",
+   "brand": "brio",
+   "ref": "33649",
+   "name": "Gare centrale",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    }
+   ],
+   "note": "2 voies",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33973",
+   "brand": "brio",
+   "ref": "33973",
+   "name": "Gare tunnel",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    },
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33578",
+   "brand": "brio",
+   "ref": "33578",
+   "name": "Gare qui enregistre la voix",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33736",
+   "brand": "brio",
+   "ref": "33736",
+   "name": "Grande rotonde et plaque tournante",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "RO",
+     "name": "Rotonde",
+     "qty": 1
+    },
+    {
+     "app_code": "TQ",
+     "name": "Plaque tournante",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33574",
+   "brand": "brio",
+   "ref": "33574",
+   "name": "Garage à trains",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GG",
+     "name": "Garage à trains",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33833",
+   "brand": "brio",
+   "ref": "33833",
+   "name": "Caserne de pompiers",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "CA",
+     "name": "Caserne",
+     "qty": 1
+    }
+   ],
+   "note": "avec 2 rails de longueur non publiée",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33813",
+   "brand": "brio",
+   "ref": "33813",
+   "name": "Poste de police",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "PG",
+     "name": "Poste de police",
+     "qty": 1
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 1
+    }
+   ],
+   "note": "et 1 rail de longueur non publiée",
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33204",
+   "brand": "brio",
+   "ref": "33204",
+   "name": "Parking",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "PK",
+     "name": "Parking",
+     "qty": 1
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36012",
+   "brand": "brio",
+   "ref": "36012",
+   "name": "Étable",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "ET",
+     "name": "Étable",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36092",
+   "brand": "brio",
+   "ref": "36092",
+   "name": "Volcan",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "VO",
+     "name": "Volcan",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36082",
+   "brand": "brio",
+   "ref": "36082",
+   "name": "Dinosaures",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "DI",
+     "name": "Décor à poser",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33569",
+   "brand": "brio",
+   "ref": "33569",
+   "name": "Ferry",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "DI",
+     "name": "Décor à poser",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri36150",
+   "brand": "brio",
+   "ref": "36150",
+   "name": "Navette spatiale",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "DI",
+     "name": "Décor à poser",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33280",
+   "brand": "brio",
+   "ref": "33280",
+   "name": "Quai de chargement",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "QC",
+     "name": "Station de chargement",
+     "qty": 1
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33996",
+   "brand": "brio",
+   "ref": "33996",
+   "name": "Grue à conteneurs",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33827",
+   "brand": "brio",
+   "ref": "33827",
+   "name": "Grue Smart Tech",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33835",
+   "brand": "brio",
+   "ref": "33835",
+   "name": "Grue de chantier lumineuse",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33866",
+   "brand": "brio",
+   "ref": "33866",
+   "name": "Petite grue",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33674",
+   "brand": "brio",
+   "ref": "33674",
+   "name": "Poste d’aiguillage",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "PO",
+     "name": "Poste d’aiguillage",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33743",
+   "brand": "brio",
+   "ref": "33743",
+   "name": "Feu de signalisation",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "SI",
+     "name": "Signal",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33754",
+   "brand": "brio",
+   "ref": "33754",
+   "name": "Cloche magnétique",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "SI",
+     "name": "Signal",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33862",
+   "brand": "brio",
+   "ref": "33862",
+   "name": "Signal de passage",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "SI",
+     "name": "Signal",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "brio:bri33836",
+   "brand": "brio",
+   "ref": "33836",
+   "name": "Lampadaire lumineux",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "DI",
+     "name": "Décor à poser",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "brioshop"
+   ]
+  },
+  {
+   "id": "lillabo:lil30363725",
+   "brand": "lillabo",
+   "ref": "303.637.25",
+   "name": "Rails, 10 pièces",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 3
+    },
+    {
+     "app_code": "D",
+     "name": "Grand droit",
+     "qty": 2
+    },
+    {
+     "app_code": "D4",
+     "name": "Très grand droit",
+     "qty": 3
+    },
+    {
+     "app_code": "YB",
+     "name": "Branche en Y départ",
+     "qty": 1
+    },
+    {
+     "app_code": "YC",
+     "name": "Branche en Y arrivée",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "td50"
+   ]
+  },
+  {
+   "id": "lillabo:lil10320063",
+   "brand": "lillabo",
+   "ref": "103.200.63",
+   "name": "Pont, 5 pièces",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PA",
+     "name": "Pont en arc",
+     "qty": 1
+    }
+   ],
+   "note": "détail des rails non publié",
+   "sources": [
+    "td50"
+   ]
+  },
+  {
+   "id": "lillabo:lil10320077",
+   "brand": "lillabo",
+   "ref": "103.200.77",
+   "name": "Circuit, 50 pièces",
+   "type": "coffrets",
+   "contents": [
+    {
+     "app_code": "D4",
+     "name": "Très grand droit",
+     "qty": 5
+    },
+    {
+     "app_code": "D",
+     "name": "Grand droit",
+     "qty": 5
+    },
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 5
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 5
+    },
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 2
+    },
+    {
+     "app_code": "B2",
+     "name": "Adaptateur 2 tenons",
+     "qty": 2
+    },
+    {
+     "app_code": "C2",
+     "name": "Adaptateur 2 trous",
+     "qty": 2
+    },
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 10
+    },
+    {
+     "app_code": "EC",
+     "name": "Demi-courbe",
+     "qty": 10
+    },
+    {
+     "app_code": "YB",
+     "name": "Branche en Y départ",
+     "qty": 2
+    },
+    {
+     "app_code": "YC",
+     "name": "Branche en Y arrivée",
+     "qty": 2
+    }
+   ],
+   "note": null,
+   "sources": [
+    "td50"
+   ]
+  },
+  {
+   "id": "lidl:lup100412274003",
+   "brand": "lidl",
+   "ref": "100412274003",
+   "name": "Station et échangeur, 26 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "QC",
+     "name": "Station de chargement",
+     "qty": 1
+    },
+    {
+     "app_code": "ES",
+     "name": "Échangeur de gare",
+     "qty": 1
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 4
+    }
+   ],
+   "note": "d’après la photo Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100412274001",
+   "brand": "lidl",
+   "ref": "100412274001",
+   "name": "Dépôt de locomotives, 24 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "RO",
+     "name": "Rotonde",
+     "qty": 1
+    },
+    {
+     "app_code": "TQ",
+     "name": "Plaque tournante",
+     "qty": 1
+    },
+    {
+     "app_code": "D",
+     "name": "Grand droit",
+     "qty": 1
+    },
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 1
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 2
+    }
+   ],
+   "note": "d’après la photo Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100412274004",
+   "brand": "lidl",
+   "ref": "100412274004",
+   "name": "Grue de chargement, 17 pièces",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    },
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 1
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 3
+    }
+   ],
+   "note": "d’après la photo Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394870001",
+   "brand": "lidl",
+   "ref": "100394870001",
+   "name": "Dépôt de locomotives, 13 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "RO",
+     "name": "Rotonde",
+     "qty": 1
+    }
+   ],
+   "note": "détail des rails non publié",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394870002",
+   "brand": "lidl",
+   "ref": "100394870002",
+   "name": "Gare, 8 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "GB",
+     "name": "Gare à poser",
+     "qty": 1
+    }
+   ],
+   "note": "détail des rails non publié",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394870003",
+   "brand": "lidl",
+   "ref": "100394870003",
+   "name": "Poste d’aiguillage, 4 pièces",
+   "type": "gares",
+   "contents": [
+    {
+     "app_code": "PO",
+     "name": "Poste d’aiguillage",
+     "qty": 1
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394870004",
+   "brand": "lidl",
+   "ref": "100394870004",
+   "name": "Aire de chargement, 15 pièces",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "QC",
+     "name": "Station de chargement",
+     "qty": 1
+    }
+   ],
+   "note": "détail des rails non publié",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394943grue",
+   "brand": "lidl",
+   "ref": "100394943",
+   "name": "Grue-portique",
+   "type": "grues",
+   "contents": [
+    {
+     "app_code": "GR",
+     "name": "Grue",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394943tunnel",
+   "brand": "lidl",
+   "ref": "100394943",
+   "name": "Tunnel de métro",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": "22 cm de long",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394943pont",
+   "brand": "lidl",
+   "ref": "100394943",
+   "name": "Pont en arc",
+   "type": "ponts",
+   "contents": [
+    {
+     "app_code": "PA",
+     "name": "Pont en arc",
+     "qty": 1
+    }
+   ],
+   "note": "32,4 cm de long",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100394943barrire",
+   "brand": "lidl",
+   "ref": "100394943",
+   "name": "Passage à niveau mécanique",
+   "type": "rails",
+   "contents": [
+    {
+     "app_code": "PN",
+     "name": "Passage à niveau",
+     "qty": 1
+    }
+   ],
+   "note": null,
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100395147parc",
+   "brand": "lidl",
+   "ref": "100395147",
+   "name": "Parc d’attractions, 32 pièces",
+   "type": "coffrets",
+   "contents": [
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 4
+    },
+    {
+     "app_code": "E1",
+     "name": "Petite courbe",
+     "qty": 6
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 2
+    },
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 2
+    },
+    {
+     "app_code": "RS",
+     "name": "Rampe en S",
+     "qty": 2
+    },
+    {
+     "app_code": "L",
+     "name": "Aiguillage départ",
+     "qty": 1
+    },
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 1
+    },
+    {
+     "app_code": "TU",
+     "name": "Tunnel",
+     "qty": 1
+    }
+   ],
+   "note": "sens de l’aiguillage supposé",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100412555",
+   "brand": "lidl",
+   "ref": "100412555",
+   "name": "Train en boîte, 42 pièces",
+   "type": "coffrets",
+   "contents": [
+    {
+     "app_code": "RS",
+     "name": "Rampe en S",
+     "qty": 3
+    },
+    {
+     "app_code": "E1",
+     "name": "Petite courbe",
+     "qty": 6
+    },
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 2
+    },
+    {
+     "app_code": "A1",
+     "name": "Droit court",
+     "qty": 1
+    },
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 4
+    },
+    {
+     "app_code": "A2",
+     "name": "Mini droit",
+     "qty": 1
+    },
+    {
+     "app_code": "KP",
+     "name": "Courbe plastique",
+     "qty": 1
+    },
+    {
+     "app_code": "RJ",
+     "name": "Rail de jeu",
+     "qty": 1
+    }
+   ],
+   "note": "détail partiel chez Lidl",
+   "sources": [
+    "lidlfr"
+   ]
+  },
+  {
+   "id": "lidl:lup100412314",
+   "brand": "lidl",
+   "ref": "100412314",
+   "name": "Mon premier train Montessori, 47 pièces",
+   "type": "coffrets",
+   "contents": [
+    {
+     "app_code": "E1",
+     "name": "Petite courbe",
+     "qty": 4
+    },
+    {
+     "app_code": "E",
+     "name": "Grande courbe",
+     "qty": 4
+    },
+    {
+     "app_code": "A",
+     "name": "Droit moyen",
+     "qty": 1
+    },
+    {
+     "app_code": "RJ",
+     "name": "Rail de jeu",
+     "qty": 3
+    },
+    {
+     "app_code": "RA",
+     "name": "Rampe d’accès au sol",
+     "qty": 2
+    }
+   ],
+   "note": "rails tournant, puzzle et xylophone",
+   "sources": [
+    "lidlfr"
+   ]
   }
  ]
 }

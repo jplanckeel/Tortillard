@@ -1,5 +1,6 @@
 // Géométrie des rails : pose, fermeture des boucles, icônes et plans.
 import { ACC, CIRCUITS, RAD, RAY, dim } from './data.js';
+import { SPECIALES } from './extensions.js';
 
 // Aiguillage pris par la pointe (la voie se sépare) ou par le talon (les voies se rejoignent).
 export const depart = (t) => t[0] === 'L' || t === 'O1';
@@ -351,7 +352,40 @@ const DESSIN = {
   PI: ['M70 110V34H130V110Z', 'M58 34V18H142V34Z'],
 };
 CIRCUITS.forEach(build);
+// Tracé d'une pièce particulière : chaque voie est une suite de droits, d'arcs et de décalages.
+const tracer = (voie) => {
+  let [x, y, h] = typeof voie[0][0] === 'number' ? voie[0] : [0, 0, 0];
+  h *= RAD;
+  const o = [];
+  for (const [g, a, b] of voie) {
+    if (typeof g === 'number') continue;
+    const l =
+      g === 'a'
+        ? arcPts(x, y, h, a, Math.abs(b) * RAD, Math.sign(b))
+        : linePts(0, 0, 0, a, 0, g === 's' ? b : 0).map(([u, , v]) => [
+            x + u * Math.cos(h) - v * Math.sin(h),
+            y + u * Math.sin(h) + v * Math.cos(h),
+            0,
+          ]);
+    o.push(...l);
+    [x, y] = l[l.length - 1];
+    if (g === 'a') h += b * RAD;
+  }
+  return o;
+};
 export const icon = (t, s = 1) => {
+  if (SPECIALES[t]) {
+    const { voies, pa = 'M0 0', pb = 'M0 0' } = SPECIALES[t][2],
+      l = voies && voies.map(tracer);
+    return {
+      wo: '#F0C48C',
+      gr: '#B57A3D',
+      pa,
+      pb,
+      d: l ? toD(l) : 'M0 0',
+      vb: l ? boxOf(l, 26) : '0 0 200 120',
+    };
+  }
   if (ACC.includes(t))
     return { wo: '#F0C48C', d: 'M0 0', pa: DESSIN[t][0], pb: DESSIN[t][1], vb: '0 0 200 120' };
   const wo = t === 'P' || t === 'GA' ? '#A79FB6' : '#F0C48C',

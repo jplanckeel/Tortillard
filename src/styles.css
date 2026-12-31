@@ -545,6 +545,47 @@ a:hover {
   font-size: 14px;
   font-weight: 500;
 }
+.tt3.haut {
+  margin-top: 0;
+}
+.prod {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.prod li {
+  margin: 0;
+  background: #f5eff8;
+}
+.prod li.pris {
+  background: #ffc2e2;
+}
+.tt .prod .rond {
+  background: #fff;
+}
+/* Sur téléphone, les filtres défilent pour laisser la place à la liste. */
+@media (max-width: 700px) {
+  .fe-l .chx {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 8px 0;
+  }
+  .fe-l .chx legend {
+    margin-bottom: 4px;
+  }
+  .fe-l .chx button {
+    flex: none;
+  }
+}
+.prod .cpt {
+  flex: none;
+  gap: 4px;
+}
+.prod svg {
+  flex: none;
+}
 .tt .ajout {
   width: 100%;
   min-height: 60px;
