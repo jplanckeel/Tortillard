@@ -18,9 +18,9 @@ test('les coffrets conseillés contiennent bien les rails', () => {
   assert.ok(coffretsPour(gare).some((l) => l.map((s) => s.id).join() === 'cha,gar'));
 });
 test('un lien ouvre l’application sur son circuit', () => {
-  assert.equal(CIRCUITS[circuitDemande('?circuit=huit').i].id, 'huit');
-  assert.deepEqual(circuitDemande('?circuit=inconnu'), {});
-  assert.deepEqual(circuitDemande(''), {});
+  assert.equal(circuitDemande([], { search: '?circuit=huit' }).lien, 'huit');
+  assert.deepEqual(circuitDemande([], { search: '?circuit=inconnu' }), {});
+  assert.deepEqual(circuitDemande([], { search: '' }), {});
 });
 test('l’adresse du site est contrôlée', () => {
   assert.equal(adresse('https://exemple.fr/'), 'https://exemple.fr');

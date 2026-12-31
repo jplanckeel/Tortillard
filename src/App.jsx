@@ -5,14 +5,14 @@ import { arrivee, depart, icon } from '../shared/geometry.js';
 import { versCircuit } from '../shared/atelier.js';
 import { courbes } from '../shared/generateur.js';
 import { ecouterInstallation, installable, installer } from './installation.js';
-import { accueillir, charger, enregistrer } from './memoire.js';
+import { accueillir, charger, enregistrer, nouvelId } from './memoire.js';
 import { NOMS, SAISONS, saisonDu } from './saisons.js';
 import { Scene } from './scene.js';
 import { aDesFeux, longueur, rame } from './modeles.js';
 import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.js';
 import { Historique } from './retour.js';
 import { MAX_TRAINS, quiTient } from './trafic.js';
-import { circuitDemande } from './lien.js';
+import { RECU, adresse, circuitDemande, estPartage } from './lien.js';
 import View from './View.jsx';
 
 const AIDE = {
@@ -33,11 +33,17 @@ const couche = (W, H) => W >= 560 && H < 560;
 export default class App extends Component {
   constructor(p) {
     super(p);
+    const memoire = charger();
     this.state = {
       screen: 'splash',
       i: 0,
-      ...circuitDemande(),
-      ...charger(),
+      lien: null, // circuit ouvert par un lien
+      recu: null, // circuit reçu, pas encore gardé
+      casse: false, // lien illisible
+      plein: false, // l'appareil refuse de garder le circuit reçu
+      partage: null,
+      ...memoire,
+      ...circuitDemande(memoire.persos),
       print: null,
       atelier: null,
       galerie: false,
@@ -62,17 +68,25 @@ export default class App extends Component {
       scan: 0,
       saison: saisonDu(), // le bouton la change pour la visite, sans l'enregistrer
     };
+    if (this.state.lien)
+      this.state.i = Math.max(
+        0,
+        this.liste().findIndex((c) => c.id === this.state.lien),
+      );
     this.cv = (el) => {
       this.el = el;
     };
+    // Lien collé dans un onglet où l'application est déjà ouverte.
+    this.ancre = () => estPartage(location.hash) && location.reload();
   }
   componentDidMount() {
     this.sc = new Scene(this.el);
     this.sc.onnez = (nez) => this.setState({ nez });
     this.sc.garage = this.enPiste();
-    this.sc.load(CIRCUITS[this.state.i]);
+    this.sc.load(this.liste()[this.state.i]);
     this.sc.onload = () => this.aim();
     this.finInst = ecouterInstallation(() => this.setState({ inst: installable() }));
+    addEventListener('hashchange', this.ancre);
     this.size();
     this.aim();
     Object.assign(this.sc.cam, this.sc.to);
@@ -83,12 +97,12 @@ export default class App extends Component {
     this.last = 0;
     const tick = (now) => {
       this.raf = requestAnimationFrame(tick);
-      const { screen: s, atelier, galerie, print, accueil, invente } = this.state;
+      const { screen: s, atelier, galerie, print, accueil, invente, partage, casse } = this.state;
       // Sans action depuis un moment, 30 images par seconde suffisent et ménagent la batterie.
       if (s !== 'play' && now > this.until && now - this.last < 30) return;
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
-      if (atelier || galerie || print || accueil || invente) return;
+      if (atelier || galerie || print || accueil || invente || partage || casse) return;
       if (s === 'bac' || s === 'trains' || s === 'scan' || s === 'splash') return;
       this.sc.frame(now, dt);
     };
@@ -108,6 +122,7 @@ export default class App extends Component {
     this.ro && this.ro.disconnect();
     clearTimeout(this.tm);
     this.finInst();
+    removeEventListener('hashchange', this.ancre);
     this.histo.fin();
   }
   componentDidUpdate(_, a) {
@@ -227,11 +242,12 @@ export default class App extends Component {
       () => this.aim(),
     );
   }
-  // Les circuits de l'application, puis ceux construits dans l'atelier.
-  liste(s = this.state) {
-    if (this.vusPersos !== s.persos) {
-      this.vusPersos = s.persos;
-      this.tous = [...CIRCUITS, ...s.persos.map(versCircuit).filter(Boolean)];
+  // Les circuits de l'application, ceux construits dans l'atelier, puis celui reçu par un lien.
+  liste({ persos, recu = null } = this.state) {
+    if (this.vusPersos !== persos || this.vuRecu !== recu) {
+      this.vusPersos = persos;
+      this.vuRecu = recu;
+      this.tous = [...CIRCUITS, ...[...persos, recu].filter(Boolean).map(versCircuit).filter(Boolean)];
     }
     return this.tous;
   }
@@ -273,6 +289,37 @@ export default class App extends Component {
         ),
     };
   }
+  // Envoie le circuit affiché : menu de partage du téléphone, sinon fenêtre avec le lien à copier.
+  async partager(c) {
+    const { persos, recu } = this.state,
+      p = c.perso && [...persos, recu].find((q) => q?.id === c.id),
+      url = adresse(c.id, p),
+      fenetre = () => this.setState({ partage: { nom: c.flat, url } });
+    if (!navigator.share || !matchMedia('(pointer: coarse)').matches) return fenetre();
+    try {
+      await navigator.share({
+        title: c.flat,
+        text: `Regarde ce circuit de train en bois : ${c.flat}, ${c.pieces.length} rails. Tu as les pièces ?`,
+        url,
+      });
+    } catch (e) {
+      // AbortError : le menu a été refermé sans rien envoyer.
+      if (e.name !== 'AbortError') fenetre();
+    }
+  }
+  // Range le circuit reçu avec ceux de la famille.
+  garder() {
+    const { recu, persos } = this.state,
+      p = { ...recu, id: 'm' + nouvelId() },
+      l = [...persos, p];
+    if (!enregistrer({ ...this.state, persos: l })) return this.setState({ plein: true });
+    this.oublierLien();
+    this.montrer(p.id, l, { recu: null, lien: p.id, plein: false });
+  }
+  // Le circuit est gardé ou illisible : recharger la page ne doit plus rouvrir le lien.
+  oublierLien() {
+    history.replaceState(history.state, '', location.pathname);
+  }
   accueil() {
     const { accueil, extra, occ } = this.state,
       st = this.stock({ sets: accueil, extra, occ }),
@@ -295,7 +342,8 @@ export default class App extends Component {
         this.setState((s) => ({
           accueil: null,
           ...(rails || s.pret ? accueillir(s, accueil, MAX_TRAINS) : { pret: true }),
-          invente: i < 0 && courbes(st) >= 8,
+          // Ouvert depuis un circuit reçu, on revient à ce circuit.
+          invente: s.screen === 'home' && i < 0 && courbes(st) >= 8,
         }));
         if (i >= 0 && this.state.screen === 'home') this.jump(i);
       },
@@ -497,6 +545,15 @@ export default class App extends Component {
       c,
       this.enPiste().map((t) => ({ long: longueur(rame(t)) })),
     ).length;
+    const okText = vide
+      ? 'Quels coffrets as-tu ?'
+      : lk.length > 2
+        ? 'Il manque ' + lk.reduce((a, q) => a + q[1], 0) + ' pièces'
+        : lk.length
+          ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
+          : Object.keys(c.need).some((k) => ACC.includes(k) && c.need[k] > (st[k] || 0))
+            ? 'Tu as tous les rails'
+            : 'Tu as toutes les pièces';
     const nw = CIRCUITS.filter((q) => this.lack(q, st).length && !this.lack(q, fst).length);
     return {
       cv: this.cv,
@@ -516,15 +573,7 @@ export default class App extends Component {
       okBg: vide ? YEL : lk.length ? '#FF4A2B' : '#4CCB83',
       okFg: INK,
       okIcon: vide ? 'M12 5v14M5 12h14' : lk.length ? 'M12 5v8M12 19h.01' : CK,
-      okText: vide
-        ? 'Quels coffrets as-tu ?'
-        : lk.length > 2
-          ? 'Il manque ' + lk.reduce((a, q) => a + q[1], 0) + ' pièces'
-          : lk.length
-            ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
-            : Object.keys(c.need).some((k) => ACC.includes(k) && c.need[k] > (st[k] || 0))
-              ? 'Tu as tous les rails'
-              : 'Tu as toutes les pièces',
+      okText,
       meta: c.pieces.length + ' rails, ' + c.espace.l + ' × ' + c.espace.p + ' cm, ' + c.age,
       rang: `Circuit ${s.i + 1} sur ${tous.length}`,
       diceR: s.dice * 180,
@@ -539,7 +588,16 @@ export default class App extends Component {
         fg: q.fg,
         vb: q.vb,
         d: q.d,
-        w: q.inv ? 'Inventé pour toi' : q.perso ? 'Fait maison' : q.lu ? 'LUPILU' : 'BRIO',
+        w:
+          q.id === RECU
+            ? 'Reçu'
+            : q.inv
+              ? 'Inventé pour toi'
+              : q.perso
+                ? 'Fait maison'
+                : q.lu
+                  ? 'LUPILU'
+                  : 'BRIO',
         ok: vide
           ? q.pieces.length + ' rails'
           : this.lack(q, st).length
@@ -612,8 +670,8 @@ export default class App extends Component {
       mTitle: M[0],
       mText: M[1],
       cols: cote ? 3 : s.W >= 740 ? 6 : Math.min(3, nk),
-      cardH: nk > 3 && (s.W < 740 || bas) ? 91 : nk > 3 || s.W >= 740 ? 116 : 190,
-      svgH: nk > 3 && (s.W < 740 || bas) ? 32 : nk > 3 || s.W >= 740 ? 48 : 104,
+      cardH: nk > 3 && (s.W < 740 || bas) ? 91 : nk > 3 || s.W >= 740 || s.lien === c.id ? 116 : 190,
+      svgH: nk > 3 && (s.W < 740 || bas) ? 32 : nk > 3 || s.W >= 740 || s.lien === c.id ? 48 : 104,
       btnBg: c.bg === YEL ? '#FF4A2B' : YEL,
       playTitle: s.fol ? 0 : 1,
       startBuild: () => this.go({ screen: 'build', step: 0 }),
@@ -742,7 +800,22 @@ export default class App extends Component {
       },
       atelier: s.atelier && this.atelier(),
       construire: () => this.setState({ atelier: { m: s.brouillon } }),
-      modifier: c.perso && (() => this.setState({ atelier: s.persos.find((p) => p.id === c.id) })),
+      modifier:
+        c.perso && c.id !== RECU && (() => this.setState({ atelier: s.persos.find((p) => p.id === c.id) })),
+      partager: () => this.partager(c),
+      partage: s.partage && { ...s.partage, fermer: () => this.setState({ partage: null }) },
+      casse: s.casse && {
+        fermer: () => {
+          this.oublierLien();
+          this.setState({ casse: false });
+        },
+      },
+      recu: s.lien === c.id && {
+        manque: !vide && lk.length > 0,
+        texte: s.plein ? 'Cet appareil n’a plus de place pour garder ce circuit.' : okText,
+        coffrets: vide && (() => this.setState({ accueil: { ...s.sets } })),
+        garder: c.id === RECU && (() => this.garder()),
+      },
       saison: {
         id: s.saison,
         nom: NOMS[s.saison],

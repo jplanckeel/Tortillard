@@ -8,6 +8,7 @@ import Installation, { BoutonInstaller } from './Installation.jsx';
 import Invention from './Invention.jsx';
 import Liens from './Liens.jsx';
 import Occasion from './Occasion.jsx';
+import Partage, { LienCasse } from './Partage.jsx';
 import Telecommande from './Telecommande.jsx';
 import Trains from './Trains.jsx';
 
@@ -435,6 +436,18 @@ function Detail({ v }) {
           <span style={{ flex: 'none', fontSize: '15px', color: 'var(--gris)' }}>{v.c.age}</span>
         </div>
         <p className="esp">{v.place}</p>
+        {v.recu && (
+          <div className={'recu' + (v.recu.manque ? ' manque' : '')}>
+            {v.recu.coffrets ? (
+              <button className="qc" onClick={v.recu.coffrets}>
+                {v.recu.texte}
+              </button>
+            ) : (
+              <span role="status">{v.recu.texte}</span>
+            )}
+            {v.recu.garder && <button onClick={v.recu.garder}>Garder</button>}
+          </div>
+        )}
         <div
           style={{ display: 'flex', gap: '22px', marginTop: '8px', borderBottom: '2px solid var(--lilas-2)' }}
         >
@@ -562,21 +575,26 @@ function Detail({ v }) {
             </div>
           </>
         )}
-        <button
-          onClick={v.startBuild}
-          style={{
-            width: '100%',
-            height: '60px',
-            borderRadius: '30px',
-            backgroundColor: 'var(--rouge)',
-            color: 'var(--encre)',
-            fontSize: '19px',
-            fontWeight: '800',
-            boxShadow: '0 5px 0 var(--encre)',
-          }}
-        >
-          {v.buildLabel}
-        </button>
+        <div className="da">
+          <button className="gros" onClick={v.startBuild}>
+            {v.buildLabel}
+          </button>
+          <button className="par" onClick={v.partager} aria-label="Partager ce circuit">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3" />
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -1418,6 +1436,8 @@ export default function View({ v }) {
       {v.print && <Impression v={v} />}
       {v.galerie && <Galerie v={v.galerie} />}
       {v.invention && <Invention v={v.invention} />}
+      {v.partage && <Partage {...v.partage} />}
+      {v.casse && <LienCasse {...v.casse} />}
       {v.accueil && <Catalogue {...v.accueil} />}
 
       {v.aideInst && <Installation {...v.aideInst} />}

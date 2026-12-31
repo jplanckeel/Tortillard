@@ -35,6 +35,10 @@ L'application s'installe depuis son lien, sans magasin d'applications, puis s'ou
 
 Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexion et l'installation ne marchent pas. Quand une nouvelle version est en ligne, elle s'affiche à l'ouverture suivante avec du réseau.
 
+## Partager un circuit
+
+Le bouton « Partager » d'un circuit envoie un lien, sans compte ni serveur. Un circuit de l'application s'ouvre avec `/?circuit=identifiant`. Un circuit construit ou inventé tient entier dans l'adresse, après le `#` (nom, couleur et rails), que le navigateur n'envoie jamais au serveur. La personne qui l'ouvre voit les rails qui lui manquent et peut garder le circuit sur son appareil. Le format est décrit dans `src/lien.js` : le changer casserait les liens déjà envoyés.
+
 ## Référencement
 
 Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
@@ -72,6 +76,8 @@ L'adresse publique est `https://tortillard.app`, réglée dans `compose.yaml` pa
 | `src/Fiches.jsx`       | livret, affiche et cartes, lisibles sans savoir lire          |
 | `src/pas.js`           | étapes de 2 ou 3 rails, une couleur par forme de rail         |
 | `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur        |
+| `src/lien.js`          | liens de partage : écriture et lecture                        |
+| `src/Partage.jsx`      | fenêtres du lien à copier et du lien illisible                |
 | `src/retour.js`        | bouton Retour du téléphone et du navigateur                   |
 | `src/installation.js`  | installation sur l'appareil                                   |
 | `src/sw.js`            | fonctionnement hors connexion                                 |

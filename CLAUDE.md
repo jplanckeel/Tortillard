@@ -39,6 +39,8 @@ docker compose up -d --build                                # http://127.0.0.1:8
 
 **`src/memoire.js` : enregistrement** dans `localStorage`, clé `tortillard.v1`. Un nouveau champ à garder se déclare dans `DEFAUT`, `charger`, `enregistrer` et la liste de clés de `componentDidUpdate`. `charger` doit accepter des données absentes ou abîmées. À la première visite, le bac et les trains sont vides : `pret` reste faux jusqu'à la réponse à « Quels coffrets as-tu ? ». Le bac (`stock()`) additionne coffrets et extensions avec leur quantité (`sets`, liste `PRODUITS`), pièces d'occasion (`occ`) et corrections manuelles (`extra`, qui peuvent être négatives).
 
+**`src/lien.js` : partage par lien.** Un circuit de la famille est écrit dans l'adresse après `#` (`nom`, `ton`, `rails`). Le format est figé par les liens déjà envoyés : on peut l'étendre, pas changer le sens des codes de pièces. Le circuit reçu vit dans `state.recu`, identifiant `recu`, jusqu'à « Garder » ; `liste()` le place en dernier.
+
 ## Circuits et pièces
 
 - Longueurs en mm, `espace` en cm. Une étape de `seq` est `[pièce, sens (1 gauche, -1 droite), altitude de fin]`. Une courbe tourne de 45°.

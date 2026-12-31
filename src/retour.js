@@ -1,6 +1,8 @@
+import { estPartage } from './lien.js';
+
 // Bouton Retour du téléphone ou du navigateur : une entrée d'historique par niveau ouvert.
 const ECRANS = { detail: 1, bac: 1, trains: 1, build: 2, play: 2, scan: 2 };
-const FENETRES = ['aideInst', 'print', 'accueil', 'invente', 'galerie', 'atelier'];
+const FENETRES = ['aideInst', 'partage', 'casse', 'print', 'accueil', 'invente', 'galerie', 'atelier'];
 
 // Nombre de retours possibles avant de quitter l'application.
 export const niveau = (s) => (ECRANS[s.screen] || 0) + FENETRES.filter((k) => s[k]).length;
@@ -39,6 +41,8 @@ export class Historique {
     this.place = but;
   }
   retour(etat) {
+    // Lien de partage collé dans l'onglet : App recharge la page pour l'ouvrir.
+    if (!etat && estPartage(location.hash)) return;
     // Entrée laissée par une visite précédente, avant un rechargement : on la passe.
     if (etat?.visite !== this.visite) return history.back();
     if (etat.p === this.place) return;
