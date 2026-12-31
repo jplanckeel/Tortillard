@@ -79,7 +79,9 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | `src/trafic.js`        | circulation de plusieurs trains sans collision                |
 | `src/Trains.jsx`       | collection de trains                                          |
 | `src/Galerie.jsx`      | tous les circuits, filtrés selon le bac                       |
-| `src/Impression.jsx`   | fiches A4 et petits feuillets à imprimer                      |
+| `src/Impression.jsx`   | choix des circuits et du format à imprimer                    |
+| `src/Fiches.jsx`       | livret, affiche et cartes, lisibles sans savoir lire          |
+| `src/pas.js`           | étapes de 2 ou 3 rails, une couleur par forme de rail         |
 | `src/memoire.js`       | enregistrement du bac et des trains dans le navigateur        |
 | `src/retour.js`        | bouton Retour du téléphone et du navigateur                   |
 | `src/installation.js`  | installation sur l'appareil                                   |
