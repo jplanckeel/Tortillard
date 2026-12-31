@@ -1,5 +1,6 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
+import Galerie from './Galerie.jsx';
 import Impression from './Impression.jsx';
 import Occasion from './Occasion.jsx';
 import Trains, { Aiguilleur } from './Trains.jsx';
@@ -212,36 +213,10 @@ function Accueil({ v }) {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 18px 9px',
-              borderRadius: '24px',
-              backgroundColor: '#fff',
-              color: '#2A1036',
-            }}
-          >
-            <div style={{ fontSize: '15px', fontWeight: '700', lineHeight: '1.2' }}>{v.meta}</div>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              {v.dots.map((d, index) => (
-                <Fragment key={index}>
-                  <span
-                    style={{
-                      height: '8px',
-                      width: `${d.w}px`,
-                      borderRadius: '4px',
-                      backgroundColor: '#2A1036',
-                      opacity: d.o,
-                      transition: 'width .45s cubic-bezier(.3,1.5,.5,1), opacity .3s',
-                    }}
-                  />
-                </Fragment>
-              ))}
-            </div>
-          </div>
+          <button className="tousc" onClick={v.openGalerie}>
+            <span>{v.meta}</span>
+            <b>{v.rang}, voir tous</b>
+          </button>
           <button
             onClick={v.next}
             aria-label="Circuit suivant"
@@ -1662,6 +1637,7 @@ export default function View({ v }) {
       <Ouverture v={v} />
 
       {v.print && <Impression v={v} />}
+      {v.galerie && <Galerie v={v.galerie} />}
     </div>
   );
 }
