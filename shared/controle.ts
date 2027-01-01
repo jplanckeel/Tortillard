@@ -2,7 +2,8 @@
 import { EMPRISE, PERCHES, TRAVERSES, coins, reperer, repere } from './geometry.ts';
 import type { Code, Ligne, Point, Pose, RailBrut } from './types.ts';
 
-const ecart = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// Plus rapide que Math.hypot, appelé ici des millions de fois.
+const ecart = (a: Point, b: Point) => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
 const points = (p: RailBrut): Ligne =>
   p.lines.flatMap((l) =>
     l.slice(1).flatMap((b, i) => {
@@ -11,9 +12,25 @@ const points = (p: RailBrut): Ligne =>
       return Array.from({ length: n + 1 }, (_, k) => [0, 1, 2].map((j) => a[j] + ((b[j] - a[j]) * k) / n));
     }),
   );
+// Rectangle qui contient ces points. `loin` : les deux rectangles sont séparés d'au moins `d` mm.
+interface Cadre {
+  b: [x0: number, x1: number, y0: number, y1: number];
+  loin(o: Cadre, d: number): boolean;
+}
+const cadre = (l: Ligne): Cadre => {
+  const b: Cadre['b'] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const [x, y] of l) {
+    if (x < b[0]) b[0] = x;
+    if (x > b[1]) b[1] = x;
+    if (y < b[2]) b[2] = y;
+    if (y > b[3]) b[3] = y;
+  }
+  return {
+    b,
+    loin: ({ b: o }, d) => b[0] - o[1] >= d || o[0] - b[1] >= d || b[2] - o[3] >= d || o[2] - b[3] >= d,
+  };
+};
 const bouts = (p: RailBrut) => p.lines.flatMap((l) => [l[0], l[l.length - 1]]);
-const joints = (a: RailBrut, b: RailBrut) => bouts(a).filter((q) => bouts(b).some((r) => ecart(q, r) < 12));
-
 // Pièces dont deux bouts sont presque côte à côte : les rails qui en partent se touchent sur les premiers centimètres.
 const SERRES = ['XT', 'YB', 'YC'];
 
@@ -22,17 +39,22 @@ const SERRES = ['XT', 'YB', 'YC'];
 export function conflits(c: Pose, pts = c.pieces.map(points)) {
   const rails: [number, number][] = [],
     piles: [pile: number, rail: number][] = [];
-  const serres = c.pieces.filter((p) => SERRES.includes(p.t));
-  c.pieces.forEach((p, i) => {
+  // Tout ce qui ne dépend que d'un rail est calculé une fois : un lien reçu peut en compter des centaines.
+  const fins = c.pieces.map(bouts),
+    cadres = pts.map(cadre),
+    joints = (i: number, j: number) =>
+      cadres[i].loin(cadres[j], 12) ? [] : fins[i].filter((q) => fins[j].some((r) => ecart(q, r) < 12)),
+    // Rails raccordés à chaque pièce serrée.
+    voisins = c.pieces.flatMap((p, k) =>
+      SERRES.includes(p.t) ? [c.pieces.map((_, i) => (i === k ? [] : joints(k, i)))] : [],
+    );
+  c.pieces.forEach((_, i) => {
     for (let j = i + 1; j < c.pieces.length; j++) {
+      if (cadres[i].loin(cadres[j], 40)) continue;
       // Deux rails raccordés se touchent forcément au joint : on regarde seulement plus loin.
-      const o = c.pieces[j],
-        js = [
-          ...joints(p, o),
-          ...serres.flatMap((q) => {
-            const [a, b] = [joints(q, p), joints(q, o)];
-            return q !== p && q !== o && a.length && b.length ? [...a, ...b] : [];
-          }),
+      const js = [
+          ...joints(i, j),
+          ...voisins.flatMap((v) => (v[i].length && v[j].length ? [...v[i], ...v[j]] : [])),
         ],
         libre = (a: Point) => js.every((q) => ecart(a, q) > 50);
       if (

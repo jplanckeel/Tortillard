@@ -163,20 +163,33 @@ function arbres(c: Pose): Ligne {
         [0, 0.25, 0.5, 0.75, 1].map((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]),
       ),
     );
+  // La distance aux obstacles fixes se calcule une seule fois par place, et sans Math.hypot : tous les
+  // circuits passent ici au lancement de l'application.
+  const places: { q: Point; libre: number }[] = [],
+    ecart = (a: Point, b: Point) => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
+  for (let x = -c.rad; x <= c.rad; x += 24)
+    for (let y = -c.rad; y <= c.rad; y += 24) {
+      if (x * x + y * y > c.rad * c.rad) continue;
+      const q = [c.cx + x, c.cy + y];
+      let carre = 190 * 190;
+      for (const r of pris) {
+        const dx = r[0] - q[0],
+          dy = r[1] - q[1],
+          e = dx * dx + dy * dy;
+        if (e < carre) carre = e;
+        // Trop près d'un rail pour qu'un arbre y tienne.
+        if (carre <= 78 * 78) break;
+      }
+      if (carre > 78 * 78) places.push({ q, libre: Math.sqrt(carre) });
+    }
   for (let n = 0; n < 4; n++) {
     let best: Point | undefined,
       bd = 78;
-    for (let x = -c.rad; x <= c.rad; x += 24)
-      for (let y = -c.rad; y <= c.rad; y += 24) {
-        if (Math.hypot(x, y) > c.rad) continue;
-        const q = [c.cx + x, c.cy + y],
-          d = Math.min(
-            190,
-            ...pris.map((r) => Math.hypot(r[0] - q[0], r[1] - q[1])),
-            ...o.map((r) => Math.hypot(r[0] - q[0], r[1] - q[1]) * 0.55),
-          );
-        if (d > bd + 1) [best, bd] = [q, d];
-      }
+    for (const { q, libre } of places) {
+      if (libre <= bd + 1) continue;
+      const d = Math.min(libre, ...o.map((r) => ecart(r, q) * 0.55));
+      if (d > bd + 1) [best, bd] = [q, d];
+    }
     if (!best) break;
     o.push(best);
   }
@@ -245,10 +258,18 @@ export function espace(ps: Pick<RailBrut, 't' | 'lines'>[], acc: Accessoire[] = 
   let best: XY | undefined;
   for (let i = 0; i < 36; i++) {
     const t = i * 5 * RAD,
-      u = pts.map((q) => q[0] * Math.cos(t) + q[1] * Math.sin(t)),
-      v = pts.map((q) => q[1] * Math.cos(t) - q[0] * Math.sin(t)),
-      w = Math.max(...u) - Math.min(...u),
-      h = Math.max(...v) - Math.min(...v);
+      [C, S] = [Math.cos(t), Math.sin(t)];
+    let [u0, u1, v0, v1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const q of pts) {
+      const u = q[0] * C + q[1] * S,
+        v = q[1] * C - q[0] * S;
+      if (u < u0) u0 = u;
+      if (u > u1) u1 = u;
+      if (v < v0) v0 = v;
+      if (v > v1) v1 = v;
+    }
+    const w = u1 - u0,
+      h = v1 - v0;
     if (!best || w * h < best[0] * best[1] - 1) best = [w, h];
   }
   const [l, p] = best!.sort((a, b) => b - a).map((q) => Math.ceil(q / 50) * 5);
@@ -301,7 +322,7 @@ const traverser = (t: Code, s: number, c: Curseur): Ligne[] => {
     q.map(([x, y]) => [c.x + (x - x0) * C - (y - y0) * S, c.y + (x - x0) * S + (y - y0) * C, 0]),
   );
 };
-const pres = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 12;
+const pres = (a: Point, b: Point) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 < 12 * 12;
 // Calcule tout ce qui découle de la suite de pièces : tracé, écarts, pièces nécessaires, étapes, plan.
 // `ouvert` : circuit en cours de construction, dont la boucle n'est pas encore refermée.
 // Les champs calculés sont ajoutés à l'objet reçu, qui est aussi renvoyé.

@@ -71,3 +71,15 @@ test('un nom ou une couleur imprévus sont corrigés', () => {
   assert.ok(p.nom.length <= 40 && !p.nom.includes('\n'));
   assert.equal(lirePartage('#rails=' + ecrire(rond))?.nom, 'Circuit reçu');
 });
+test('un lien piégé ne bloque pas l’application', () => {
+  // Trois cents pièces empilées : ce lien a demandé près de deux minutes de calcul.
+  for (const motif of ['XT', 'XT.E1d.Ed', 'L.M']) {
+    const n = motif.split('.').length,
+      rails = Array(Math.floor(300 / n))
+        .fill(motif)
+        .join('.'),
+      debut = performance.now();
+    assert.equal(lirePartage('#rails=' + rails), null);
+    assert.ok(performance.now() - debut < 3000, `${motif} : ${Math.round(performance.now() - debut)} ms`);
+  }
+});

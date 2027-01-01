@@ -72,5 +72,7 @@ docker compose up -d --build                                # http://127.0.0.1:8
 - « Inventer » (`src/Invention.tsx`) cherche de nouveaux circuits avec `shared/generateur.ts`, dans un worker, et les range dans `persos` avec `inv: true`.
 - L'application ne lit pas `catalogue/`, mais le guide public (`site/`) s'en sert ; les cotes utilisées sont dans `shared/data.ts`. `python3 catalogue/verifier-circuits.py` contrôle le catalogue. ESLint et Prettier ignorent ce dossier.
 - Les mentions légales (`/mentions-legales/`, `site/mentions.ts`) disent que rien n'est envoyé au serveur et qu'il n'y a ni cookie ni mesure d'audience : les mettre à jour si cela change. L'hébergeur et le contact sont des arguments du `Dockerfile`, que le déploiement automatique construit sans `compose.yaml`. L'identité de l'éditeur ne va jamais dans le dépôt, qui est public.
+- `nginx.conf` envoie une politique de sécurité (CSP) stricte : aucun script écrit dans une page, rien qui vienne d'un autre site. Elle ne s'applique ni avec `npm run dev` ni avec `npm run preview` : essayer toute nouvelle ressource avec l'image Docker.
+- `geometry.ts` calcule tous les circuits au lancement, et un lien reçu peut compter 300 rails : dans `geometry.ts` et `controle.ts`, éviter `Math.hypot` et les calculs répétés dans les boucles.
 - Certaines cotes et le contenu du coffret WOOD N PLAY sont estimés sur photo : garder cette mention (`estime`, commentaires, README).
 - Le serveur MCP (connexion avec Claude) est en pause sur la branche `feat/serveur-mcp`.

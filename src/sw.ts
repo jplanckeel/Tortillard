@@ -13,7 +13,12 @@ sw.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' }))))
+      // Les fichiers de /assets/ ont une empreinte dans leur nom : ceux que la page vient de charger resservent.
+      .then((c) =>
+        c.addAll(
+          FICHIERS.map((f) => new Request(f, { cache: f.startsWith('/assets/') ? 'default' : 'reload' })),
+        ),
+      )
       .then(() => sw.skipWaiting()),
   );
 });

@@ -106,3 +106,12 @@ test('chaque lien interne des pages publiques mène à une page qui existe', () 
     for (const [, l] of h.matchAll(/<a [^>]*?href="(\/[^"#?]*)/g))
       assert.ok(connues.has(l) || !l.endsWith('/'), `${page} : ${l}`);
 });
+test('les pages publiques respectent la politique de sécurité de nginx.conf', () => {
+  const p = pages({ site: 'https://exemple.fr', css: '', mentions: mentions({}) });
+  for (const h of [...Object.values(p.indexees), p.perdue, p.tete, p.accueil]) {
+    // Aucun script écrit dans la page, hors données structurées, ni ressource d'un autre site.
+    for (const [balise] of h.matchAll(/<script[^>]*>/g)) assert.match(balise, /application\/ld\+json/);
+    assert.doesNotMatch(h, /<[^>]+\son[a-z]+=/);
+    assert.doesNotMatch(h, /<(img|iframe|link rel="stylesheet")[^>]+(src|href)="https?:/);
+  }
+});
