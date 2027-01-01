@@ -16,6 +16,8 @@ const suite = (s: Niveau & { fol?: number }) => {
 test('Retour remonte écran par écran jusqu’à l’accueil', () => {
   assert.deepEqual(suite({ screen: 'build' }), ['detail', 'home']);
   assert.deepEqual(suite({ screen: 'play', fol: 1 }), ['detail', 'home']);
+  // De la cabine, on descend d'abord du train.
+  assert.deepEqual(suite({ screen: 'play', cabine: true }), ['play', 'detail', 'home']);
   assert.deepEqual(suite({ screen: 'trains' }), ['home']);
   assert.deepEqual(suite({ screen: 'home' }), []);
   assert.deepEqual(suite({ screen: 'splash' }), []);

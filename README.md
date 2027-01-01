@@ -66,50 +66,51 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 
 ## Organisation du code
 
-| Fichier                | Contenu                                                       |
-| ---------------------- | ------------------------------------------------------------- |
-| `shared/types.ts`      | types communs : rails, circuits, coffrets, trains             |
-| `shared/data.ts`       | rails, circuits, missions, coffrets et modèles de trains      |
-| `shared/circuits.ts`   | 50 circuits et leurs missions, écrits avec `shared/voie.ts`   |
-| `shared/extensions.ts` | extensions BRIO, LILLABO et LUPILU, pièces particulières      |
-| `shared/geometry.ts`   | pose des rails, fermeture des boucles, place à prévoir        |
-| `shared/atelier.ts`    | circuit construit rail par rail, raccords et recherche de fin |
-| `shared/generateur.ts` | circuits inventés avec les rails du bac                       |
-| `shared/controle.ts`   | rails qui se chevauchent, piles et croisements mal placés     |
-| `src/Atelier.tsx`      | écran pour construire son propre circuit                      |
-| `src/batiments.ts`     | dessins en relief des bâtiments et accessoires                |
-| `src/Invention.tsx`    | écran pour inventer un circuit, recherche dans un worker      |
-| `src/scene.ts`         | scène en relief et train, dessinés sur un canvas              |
-| `src/decor.ts`         | place des décors dans les vides du circuit                    |
-| `src/vie.ts`           | canards, véhicules, maisons, bonshommes, neige et feuilles    |
-| `src/saisons.ts`       | saison du jour, couleurs, coups de vent                       |
-| `src/App.tsx`          | état de l'application et actions                              |
-| `src/View.tsx`         | écrans principaux                                             |
-| `src/Passage.tsx`      | train tiré au sort qui traverse le logo, vu de dessus         |
-| `src/Occasion.tsx`     | ajout de pièces achetées d'occasion                           |
-| `src/modeles.ts`       | modèles de trains, dessinés d'après les vrais jouets          |
-| `shared/vehicules.ts`  | liste des voitures, camions et engins de la vitrine           |
-| `src/vehicules.ts`     | leurs dessins et ceux des wagons, estimés sur photo           |
-| `src/volumes.ts`       | briques communes à tous ces dessins                           |
-| `src/ordre.ts`         | ordre de peinture : ce qui passe devant ou derrière           |
-| `src/trafic.ts`        | circulation de plusieurs trains sans collision                |
-| `src/Telecommande.tsx` | télécommande des trains, sur l'écran de jeu                   |
-| `src/sons.ts`          | klaxons et petites musiques, joués par le navigateur          |
-| `src/Trains.tsx`       | collection de trains                                          |
-| `src/Galerie.tsx`      | tous les circuits, filtrés selon le bac                       |
-| `src/Impression.tsx`   | choix des circuits et du format à imprimer                    |
-| `src/Fiches.tsx`       | livret, affiche et cartes, lisibles sans savoir lire          |
-| `src/pas.ts`           | étapes de 2 ou 3 rails, une couleur par forme de rail         |
-| `src/memoire.ts`       | enregistrement du bac et des trains dans le navigateur        |
-| `src/lien.ts`          | liens de partage : écriture et lecture                        |
-| `src/Partage.tsx`      | fenêtres du lien à copier et du lien illisible                |
-| `src/album.ts`         | photos et dates des circuits montés, dans IndexedDB           |
-| `src/Album.tsx`        | l'album et le diplôme à imprimer                              |
-| `src/retour.ts`        | bouton Retour du téléphone et du navigateur                   |
-| `src/installation.ts`  | installation sur l'appareil                                   |
-| `src/sw.ts`            | fonctionnement hors connexion                                 |
-| `site/`                | pages publiques, images de partage, plan du site              |
-| `catalogue/`           | catalogue des rails et coffrets, avec les sources             |
+| Fichier                | Contenu                                                         |
+| ---------------------- | --------------------------------------------------------------- |
+| `shared/types.ts`      | types communs : rails, circuits, coffrets, trains               |
+| `shared/data.ts`       | rails, circuits, missions, coffrets et modèles de trains        |
+| `shared/circuits.ts`   | 50 circuits et leurs missions, écrits avec `shared/voie.ts`     |
+| `shared/extensions.ts` | extensions BRIO, LILLABO et LUPILU, pièces particulières        |
+| `shared/geometry.ts`   | pose des rails, fermeture des boucles, place à prévoir          |
+| `shared/atelier.ts`    | circuit construit rail par rail, raccords et recherche de fin   |
+| `shared/generateur.ts` | circuits inventés avec les rails du bac                         |
+| `shared/controle.ts`   | rails qui se chevauchent, piles et croisements mal placés       |
+| `src/Atelier.tsx`      | écran pour construire son propre circuit                        |
+| `src/batiments.ts`     | dessins en relief des bâtiments et accessoires                  |
+| `src/Invention.tsx`    | écran pour inventer un circuit, recherche dans un worker        |
+| `src/scene.ts`         | scène en relief et train, dessinés sur un canvas                |
+| `src/decor.ts`         | place des décors dans les vides du circuit                      |
+| `src/vie.ts`           | canards, véhicules, maisons, bonshommes, neige et feuilles      |
+| `src/saisons.ts`       | saison du jour, couleurs, coups de vent                         |
+| `src/App.tsx`          | état de l'application et actions                                |
+| `src/View.tsx`         | écrans principaux                                               |
+| `src/Passage.tsx`      | train tiré au sort qui traverse le logo, vu de dessus           |
+| `src/Occasion.tsx`     | ajout de pièces achetées d'occasion                             |
+| `src/modeles.ts`       | modèles de trains, dessinés d'après les vrais jouets            |
+| `shared/vehicules.ts`  | liste des voitures, camions et engins de la vitrine             |
+| `src/vehicules.ts`     | leurs dessins et ceux des wagons, estimés sur photo             |
+| `src/volumes.ts`       | briques communes à tous ces dessins                             |
+| `src/ordre.ts`         | ordre de peinture : ce qui passe devant ou derrière             |
+| `src/trafic.ts`        | circulation de plusieurs trains sans collision                  |
+| `src/Telecommande.tsx` | télécommande des trains, sur l'écran de jeu                     |
+| `src/cabine.ts`        | vue du conducteur, en perspective (écran dans `src/Cabine.tsx`) |
+| `src/sons.ts`          | klaxons et petites musiques, joués par le navigateur            |
+| `src/Trains.tsx`       | collection de trains                                            |
+| `src/Galerie.tsx`      | tous les circuits, filtrés selon le bac                         |
+| `src/Impression.tsx`   | choix des circuits et du format à imprimer                      |
+| `src/Fiches.tsx`       | livret, affiche et cartes, lisibles sans savoir lire            |
+| `src/pas.ts`           | étapes de 2 ou 3 rails, une couleur par forme de rail           |
+| `src/memoire.ts`       | enregistrement du bac et des trains dans le navigateur          |
+| `src/lien.ts`          | liens de partage : écriture et lecture                          |
+| `src/Partage.tsx`      | fenêtres du lien à copier et du lien illisible                  |
+| `src/album.ts`         | photos et dates des circuits montés, dans IndexedDB             |
+| `src/Album.tsx`        | l'album et le diplôme à imprimer                                |
+| `src/retour.ts`        | bouton Retour du téléphone et du navigateur                     |
+| `src/installation.ts`  | installation sur l'appareil                                     |
+| `src/sw.ts`            | fonctionnement hors connexion                                   |
+| `site/`                | pages publiques, images de partage, plan du site                |
+| `catalogue/`           | catalogue des rails et coffrets, avec les sources               |
 
 Pour ajouter un circuit, il suffit d'une ligne dans `SUITE` et de trois missions dans `MISSIONS_SUITE` (`shared/circuits.ts`). `npm test` dit s'il se referme, si des rails se chevauchent et si les ponts et les croisements tombent juste.
 
@@ -117,7 +118,7 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 ## État actuel
 
-Ce qui marche : les 60 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
+Ce qui marche : les 60 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), la vue du conducteur à bord du train, les missions en trois étapes, lues à voix haute, et l'impression.
 
 « Mes trains » propose une vitrine de 26 véhicules (voitures, secours, course, camions, chantier) et cinq trains : on coche les siens et on les ajoute d'un coup. Ils roulent sur les rails comme les trains ; ceux qui ont un aimant tirent des wagons. La station essence, cochée au même endroit, apparaît au bord de la route de chaque circuit. Leurs cotes sont estimées sur photo.
 

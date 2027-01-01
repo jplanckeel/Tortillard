@@ -16,6 +16,54 @@ const Ic = ({ d, plein }: { d: string; plein?: boolean }) => (
     <path d={d} />
   </svg>
 );
+// Sens de marche, phares, musique et klaxon du train choisi. Sert aussi de pupitre dans la cabine.
+export function Commandes({ v }: { v: Vue['trains'] }) {
+  return (
+    <>
+      <div className="tel-s" role="group" aria-label="Sens de marche">
+        {(
+          [
+            [-1, 'Arrière', 'M14 5l-8 7 8 7z'],
+            [0, 'Arrêt', 'M7 7h10v10H7z'],
+            [1, 'Avant', 'M10 5l8 7-8 7z'],
+          ] as [number, string, string][]
+        ).map(([s, n, d]) => (
+          <button key={s} aria-pressed={v.sens === s} onClick={() => v.aller(s)}>
+            {s < 1 && <Ic d={d} plein />}
+            {n}
+            {s > 0 && <Ic d={d} plein />}
+          </button>
+        ))}
+      </div>
+      {v.nez && (
+        <p role="status" className="tel-n">
+          Deux trains sont nez à nez. Change le sens de l’un des deux.
+        </p>
+      )}
+      <div className="tel-b">
+        {v.aDesFeux && (
+          <button aria-pressed={v.feux} onClick={v.allumer} className="feu">
+            <Ic d="M4 6h5a6 6 0 0 1 0 12H4zM18 7l3-1M18.500 12H22M18 17l3 1" />
+            Phares
+          </button>
+        )}
+        <button aria-pressed={v.musique} onClick={v.jouer} aria-label={'Musique : ' + v.air}>
+          <Ic
+            d={
+              v.musique
+                ? 'M7 7h10v10H7z'
+                : 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z'
+            }
+          />
+          {v.musique ? 'Stop' : 'Musique'}
+        </button>
+        <button className="klx" onClick={v.klaxon} aria-label={'Klaxon : ' + v.cri}>
+          {v.cri}
+        </button>
+      </div>
+    </>
+  );
+}
 // Télécommande des trains qui roulent : choix du train, sens de marche, phares, klaxon et musique.
 export default function Telecommande({ v }: { v: Vue['trains'] }) {
   const { t } = v;
@@ -56,47 +104,7 @@ export default function Telecommande({ v }: { v: Vue['trains'] }) {
               </button>
             )}
           </div>
-          <div className="tel-s" role="group" aria-label="Sens de marche">
-            {(
-              [
-                [-1, 'Arrière', 'M14 5l-8 7 8 7z'],
-                [0, 'Arrêt', 'M7 7h10v10H7z'],
-                [1, 'Avant', 'M10 5l8 7-8 7z'],
-              ] as [number, string, string][]
-            ).map(([s, n, d]) => (
-              <button key={s} aria-pressed={v.sens === s} onClick={() => v.aller(s)}>
-                {s < 1 && <Ic d={d} plein />}
-                {n}
-                {s > 0 && <Ic d={d} plein />}
-              </button>
-            ))}
-          </div>
-          {v.nez && (
-            <p role="status" className="tel-n">
-              Deux trains sont nez à nez. Change le sens de l’un des deux.
-            </p>
-          )}
-          <div className="tel-b">
-            {v.aDesFeux && (
-              <button aria-pressed={v.feux} onClick={v.allumer} className="feu">
-                <Ic d="M4 6h5a6 6 0 0 1 0 12H4zM18 7l3-1M18.500 12H22M18 17l3 1" />
-                Phares
-              </button>
-            )}
-            <button aria-pressed={v.musique} onClick={v.jouer} aria-label={'Musique : ' + v.air}>
-              <Ic
-                d={
-                  v.musique
-                    ? 'M7 7h10v10H7z'
-                    : 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z'
-                }
-              />
-              {v.musique ? 'Stop' : 'Musique'}
-            </button>
-            <button className="klx" onClick={v.klaxon} aria-label={'Klaxon : ' + v.cri}>
-              {v.cri}
-            </button>
-          </div>
+          <Commandes v={v} />
         </>
       )}
     </div>

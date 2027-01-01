@@ -42,6 +42,7 @@ test('chaque bâtiment a un nom, une emprise et un dessin fini', () => {
         let faces = 0;
         const S = {
           k: { s: 1, sy, cy, sp: 0.6, cp: 0.8 },
+          regard: [-sy, -cy],
           toits: 0.5,
           x: Object.fromEntries(
             ['beginPath', 'moveTo', 'lineTo', 'closePath', 'fill', 'ellipse', 'stroke'].map((k) => [
@@ -51,6 +52,11 @@ test('chaque bâtiment a un nom, une emprise et un dessin fini', () => {
           ),
           P: ([x, y, z = 0]: Point) => [x * cy - y * sy, -(x * sy + y * cy) * 0.6 - z * 0.8, x * sy + y * cy],
           poly: (l: Point[]) => nombre(l),
+          tracer: (l: Point[]) => nombre(l),
+          aire: (l: Point[]) => {
+            nombre(l);
+            return -1;
+          },
           ext: (l: Point[], a: number, b: number) => {
             nombre([l, a, b]);
             assert.ok(b > a, t);

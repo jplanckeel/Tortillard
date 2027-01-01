@@ -38,7 +38,8 @@ export interface Voie {
   vers?: number;
   seq: Etape[];
 }
-export type Mission = [titre: string, texte: string];
+// Histoire à jouer avec les vrais trains, en trois étapes.
+export type Mission = [titre: string, debut: string, suite: string, fin: string];
 
 // Ce qu'il faut écrire pour décrire le tracé d'un circuit. build() en déduit une `Pose`.
 export interface Trace {

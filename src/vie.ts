@@ -52,15 +52,9 @@ const boule = (S: Scene, p: Point, r: number, c: string) => {
 const face = (S: Scene, pts: Point[], c: string, toujours?: number) => {
   const q = pts.map((p) => S.P(p)),
     x = S.x;
-  let ar = 0;
-  q.forEach((p, i) => {
-    const o = q[(i + 1) % q.length];
-    ar += p[0] * o[1] - o[0] * p[1];
-  });
-  if (ar >= 0 && !toujours) return false;
+  if (S.aire(q) >= 0 && !toujours) return false;
   x.fillStyle = c;
-  x.beginPath();
-  q.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+  S.tracer(q);
   x.closePath();
   x.fill();
   return true;
@@ -111,11 +105,7 @@ export function sol(S: Scene, d: Decor, now: number) {
     bande(38, gel ? '#B9B4C9' : '#4A4458');
     bande(35, gel ? '#8C869A' : '#5B5570');
     x.strokeStyle = '#FFFFFF';
-    x.lineWidth = 3 * K.s;
-    x.setLineDash([16 * K.s, 14 * K.s]);
-    S.poly([r.W(-r.L / 2, 0), r.W(r.L / 2, 0)], 0);
-    x.stroke();
-    x.setLineDash([]);
+    S.trait([r.W(-r.L / 2, 0), r.W(r.L / 2, 0)], 3, [16, 14]);
   });
   d.eaux.forEach((e) => {
     if (e.neuve) {
@@ -133,7 +123,6 @@ export function sol(S: Scene, d: Decor, now: number) {
       x.fill();
     }
     x.strokeStyle = '#FFFFFF';
-    x.lineWidth = 3 * K.s;
     x.lineCap = 'round';
     if (gel)
       // Traces de patins sur la glace.
@@ -142,14 +131,13 @@ export function sol(S: Scene, d: Decor, now: number) {
         [-0.1, -0.5, 0.45, -0.2],
         [-0.45, -0.2, -0.1, -0.05],
       ].forEach(([a, b, u, v]) => {
-        S.poly(
+        S.trait(
           [
             [e.x + a * e.r, e.y + b * e.r],
             [e.x + u * e.r, e.y + v * e.r],
           ],
-          0,
+          3,
         );
-        x.stroke();
       });
     else
       [
@@ -157,14 +145,13 @@ export function sol(S: Scene, d: Decor, now: number) {
         [0.3, -0.5],
       ].forEach(([a, b], i) => {
         const o = Math.sin(t * 1.4 + i * 2) * 6;
-        S.poly(
+        S.trait(
           [
             [e.x + a * e.r + o - 12, e.y + b * e.r],
             [e.x + a * e.r + o + 12, e.y + b * e.r],
           ],
-          0,
+          3,
         );
-        x.stroke();
       });
     x.lineCap = 'butt';
   });

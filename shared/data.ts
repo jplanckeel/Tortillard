@@ -306,64 +306,226 @@ const SOURCES: CircuitSource[] = [
 export const CIRCUITS = SOURCES as unknown as Circuit[];
 // Missions des circuits construits par la famille.
 export const MISSIONS_PERSO: Mission[] = [
-  ['Le tour du propriétaire', 'Suis la voie avec ton doigt, puis lance le train pour l’inauguration.'],
-  ['Baptise les lieux', 'Donne un nom à trois endroits du circuit et annonce chaque arrêt.'],
-  ['Ingénieur en chef', 'Change un seul rail de place. Le circuit se referme-t-il encore ?'],
+  [
+    'Le tour du propriétaire',
+    'Suis la voie avec ton doigt, puis lance le train pour l’inauguration.',
+    'Ton train a un nom. Lequel ? Dis-le-lui à l’oreille.',
+    'C’est toi qui l’as construit ! Applaudis très fort.',
+  ],
+  [
+    'Baptise les lieux',
+    'Donne un nom à trois endroits du circuit et annonce chaque arrêt.',
+    'Un voyageur s’est perdu. Aide-le à trouver le bon arrêt.',
+    'Fais visiter ton circuit à quelqu’un, arrêt par arrêt.',
+  ],
+  [
+    'Ingénieur en chef',
+    'Change un seul rail de place. Le circuit se referme-t-il encore ?',
+    'Ajoute ou enlève un rail. Qu’est-ce que ça change pour le train ?',
+    'Donne un défi à un autre constructeur avec les mêmes pièces.',
+  ],
 ];
 export const MISSIONS: Record<string, Mission[]> = {
   ...MISSIONS_SUITE,
   ville: [
-    ['Bonjour la ville', 'Fais le tour des immeubles et dis bonjour à chaque habitant.'],
-    ['Pompiers en route', 'Le camion doit traverser au passage à niveau. Le train le laisse passer.'],
-    ['Heure de pointe', 'Un train prend la petite voie pendant que l’autre passe sur le pont. Sans choc !'],
+    [
+      'Bonjour la ville',
+      'Fais le tour des immeubles et dis bonjour à chaque habitant.',
+      'Un immeuble s’endort. Passe devant lui sans faire de bruit.',
+      'Tout le monde se réveille ! Crie « bonjour la ville ! »',
+    ],
+    [
+      'Pompiers en route',
+      'Le camion doit traverser au passage à niveau. Le train le laisse passer.',
+      'Le feu est éteint. Le train ramène les pompiers chez eux.',
+      'Les habitants disent merci. Applaudissez les pompiers !',
+    ],
+    [
+      'Heure de pointe',
+      'Un train prend la petite voie pendant que l’autre passe sur le pont. Sans choc !',
+      'Échangez les voies : celui du pont passe par la petite voie.',
+      'Faites trois tours chacun, puis arrêtez-vous au même moment.',
+    ],
   ],
   chantier: [
-    ['Attention travaux', 'Arrête le train avant les cônes. Il repart quand tu dis « travaux finis ».'],
-    ['La grue au travail', 'Charge un gravat avec la grue et livre-le de l’autre côté du circuit.'],
-    ['Déviation !', 'La voie du haut est fermée. Fais passer le train par la voie du milieu.'],
+    [
+      'Attention travaux',
+      'Arrête le train avant les cônes. Il repart quand tu dis « travaux finis ».',
+      'Aide les ouvriers : pousse le train tout doucement entre les cônes.',
+      'La route est réparée. Fais un grand tour pour fêter ça !',
+    ],
+    [
+      'La grue au travail',
+      'Charge un gravat avec la grue et livre-le de l’autre côté du circuit.',
+      'Encore deux gravats ! Empile-les sur le même wagon.',
+      'Le chantier est fini. Ramène les ouvriers à la maison.',
+    ],
+    [
+      'Déviation !',
+      'La voie du haut est fermée. Fais passer le train par la voie du milieu.',
+      'La voie du haut rouvre. Alterne : un tour en haut, un tour au milieu.',
+      'Écris ou dessine le panneau qui prévient les conducteurs.',
+    ],
   ],
   quartier: [
-    ['Prochain arrêt', 'Arrête le train devant la gare et fais monter une figurine.'],
-    ['Le passage à niveau', 'Un joueur roule en camion, l’autre en train. Qui doit attendre ?'],
-    ['Le tableau des départs', 'Écris trois horaires et fais partir le train à la bonne minute.'],
+    [
+      'Prochain arrêt',
+      'Arrête le train devant la gare et fais monter une figurine.',
+      'La figurine veut descendre. Arrête le train au même endroit.',
+      'Au revoir ! Fais un signe de la main et repars.',
+    ],
+    [
+      'Le passage à niveau',
+      'Un joueur roule en camion, l’autre en train. Qui doit attendre ?',
+      'Échangez : celui qui roulait en camion conduit le train.',
+      'Le camion livre un paquet au train. Rendez-vous au passage à niveau !',
+    ],
+    [
+      'Le tableau des départs',
+      'Écris trois horaires et fais partir le train à la bonne minute.',
+      'Le train a du retard ! Annonce-le aux voyageurs comme dans une vraie gare.',
+      'Rattrape le retard : trouve où aller plus vite sans dérailler.',
+    ],
   ],
   express: [
     [
       'Plus vite, plus doux',
       'Fais rouler le train vite dans les lignes droites et doucement dans les virages.',
+      'Maintenant, roule tout doucement, comme un escargot.',
+      'Le train est fatigué. Arrête-le et dis-lui bravo.',
     ],
-    ['Le grand voyage', 'Chaque tour est un pays. Invente ce que voient les voyageurs.'],
-    ['Livraison express', 'Déplace trois gravats de la grue à la gare en cinq tours.'],
+    [
+      'Le grand voyage',
+      'Chaque tour est un pays. Invente ce que voient les voyageurs.',
+      'Dans un pays, tout le monde parle une drôle de langue. Dis bonjour aux gens !',
+      'Retour à la maison. Raconte ton pays préféré.',
+    ],
+    [
+      'Livraison express',
+      'Déplace trois gravats de la grue à la gare en cinq tours.',
+      'Le client a changé d’avis : ramène un gravat à la grue.',
+      'Refais la livraison en quatre tours. Trouve ce qui fait gagner du temps.',
+    ],
   ],
   voie: [
-    ['Dodo le wagon', 'Gare un wagon sur la petite voie et souhaite-lui bonne nuit.'],
-    ['Laisse passer', 'Le train lent se range sur la petite voie pour laisser passer le rapide.'],
-    ['Casse-tête de cheminot', 'Remets les wagons dans l’ordre en utilisant seulement la petite voie.'],
+    [
+      'Dodo le wagon',
+      'Gare un wagon sur la petite voie et souhaite-lui bonne nuit.',
+      'Chut, il dort. Fais un tour sans bruit.',
+      'C’est le matin ! Réveille le wagon et emmène-le en promenade.',
+    ],
+    [
+      'Laisse passer',
+      'Le train lent se range sur la petite voie pour laisser passer le rapide.',
+      'Le rapide est passé. Le train lent peut repartir.',
+      'Échangez les rôles : cette fois, c’est le rapide qui attend.',
+    ],
+    [
+      'Casse-tête de cheminot',
+      'Remets les wagons dans l’ordre en utilisant seulement la petite voie.',
+      'Un wagon de plus arrive. Trouve où le glisser.',
+      'Mélange les wagons et donne le casse-tête à quelqu’un d’autre.',
+    ],
   ],
   huit: [
-    ['Le bon wagon', 'Pose un cube sur le train. Arrive-t-il au bout du tour sans tomber ?'],
-    ['Feu rouge au croisement', 'Un joueur est le feu. Le train ne passe que quand il dit « vert ».'],
-    ['Deux trains, zéro choc', 'Lancez deux trains en même temps et réglez leur allure au croisement.'],
+    [
+      'Le bon wagon',
+      'Pose un cube sur le train. Arrive-t-il au bout du tour sans tomber ?',
+      'Ajoute un deuxième cube. On roule encore plus doucement !',
+      'Le train est arrivé. Décharge les cubes et fais une tour.',
+    ],
+    [
+      'Feu rouge au croisement',
+      'Un joueur est le feu. Le train ne passe que quand il dit « vert ».',
+      'Le feu est en panne ! Le conducteur regarde des deux côtés avant de passer.',
+      'Échangez : le conducteur devient le feu.',
+    ],
+    [
+      'Deux trains, zéro choc',
+      'Lancez deux trains en même temps et réglez leur allure au croisement.',
+      'Un train part à l’envers. Où faut-il ralentir maintenant ?',
+      'Réussissez cinq tours de suite sans vous arrêter.',
+    ],
   ],
   pont: [
-    ['Coucou sous le pont', 'Fais passer une petite voiture sous le pont quand le train roule dessus.'],
-    ['Alerte à la rivière', "Une figurine est tombée à l'eau. Le train doit la ramener à l'arbre."],
-    ['Pont limité', 'Combien de cubes le train peut-il porter en haut de la rampe ?'],
+    [
+      'Coucou sous le pont',
+      'Fais passer une petite voiture sous le pont quand le train roule dessus.',
+      'À toi de passer sous le pont avec ta main. Coucou !',
+      'Le train descend la rampe. Dis « youpi ! » avec lui.',
+    ],
+    [
+      'Alerte à la rivière',
+      'Une figurine est tombée à l’eau. Le train doit la ramener à l’arbre.',
+      'La figurine a froid. Apporte-lui une couverture en train.',
+      'Elle va mieux. Emmène-la tout en haut pour voir la rivière.',
+    ],
+    [
+      'Pont limité',
+      'Combien de cubes le train peut-il porter en haut de la rampe ?',
+      'Essaie avec les cubes devant, puis derrière. Qu’est-ce qui change ?',
+      'Écris le panneau du pont : « pas plus de … cubes ».',
+    ],
   ],
   gare: [
-    ['Tout le monde descend', "Arrête le train devant la gare et dis le nom de l'arrêt."],
-    ['La voie de garage', 'Gare un wagon sur la voie du bas, puis reviens le chercher.'],
-    ['Le chef de gare', "Un joueur annonce la voie, l'autre change l'aiguillage à temps."],
+    [
+      'Tout le monde descend',
+      'Arrête le train devant la gare et dis le nom de l’arrêt.',
+      'De nouveaux voyageurs montent. Compte-les avec ton doigt.',
+      'Le chef siffle : tuuut ! Le train repart.',
+    ],
+    [
+      'La voie de garage',
+      'Gare un wagon sur la voie du bas, puis reviens le chercher.',
+      'Le wagon est content. Accroche-le et emmène-le à la gare.',
+      'Cette fois, gare la locomotive et laisse le wagon devant la gare.',
+    ],
+    [
+      'Le chef de gare',
+      'Un joueur annonce la voie, l’autre change l’aiguillage à temps.',
+      'Le chef parle avec des gestes. Plus un mot !',
+      'Trois bonnes voies de suite et le conducteur devient chef.',
+    ],
   ],
   fleur: [
-    ['Compte les pétales', "Compte chaque pétale à voix haute quand le train l'a dépassé."],
-    ['Le train du marché', 'Pose un aliment de dînette dans chaque pétale. Le train ramasse tout.'],
-    ['À reculons', 'Fais le tour complet en marche arrière, sans dérailler.'],
+    [
+      'Compte les pétales',
+      'Compte chaque pétale à voix haute quand le train l’a dépassé.',
+      'Une abeille se pose ! Fais « bzzz » pendant tout un tour.',
+      'La fleur s’endort. Arrête le train au bord d’un pétale.',
+    ],
+    [
+      'Le train du marché',
+      'Pose un aliment de dînette dans chaque pétale. Le train ramasse tout.',
+      'Un client a faim. Demande-lui ce qu’il veut et livre-le.',
+      'Le marché ferme. Prépare un repas avec ce qui reste.',
+    ],
+    [
+      'À reculons',
+      'Fais le tour complet en marche arrière, sans dérailler.',
+      'Recommence avec un cube sur le dernier wagon.',
+      'Trouve le pétale le plus difficile et explique pourquoi.',
+    ],
   ],
   tour: [
-    ['Il est où ?', 'Le train entre dans le tunnel. Crie son nom quand il ressort.'],
-    ['Passager secret', "Cache une figurine dans le tunnel. L'autre devine qui c'est."],
-    ['Contre la montre', 'Trois tours en comptant à voix haute. Peux-tu battre ton score ?'],
+    [
+      'Il est où ?',
+      'Le train entre dans le tunnel. Crie son nom quand il ressort.',
+      'Le train se cache dans le tunnel. Compte : un, deux, trois !',
+      'Il sort ! Fais-lui un câlin.',
+    ],
+    [
+      'Passager secret',
+      'Cache une figurine dans le tunnel. L’autre devine qui c’est.',
+      'Trop facile ? Donne trois indices, un par tour.',
+      'Le passager se montre. Fais-lui faire un tour d’honneur.',
+    ],
+    [
+      'Contre la montre',
+      'Trois tours en comptant à voix haute. Peux-tu battre ton score ?',
+      'Fais deviner ton temps à quelqu’un avant de repartir.',
+      'Fais trois tours très lents. Combien de secondes en plus ?',
+    ],
   ],
 };
 // `estime` précise ce que la marque ne détaille pas. Les genres d'aiguillages viennent souvent par paire départ + arrivée.

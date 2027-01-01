@@ -9,6 +9,7 @@ import { decorer, LAC, RIVIERE } from './decor.ts';
 import { saisonDu, TEINTES, vent, type Saison } from './saisons.ts';
 import { avancer, nezANez, placer, position, quiTient, type Convoi, type Roulant } from './trafic.ts';
 import { arbre, meteo, peupler, sol, type Vol } from './vie.ts';
+import { aire, conduire, decouper, projeter, ruban, volume, type Oeil, type Vitre } from './cabine.ts';
 
 // Volume à peindre. `plein` : jamais transparent (rails et trains). `nu` : sans neige. `vit` : décor vivant.
 export interface Objet extends Volume {
@@ -42,7 +43,7 @@ export interface Ordre {
 }
 export type Ordres = Record<string, Ordre>;
 export type EnPiste = Dessinable & { id: string };
-type TrainPose = Roulant & { id: string; f: string; voitures: Attelee[]; feux?: boolean };
+export type TrainPose = Roulant & { id: string; f: string; voitures: Attelee[]; feux?: boolean };
 interface Confetti {
   x: number;
   y: number;
@@ -97,12 +98,22 @@ export class Scene {
   nu = 0; // de 0 (caché) à 1 (visible)
   blanc = 0; // épaisseur de neige sur le tapis et les toits
   ailes = 0.4;
+  bord: string | null = null; // train à bord duquel on est, null vu de dehors
+  vitre: Vitre = { x: 0, y: 0, w: 390, h: 500 };
+  oeil: Oeil | null = null; // posé par cabine.ts le temps d'une image
+  conduite: { id: string; dir: number; c: Circuit; cap: number; pente: number; t0: number } | null = null;
   vole: Vol = [];
   constructor(cv: HTMLCanvasElement) {
     this.x = cv.getContext('2d')!;
     this.rm = matchMedia('(prefers-reduced-motion: reduce)');
   }
   P(p: Point, dz = 0): XYZ {
+    if (this.oeil) {
+      const q = projeter(this.oeil, p, dz);
+      this.k.s = this.oeil.f / Math.max(18, q[5]);
+      this.k.sp = Math.min(1, Math.max(0.05, (this.oeil.p[2] - (p[2] || 0) - dz) / (q[2] || 1)));
+      return q as Point as XYZ;
+    }
     const X = p[0] - this.cam.cx,
       Y = p[1] - this.cam.cy,
       c = this.k;
@@ -114,8 +125,45 @@ export class Scene {
       b,
     ];
   }
+  // Sens du regard, pour le tri des volumes : une direction au sol, ou la place de l'œil à bord du train.
+  get regard(): Point {
+    return this.oeil ? this.oeil.p : [-this.k.sy, -this.k.cy];
+  }
+  // Contour de points déjà projetés. `suite` : ajouté au contour en cours.
+  tracer(q: Point[], suite = false) {
+    const x = this.x;
+    if (!suite) x.beginPath();
+    (this.oeil ? decouper(this.oeil, q) : q).forEach((p, i) =>
+      i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]),
+    );
+  }
+  // Négatif quand la face est tournée vers nous.
+  aire(q: Point[]) {
+    if (this.oeil) return aire(q);
+    let a = 0;
+    q.forEach((p, i) => {
+      const o = q[(i + 1) % q.length];
+      a += p[0] * o[1] - o[0] * p[1];
+    });
+    return a;
+  }
+  // Trait de largeur `l` mm posé à plat, de la couleur strokeStyle.
+  trait(pts: Point[], l: number, tirets?: XY) {
+    const x = this.x,
+      s = this.k.s;
+    if (this.oeil) {
+      x.fillStyle = x.strokeStyle;
+      return ruban(this, pts, l, tirets);
+    }
+    x.lineWidth = l * s;
+    if (tirets) x.setLineDash(tirets.map((t) => t * s));
+    this.poly(pts, 0);
+    x.stroke();
+    if (tirets) x.setLineDash([]);
+  }
   poly(pts: Point[], dz?: number) {
     const x = this.x;
+    if (this.oeil) return this.tracer(pts.map((p) => this.P(p, dz)));
     x.beginPath();
     pts.forEach((p, i) => {
       const q = this.P(p, dz);
@@ -124,6 +172,7 @@ export class Scene {
   }
   // Solide convexe : seules les faces tournées vers nous sont peintes, puis le dessus.
   ext(pts: Point[], h0: number, h1: number, side: string, top: string, up = pts) {
+    if (this.oeil) return volume(this, pts, h0, h1, side, top, up);
     const x = this.x,
       n = pts.length,
       dark = mix(side, INK, 0.32);
@@ -227,16 +276,9 @@ export class Scene {
     this.commander(this.ordres);
     this.smoke = [];
   }
-  piece(p: RailPose, dz: number, al: number, hot: number, now: number) {
-    const x = this.x,
-      s = this.k.s;
-    x.globalAlpha = al;
-    const zt = Math.max(...p.lines[0].map((q) => q[2])),
-      ramp = !p.hi && zt > 0,
-      tk = 14,
-      n = Math.max(2, Math.ceil(((ramp ? zt + tk : tk) * this.k.cp * s) / 1.1));
-    const pl = p.t === 'P' || p.t === 'GA',
-      cS = pl ? '#2E2838' : '#B57A3D';
+  // Quai de la gare ou socle d'un rail de chantier, sous les rails.
+  socle(p: RailPose, dz: number) {
+    const x = this.x;
     if (p.t === 'GA') {
       const l = p.lines[0],
         h = Math.atan2(l[1][1] - l[0][1], l[1][0] - l[0][0]),
@@ -300,6 +342,35 @@ export class Scene {
         p.k === 1 ? '#8B8399' : '#746C84',
       );
     }
+  }
+  // Plancher entre les rails d'un passage à niveau.
+  plancher(p: RailPose, dz: number) {
+    const x = this.x;
+    if (p.t.startsWith('PN')) {
+      const [a, b] = p.lines[0],
+        m = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2,
+        at = (k: number, o: number) => {
+          const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+            ux = (b[0] - a[0]) / d,
+            uy = (b[1] - a[1]) / d;
+          return [a[0] + ux * k - uy * o, a[1] + uy * k + ux * o, 0];
+        };
+      x.fillStyle = '#4A4458';
+      this.poly([at(m - 33, 21), at(m + 33, 21), at(m + 33, -21), at(m - 33, -21)], dz + 14);
+      x.fill();
+    }
+  }
+  piece(p: RailPose, dz: number, al: number, hot: number, now: number) {
+    const x = this.x,
+      s = this.k.s;
+    x.globalAlpha = al;
+    const zt = Math.max(...p.lines[0].map((q) => q[2])),
+      ramp = !p.hi && zt > 0,
+      tk = 14,
+      n = Math.max(2, Math.ceil(((ramp ? zt + tk : tk) * this.k.cp * s) / 1.1));
+    const pl = p.t === 'P' || p.t === 'GA',
+      cS = pl ? '#2E2838' : '#B57A3D';
+    this.socle(p, dz);
     x.fillStyle = cS;
     for (let i = 0; i < n; i++)
       p.out.forEach((o) => {
@@ -319,19 +390,7 @@ export class Scene {
       this.poly(o, dz + tk);
       x.fill();
     });
-    if (p.t.startsWith('PN')) {
-      const [a, b] = p.lines[0],
-        m = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2,
-        at = (k: number, o: number) => {
-          const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
-            ux = (b[0] - a[0]) / d,
-            uy = (b[1] - a[1]) / d;
-          return [a[0] + ux * k - uy * o, a[1] + uy * k + ux * o, 0];
-        };
-      x.fillStyle = '#4A4458';
-      this.poly([at(m - 33, 21), at(m + 33, 21), at(m + 33, -21), at(m - 33, -21)], dz + tk);
-      x.fill();
-    }
+    this.plancher(p, dz);
     x.strokeStyle = cS;
     x.lineWidth = 5.5 * s;
     p.gr.forEach((g) => {
@@ -452,7 +511,8 @@ export class Scene {
         for (const u of [0, -0.5, 0.5, -0.25, 0.25]) {
           const q = W(u * v.l, 0, 0),
             zr = o.rail!(q);
-          if (zr != null) return q[2] > zr - 20 ? 1 : -1;
+          // Vu d'en dessous, c'est le rail qui cache la voiture.
+          if (zr != null) return q[2] > zr - 20 === !(this.oeil && this.oeil.p[2] < zr) ? 1 : -1;
         }
         return 0;
       },
@@ -462,8 +522,7 @@ export class Scene {
         x.lineWidth = 0.6;
         facettes(v, W, (q) => this.P(q)).forEach((q) => {
           x.fillStyle = x.strokeStyle = q.c;
-          x.beginPath();
-          q.s.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+          this.tracer(q.s);
           x.closePath();
           x.fill();
           x.stroke();
@@ -715,6 +774,9 @@ export class Scene {
   }
   // Voûte découpée en douze voussoirs, pour que le train passe entre eux : visible à l'entrée, caché à l'intérieur.
   tunnel(W: Repere, out: Objet[]) {
+    // Vu de la cabine, l'intérieur s'éclaire quand on allume les phares.
+    const clair = this.trains.find((t) => t.id === this.bord)?.feux,
+      voute = (i: number) => (clair ? ['#A98458', '#94714A'] : ['#43295A', '#38204D'])[i % 2];
     const n = 12,
       L = 82,
       pr = (k: number, hh: number, i: number): XY => {
@@ -724,16 +786,10 @@ export class Scene {
       face = (pts: Point[], c: string) => {
         const x = this.x,
           q = pts.map(([u, v, z]) => this.P([...W(u, v), z]));
-        let ar = 0;
-        q.forEach((p, i) => {
-          const o = q[(i + 1) % q.length];
-          ar += p[0] * o[1] - o[0] * p[1];
-        });
-        if (ar >= 0) return;
+        if (this.aire(q) >= 0) return;
         x.fillStyle = x.strokeStyle = c;
         x.lineWidth = 0.8;
-        x.beginPath();
-        q.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+        this.tracer(q);
         x.closePath();
         x.fill();
         x.stroke();
@@ -762,7 +818,7 @@ export class Scene {
         z0: Math.min(...zs),
         z1: Math.max(...zs),
         f: () => {
-          long(c, d, INK);
+          long(c, d, this.oeil ? voute(i) : INK);
           face(
             coupe.map((q) => [L, ...q]),
             '#0F7A48',
@@ -775,6 +831,47 @@ export class Scene {
           long(a, b, this.toits && i > 2 && i < 9 ? mix(vert, '#ffffff', this.toits) : vert);
         },
       });
+    }
+  }
+  // Piles des ponts. `pose(k)` : la pile k est-elle déjà en place ?
+  soutiens(out: Objet[], pose: (k: number) => boolean = () => true) {
+    this.c.piles.forEach(([X, Y, h], k) => {
+      if (!pose(k)) return;
+      const C = Math.cos(h),
+        S = Math.sin(h);
+      const pts = [
+        [-11, -20],
+        [11, -20],
+        [11, 20],
+        [-11, 20],
+      ].map(([u, v]) => [X + u * C - v * S, Y + u * S + v * C]);
+      out.push({ pts, z0: 0, z1: 72, f: () => this.ext(pts, 0, 72, RED, RED) });
+    });
+  }
+  // Un train est-il tout près de ce passage à niveau ?
+  approche(p: RailPose) {
+    const [X, Y] = p.lines[0][0];
+    return this.trains.some((t) =>
+      [-120, -40, t.long / 2, t.long, t.long + 60].some((o) => {
+        const q = this.at(t.d - o);
+        return Math.hypot(q[0] - X, q[1] - Y) < 170;
+      }),
+    );
+  }
+  // Ce point est-il sous un tunnel ?
+  couvert(p: Point, r = 84) {
+    return this.c.acc.some((a) => {
+      if (a.t !== 'TU' && a.t !== 'GG') return false;
+      const q = repere(a.sur)(0, 0);
+      return Math.hypot(p[0] - q[0], p[1] - q[1]) < r;
+    });
+  }
+  circuler(dt: number) {
+    avancer(this.c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
+    const nez = nezANez(this.trains);
+    if (nez !== this.nez) {
+      this.nez = nez;
+      this.onnez && this.onnez(nez);
     }
   }
   frame(now: number, dt: number) {
@@ -834,6 +931,12 @@ export class Scene {
     tend('nu', this.vie && step == null ? 1 : 0);
     tend('blanc', this.saison === 'hiver' && this.vie && step == null ? 1 : 0);
     this.ailes += fige ? 0 : dt * (0.7 + v * 3.5);
+    const built = step == null && !this.out && age > 700 + c.pieces.length * 48;
+    if (this.bord != null && built) {
+      this.circuler(dt);
+      return conduire(this, now, dt);
+    }
+    this.conduite = null;
     const neige = (k: string) => (this.blanc > 0.01 ? mix(k, '#ffffff', this.blanc * 0.82) : k);
     x.globalAlpha = ga;
     const rug = circ(c.cx, c.cy, rs, 64);
@@ -950,20 +1053,8 @@ export class Scene {
       if (!haut(c.pieces[i]) && st[i] && st[i][1] > 0)
         this.piece(c.pieces[i], Math.max(0, st[i][0]), st[i][1], st[i][2], now);
     });
-    const items: Objet[] = [],
-      built = step == null && !this.out && age > 700 + c.pieces.length * 48;
-    c.piles.forEach(([X, Y, h], k) => {
-      if (!c.pieces.some((p, i) => p.piles.includes(k) && (st[i]?.[0] ?? 30) < 30)) return;
-      const C = Math.cos(h),
-        S = Math.sin(h);
-      const pts = [
-        [-11, -20],
-        [11, -20],
-        [11, 20],
-        [-11, 20],
-      ].map(([u, v]) => [X + u * C - v * S, Y + u * S + v * C]);
-      items.push({ pts, z0: 0, z1: 72, f: () => this.ext(pts, 0, 72, RED, RED) });
-    });
+    const items: Objet[] = [];
+    this.soutiens(items, (k) => c.pieces.some((p, i) => p.piles.includes(k) && (st[i]?.[0] ?? 30) < 30));
     c.pieces.forEach((p, i) => {
       const pose = st[i];
       if (!haut(p) || !pose || pose[1] <= 0) return;
@@ -999,32 +1090,13 @@ export class Scene {
       d.arbres.forEach((q, i) => items.push(arbre(this, q, i, temps, v)));
       c.pieces.forEach((p, i) => {
         if (['P', 'PN', 'PN1', 'GA', 'BU', 'VI', 'PL'].includes(p.t) && st[i] && st[i][1] === 1 && !this.out)
-          this.props(
-            p,
-            items,
-            p.t.startsWith('PN') &&
-              built &&
-              this.trains.some((t) =>
-                [-120, -40, t.long / 2, t.long, t.long + 60].some((o) => {
-                  const q = this.at(t.d - o);
-                  return Math.hypot(q[0] - p.lines[0][0][0], q[1] - p.lines[0][0][1]) < 170;
-                }),
-              ),
-          );
+          this.props(p, items, p.t.startsWith('PN') && built && this.approche(p));
       });
       (c.towers || []).forEach((q) => items.push(this.tower(q)));
       if (!this.out) c.acc.forEach((a) => (step == null || a.st <= step) && this.accessoire(a, items));
     }
-    if (built) {
-      avancer(c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
-      const nez = nezANez(this.trains);
-      if (nez !== this.nez) {
-        this.nez = nez;
-        this.onnez && this.onnez(nez);
-      }
-    } else this.trains.forEach((t) => (t.v = 0));
-    const tunnels = c.acc.filter((a) => a.t === 'TU' || a.t === 'GG').map((a) => repere(a.sur)(0, 0)),
-      couvert = (p: Point) => tunnels.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 84);
+    if (built) this.circuler(dt);
+    else this.trains.forEach((t) => (t.v = 0));
     const cars: Caisse[] = [],
       fumee: [TrainPose, Caisse][] = [];
     if (built)
@@ -1065,7 +1137,7 @@ export class Scene {
         x.globalAlpha = 1;
       });
     // Direction de l'œil au sol : opposée à la profondeur.
-    ranger(items, (q) => this.P(q), [-K.sy, -K.cy]).forEach((q) => {
+    ranger(items, (q) => this.P(q), this.regard).forEach((q) => {
       if (!q.plein) x.globalAlpha = q.vit ? vit : deco;
       // La neige se pose sur les bâtiments et les accessoires, pas sur les rails ni sur les trains.
       this.toits = q.plein || q.nu ? 0 : this.blanc * 0.88;
@@ -1080,7 +1152,7 @@ export class Scene {
         fumee.forEach(([t, q]) => {
           if (t.v < 25 && !(this.puff > 0 && t.id === this.siffle)) return;
           const p = q.cheminee();
-          if (couvert(p)) return;
+          if (this.couvert(p)) return;
           const r = t.f === 'vapeur' || (this.puff > 0 && t.id === this.siffle) ? 8 : 4;
           this.smoke.push([p[0] + Math.random() * 6, p[1], p[2], r + Math.random() * 5, 0]);
         });

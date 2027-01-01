@@ -64,6 +64,21 @@ for (const screen of ['splash', 'home', 'detail', 'build', 'play', 'bac', 'train
       propre(html);
       if (screen !== 'splash') assert.match(html, new RegExp(`data-ecran="${screen}"`));
     });
+for (const trains of [TRAINS, []])
+  test(`la cabine s’affiche ${trains.length ? 'pour le train choisi' : 'sans aucun train dans la collection'}`, () => {
+    const html = rendre({
+      screen: 'play',
+      cabine: true,
+      pret: true,
+      trains,
+      piste: trains.slice(0, 2).map((t) => t.id),
+      pilote: trains[1]?.id ?? null,
+    });
+    propre(html);
+    const cabine = html.slice(html.indexOf('data-ecran="cabine"'));
+    assert.match(cabine, /Descendre/);
+    assert.ok(cabine.includes(trains[1]?.n ?? 'Locomotive'));
+  });
 test('la fiche de chaque circuit porte son nom et ses missions', () => {
   CIRCUITS.forEach((c, i) => {
     const html = rendre({ screen: 'detail', i, tab: 'm', pret: true });
