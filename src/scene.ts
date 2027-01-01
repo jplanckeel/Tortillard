@@ -58,6 +58,7 @@ type Pave = [u0: number, u1: number, v0: number, v1: number, h0: number, h1: num
 export class Scene {
   x: CanvasRenderingContext2D;
   rm: MediaQueryList;
+  pause = false; // demandée par le bouton pause
   W = 390;
   H = 844;
   cam: Camera = { pitch: 40, yaw: NaN, s: 0.3, cx: 0, cy: 0, x: 195, y: 420 };
@@ -215,10 +216,10 @@ export class Scene {
     this.out = 0;
     this.atteler();
     this.smoke = [];
-    if (inst || this.rm.matches) this.t0 -= 9999;
+    if (inst || this.fige) this.t0 -= 9999;
   }
   change(c: Circuit) {
-    if (this.rm.matches || !this.c) return this.load(c, true);
+    if (this.fige || !this.c) return this.load(c, true);
     this.next = c;
     this.out = performance.now();
   }
@@ -865,8 +866,12 @@ export class Scene {
       return Math.hypot(p[0] - q[0], p[1] - q[1]) < r;
     });
   }
+  // Décor et trains immobiles : l'appareil demande moins de mouvement, ou la famille a mis en pause.
+  get fige() {
+    return this.rm.matches || this.pause;
+  }
   circuler(dt: number) {
-    avancer(this.c, this.trains, (this.rm.matches && !this.user ? 0 : this.speed) * 190, dt);
+    avancer(this.c, this.trains, (this.fige && !this.user ? 0 : this.speed) * 190, dt);
     const nez = nezANez(this.trains);
     if (nez !== this.nez) {
       this.nez = nez;
@@ -884,7 +889,7 @@ export class Scene {
       this.drag = 0;
       this.onload && this.onload();
     }
-    const e = this.rm.matches ? 1 : 1 - Math.exp(-dt * 5.5);
+    const e = this.fige ? 1 : 1 - Math.exp(-dt * 5.5);
     const suivi = this.trains[(this.fol || 1) - 1] || this.trains[0];
     if (this.fol && suivi) {
       const loc = this.at(suivi.d - suivi.long / 2);
@@ -894,7 +899,7 @@ export class Scene {
     (['yaw', 'pitch', 's', 'cx', 'cy', 'x', 'y'] as const).forEach((k) => {
       const g =
         k === 'yaw'
-          ? t.yaw + this.orbit + (this.sway && !this.rm.matches ? Math.sin(now / 2600) * 5 : 0)
+          ? t.yaw + this.orbit + (this.sway && !this.fige ? Math.sin(now / 2600) * 5 : 0)
           : k === 'pitch'
             ? Math.max(18, Math.min(90, t.pitch + this.tilt))
             : t[k];
@@ -921,7 +926,7 @@ export class Scene {
       (c.rad + 62) *
       (this.out ? 1 - oa * 0.25 : 0.75 + 0.25 * Math.min(1, 1 - Math.pow(1 - Math.min(1, age / 450), 3)));
     const temps = now / 1000,
-      fige = this.rm.matches,
+      fige = this.fige,
       v = fige ? 0 : vent(temps),
       d = decorer(c),
       eau = TEINTES[this.saison].eau,
@@ -985,7 +990,7 @@ export class Scene {
         [350, 215],
         [400, 180],
       ].forEach(([a, b]) => {
-        const o = this.rm.matches ? 0 : Math.sin(now / 700 + a) * 8;
+        const o = this.fige ? 0 : Math.sin(now / 700 + a) * 8;
         this.poly(
           [
             [a + o, b],
@@ -1010,7 +1015,7 @@ export class Scene {
         if (p.st > step) return null;
         if (p.st < step) return [0, 1, 0];
         const a = Math.min(1, Math.max(0, (now - this.ts - (i % 6) * 80) / 420));
-        return this.rm.matches ? [0, 1, 1] : [200 * Math.pow(1 - a, 3), Math.min(1, a * 3), 1];
+        return this.fige ? [0, 1, 1] : [200 * Math.pow(1 - a, 3), Math.min(1, a * 3), 1];
       }
       if (this.out) return [oa * oa * 260, 1 - oa, 0];
       const a = Math.min(1, Math.max(0, (age - 120 - i * 48) / 460)),
@@ -1144,7 +1149,7 @@ export class Scene {
       this.toits = 0;
       x.globalAlpha = 1;
     });
-    if (built && !this.rm.matches) {
+    if (built && !this.fige) {
       this.sm = (this.sm || 0) + dt;
       if (this.sm > 0.17 || this.puff > 0) {
         this.sm = 0;
@@ -1199,7 +1204,7 @@ export class Scene {
     });
   }
   party() {
-    if (this.rm.matches) return;
+    if (this.fige) return;
     this.conf = Array.from({ length: this.W > 740 ? 180 : 90 }, (_, i) => ({
       x: this.to.x,
       y: this.H * 0.56,

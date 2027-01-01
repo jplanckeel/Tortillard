@@ -189,6 +189,7 @@ export default class App extends Component<object, Etat> {
   override componentDidMount() {
     this.sc = new Scene(this.el);
     this.sc.onnez = (nez) => this.setState({ nez });
+    this.sc.pause = this.state.calme;
     this.sc.garage = this.enPiste();
     this.sc.load(this.liste()[this.state.i]);
     this.sc.onload = () => this.aim();
@@ -232,6 +233,8 @@ export default class App extends Component<object, Etat> {
       this.last = now;
       if (atelier || galerie || print || accueil || invente || partage || casse || souvenir || fiche) return;
       if (s === 'bac' || s === 'trains' || s === 'album' || s === 'splash') return;
+      // Scène figée : inutile de redessiner la même image.
+      if (this.sc.fige && s !== 'play' && now > this.until) return;
       this.sc.frame(now, dt);
     };
     this.raf = requestAnimationFrame(tick);
@@ -252,10 +255,11 @@ export default class App extends Component<object, Etat> {
   }
   override componentDidUpdate(_: object, a: Etat) {
     const b = this.state;
+    if (this.sc.fige) this.wake();
     if (
-      (['pret', 'age', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'] as const).some(
-        (k) => a[k] !== b[k],
-      )
+      (
+        ['pret', 'calme', 'age', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'] as const
+      ).some((k) => a[k] !== b[k])
     ) {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
@@ -352,7 +356,7 @@ export default class App extends Component<object, Etat> {
     if (hs && hk && hs.scrollWidth > hs.clientWidth)
       hs.scrollTo({
         left: hk.offsetLeft - hs.clientWidth / 2 + 86,
-        behavior: this.sc.rm.matches ? 'auto' : 'smooth',
+        behavior: this.sc.fige ? 'auto' : 'smooth',
       });
     if (s.screen === 'build') {
       sc.step = s.step;
@@ -581,7 +585,7 @@ export default class App extends Component<object, Etat> {
     this.sc.change(this.liste()[i]);
     this.wake();
     this.setState((s) => ({ i, n: s.n + 1 }));
-    if (this.sc.rm.matches) setTimeout(() => this.aim(), 0);
+    if (this.sc.fige) setTimeout(() => this.aim(), 0);
   }
   stock(s: Pick<Etat, 'sets' | 'occ' | 'extra'> = this.state) {
     const o: Quantites = {};
@@ -630,11 +634,14 @@ export default class App extends Component<object, Etat> {
   }
   rouler(panneau: Etat['panneau']) {
     this.sc.t0 = -1e5;
+    // Demander à faire rouler les trains l'emporte sur la pause, qui reste pour le décor.
+    if (this.sc.pause) this.sc.user = 1;
     this.go({ screen: 'play', speed: 45, fol: 0, panneau, etape: 0 });
   }
   // En quittant le jeu, tous les trains repartent en marche avant.
   ranger() {
     arreterMusique();
+    this.sc.user = 0;
     const ordres = Object.fromEntries(
       Object.entries(this.state.ordres).map(([k, q]) => [k, { ...q, sens: 1 }]),
     );
@@ -1052,6 +1059,15 @@ export default class App extends Component<object, Etat> {
         texte: s.plein ? trad`Cet appareil n’a plus de place pour garder ce circuit.` : okText,
         coffrets: vide && (() => this.setState({ accueil: { ...s.sets } })),
         garder: c.id === RECU && (() => this.garder()),
+      },
+      pause: {
+        on: s.calme,
+        changer: () => {
+          this.sc.pause = !s.calme;
+          this.sc.user = 0;
+          this.wake();
+          this.setState({ calme: !s.calme });
+        },
       },
       saison: {
         id: s.saison,

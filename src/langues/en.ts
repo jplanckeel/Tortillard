@@ -446,6 +446,8 @@ export default {
   'Faire rouler': 'Run it',
   'Modifier : {0}': 'Edit: {0}',
   'Ajouter un train ou un véhicule': 'Add a train or a vehicle',
+  'Mettre les animations en pause': 'Pause animations',
+  'Relancer les animations': 'Resume animations',
   'Saison : {0}. Changer de saison': 'Season: {0}. Change season',
   Inventer: 'Invent',
   'Circuit précédent': 'Previous track',

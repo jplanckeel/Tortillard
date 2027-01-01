@@ -304,7 +304,7 @@ function regarder(S: Scene, t: TrainPose, dt: number, now: number): Oeil {
     S.tilt *= Math.exp(-dt * 2.5);
   }
   // Petite secousse au passage de chaque joint, plus nette quand on roule vite.
-  const secousse = S.rm.matches ? 0 : Math.sin(nez / 17) * Math.min(0.5, t.v / 600);
+  const secousse = S.fige ? 0 : Math.sin(nez / 17) * Math.min(0.5, t.v / 600);
   return {
     p: [a[0], a[1], a[2] + TAB + HAUTEUR + secousse],
     cap: c.cap - S.orbit * (Math.PI / 180),
@@ -322,7 +322,7 @@ export function conduire(S: Scene, now: number, dt: number) {
     v = S.vitre;
   if (!moi) return;
   const o = (S.oeil = regarder(S, moi, dt, now)),
-    fige = S.rm.matches,
+    fige = S.fige,
     temps = fige ? 0 : now / 1000,
     souffle = fige ? 0 : vent(temps),
     d = decorer(c),

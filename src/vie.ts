@@ -88,7 +88,7 @@ export function sol(S: Scene, d: Decor, now: number) {
     K = S.k,
     T = TEINTES[S.saison],
     gel = S.saison === 'hiver',
-    t = S.rm.matches ? 0 : now / 1000;
+    t = S.fige ? 0 : now / 1000;
   d.routes.forEach((r) => {
     const [a, b] = [S.P(r.W(-r.L / 2, 0)), S.P(r.W(r.L / 2, 0))];
     const bande = (l: number, c: string) => {
@@ -498,7 +498,7 @@ const HABITS = [RED, BLUE, YEL, '#4CCB83', PINK, '#FF8A2B', CIEL],
   PEAUX = ['#F6CFA0', '#C98F52', '#8A5428', '#FFE0BD'];
 function bonhomme(S: Scene, b: Bonhomme, t: number, train: Passage): Objet {
   const joie = train(b.x, b.y),
-    calme = S.rm.matches ? 0 : 1,
+    calme = S.fige ? 0 : 1,
     // Petite promenade, avec une pause à chaque bout. Le train qui passe arrête tout : on saute et on salue.
     va = Math.max(-1, Math.min(1, Math.sin(t * 0.45 + b.ph) * 1.7)) * b.r * calme,
     bouge = !joie && Math.abs(Math.cos(t * 0.45 + b.ph)) > 0.8 ? 1 : 0,
@@ -582,7 +582,7 @@ export function arbre(S: Scene, [X, Y]: Point, i: number, t: number, v: number):
     gel = S.saison === 'hiver',
     sapin = gel && i % 2 === 0,
     // Balancement léger, plus fort dans la rafale, qui pousse vers la droite de l'écran.
-    b = S.rm.matches ? 0 : Math.sin(t * 1.3 + i) * 1.5 + v * (9 + Math.sin(t * 8 + i * 2) * 4);
+    b = S.fige ? 0 : Math.sin(t * 1.3 + i) * 1.5 + v * (9 + Math.sin(t * 8 + i * 2) * 4);
   return {
     nu: 1,
     pts: circ(X, Y, r * 0.8, 8),
@@ -643,7 +643,7 @@ export function arbre(S: Scene, [X, Y]: Point, i: number, t: number, v: number):
 
 // Papillons, au printemps et en été, autour des arbres.
 function papillons(S: Scene, d: Decor, items: Objet[], t: number) {
-  if (S.rm.matches || (S.saison !== 'printemps' && S.saison !== 'ete')) return;
+  if (S.fige || (S.saison !== 'printemps' && S.saison !== 'ete')) return;
   d.arbres.slice(0, 3).forEach(([X, Y], i) => {
     const a = t * 0.5 + i * 2,
       x = X + Math.cos(a) * 70 + Math.sin(a * 2.7) * 16,
@@ -691,7 +691,7 @@ export type Vol = { x: number; y: number; k: number; p: number; c: string }[] & 
 // --- Météo, en coordonnées d'écran : neige, pétales, feuilles, traits de vent ---
 
 export function meteo(S: Scene, now: number, dt: number, v: number) {
-  if (S.rm.matches) return;
+  if (S.fige) return;
   const x = S.x,
     s = S.saison,
     { W, H } = S,

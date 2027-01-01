@@ -9,7 +9,17 @@ const VITESSE = 190, // unités du logo par seconde
 const trace = (s: Point[]) => 'M' + s.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z';
 
 // `x0` et `x1` : bords gauche et droit de l'écran, dans le repère du logo.
-export default function Passage({ trains, x0, x1 }: { trains: Train[]; x0: number; x1: number }) {
+export default function Passage({
+  trains,
+  x0,
+  x1,
+  fixe,
+}: {
+  trains: Train[];
+  x0: number;
+  x1: number;
+  fixe: boolean;
+}) {
   const [{ t, n }, setPassage] = useState(() => ({ t: tirer(trains), n: 0 })),
     voitures = useMemo(() => vueDessus(t), [t]),
     [a, b] = [Math.round(x0 - MARGE), Math.round(x1 + MARGE)],
@@ -29,7 +39,9 @@ export default function Passage({ trains, x0, x1 }: { trains: Train[]; x0: numbe
           style={{
             offsetPath: `path('M${a} 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H${b}')`,
             offsetDistance: `${pose - v.recul}px`,
-            animation: `ttRide ${(long / VITESSE).toFixed(2)}s ${(v.recul / VITESSE).toFixed(2)}s linear both`,
+            animation: fixe
+              ? undefined
+              : `ttRide ${(long / VITESSE).toFixed(2)}s ${(v.recul / VITESSE).toFixed(2)}s linear both`,
           }}
           onAnimationEnd={
             i === voitures.length - 1
