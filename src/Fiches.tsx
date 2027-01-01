@@ -292,15 +292,18 @@ const Parents = ({ children }: { children: ReactNode }) => (
     <b>Pour les parents</b> {children}
   </aside>
 );
+export const Logo = () => (
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" rx="28" fill="#FF4A2B" />
+    <path d={VOIE} fill="none" stroke="#fff" strokeWidth="15" />
+    <circle cx="79" cy="73" r="7" fill="#fff" />
+    <path d={VOIE} fill="none" stroke="#FF4A2B" strokeWidth="2.5" />
+  </svg>
+);
 // Le logo et l'adresse, en bas de chaque page.
 const Signature = () => (
   <footer>
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <rect width="100" height="100" rx="28" fill="#FF4A2B" />
-      <path d={VOIE} fill="none" stroke="#fff" strokeWidth="15" />
-      <circle cx="79" cy="73" r="7" fill="#fff" />
-      <path d={VOIE} fill="none" stroke="#FF4A2B" strokeWidth="2.5" />
-    </svg>
+    <Logo />
     <span>tortillard.app</span>
   </footer>
 );

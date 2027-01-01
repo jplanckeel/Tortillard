@@ -6,6 +6,7 @@ import type { Train } from '../shared/types.ts';
 import type { Vue } from './App.tsx';
 import { nouvelId } from './memoire.ts';
 import { FORMES, WAGONS, aDesFeux, portrait, type Dessinable } from './modeles.ts';
+import { ILLISIBLE, reduire } from './photo.ts';
 import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
 
 const COULEURS: [couleur: string, nom: string][] = [
@@ -41,19 +42,6 @@ export function Portrait({ t }: { t: Dessinable }) {
       ))}
     </svg>
   );
-}
-// Réduit la photo avant de l'enregistrer : la mémoire du navigateur est petite.
-async function reduire(fichier: File) {
-  const img = await createImageBitmap(fichier),
-    k = Math.min(1, 480 / Math.max(img.width, img.height)),
-    c = document.createElement('canvas');
-  c.width = Math.round(img.width * k);
-  c.height = Math.round(img.height * k);
-  const x = c.getContext('2d')!;
-  x.fillStyle = '#fff';
-  x.fillRect(0, 0, c.width, c.height);
-  x.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.75);
 }
 function Couleurs({ titre, v, set }: { titre: string; v?: string; set: (c: string) => void }) {
   const [depart] = useState(v);
@@ -261,10 +249,11 @@ function Formulaire({
           e.target.value = '';
           if (!g) return;
           try {
-            maj({ photo: await reduire(g) });
+            // La mémoire de localStorage est petite.
+            maj({ photo: (await reduire(g, 480)).toDataURL('image/jpeg', 0.75) });
             setErr('');
           } catch {
-            setErr('Cette photo ne peut pas être lue. Essaie avec une image JPEG ou PNG.');
+            setErr(ILLISIBLE);
           }
         }}
       />
