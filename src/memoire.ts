@@ -6,6 +6,7 @@ import type { Occasion, Perso, Quantites, Rail, Train } from '../shared/types.ts
 // Ce qui est gardé sur l'appareil.
 export interface Memoire {
   pret: boolean;
+  age: number; // missions affichées : 0 pour 2-3 ans, 1 pour 4-5 ans, 2 pour 6 ans et plus
   sets: Quantites;
   extra: Quantites;
   occ: Occasion[];
@@ -21,6 +22,7 @@ type Boite = Pick<Storage, 'getItem' | 'setItem'>;
 const CLE = 'tortillard.v1';
 export const DEFAUT: Memoire = {
   pret: false, // vrai dès que la famille a répondu à « Quels coffrets as-tu ? »
+  age: 1,
   sets: {},
   extra: {},
   occ: [],
@@ -46,6 +48,7 @@ export function charger(boite: Pick<Boite, 'getItem'> | undefined = globalThis.l
     return {
       // Un bac enregistré avant l'écran d'accueil est déjà rempli.
       pret: d.pret ?? !!d.sets,
+      age: [0, 1, 2].includes(d.age!) ? d.age! : DEFAUT.age,
       sets: objet(d.sets),
       extra: objet(d.extra),
       occ: Array.isArray(d.occ) ? d.occ.filter((o) => o && NAMES[o.k] && o.q > 0) : [],
@@ -62,9 +65,12 @@ export function charger(boite: Pick<Boite, 'getItem'> | undefined = globalThis.l
 }
 // Renvoie false si l'appareil refuse d'enregistrer (mémoire pleine, navigation privée).
 export function enregistrer(etat: Memoire, boite: Pick<Boite, 'setItem'> = globalThis.localStorage) {
-  const { pret, sets, extra, occ, trains, piste, persos, brouillon } = etat;
+  const { pret, age, sets, extra, occ, trains, piste, persos, brouillon } = etat;
   try {
-    boite.setItem(CLE, JSON.stringify({ v: V, pret, sets, extra, occ, trains, piste, persos, brouillon }));
+    boite.setItem(
+      CLE,
+      JSON.stringify({ v: V, pret, age, sets, extra, occ, trains, piste, persos, brouillon }),
+    );
     return true;
   } catch {
     return false;

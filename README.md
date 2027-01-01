@@ -115,7 +115,7 @@ Les accessoires (`ACC` : tunnel, grue, gare à poser, signal, étable, caserne, 
 
 ## État actuel
 
-Ce qui marche : les 60 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions et l'impression.
+Ce qui marche : les 60 circuits et leur galerie, avec la place à prévoir, « Mon bac », les pièces d'occasion, la collection de trains, le montage pas à pas, jusqu'à trois trains qui roulent ensemble, la télécommande de chaque train (avant, arrière, arrêt, phares, klaxon, musique), les missions en trois étapes, lues à voix haute, et l'impression.
 
 « Mes trains » propose une vitrine de 26 véhicules (voitures, secours, course, camions, chantier) et cinq trains : on coche les siens et on les ajoute d'un coup. Ils roulent sur les rails comme les trains ; ceux qui ont un aimant tirent des wagons. La station essence, cochée au même endroit, apparaît au bord de la route de chaque circuit. Leurs cotes sont estimées sur photo.
 

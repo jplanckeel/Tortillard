@@ -52,6 +52,8 @@ docker compose up -d --build                                # http://127.0.0.1:8
 
 **`src/ordre.ts` : ordre de peinture.** Un plan de séparation décide, pour deux volumes qui se recouvrent, lequel passe devant. Tout nouveau volume de la scène passe par ce tri.
 
+**`src/voix.ts` et `src/Mission.tsx` : missions lues à voix haute.** Synthèse vocale du navigateur, seulement avec une voix française `localService` : les voix en ligne enverraient le texte à un autre site, ce que les mentions légales excluent. Sans voix, le bouton « Écouter » n'apparaît pas. Sur petit écran, `state.panneau` montre la mission ou la télécommande.
+
 **`src/memoire.ts` : enregistrement** dans `localStorage`, clé `tortillard.v1`. Un nouveau champ à garder se déclare dans `DEFAUT`, `charger`, `enregistrer` et la liste de clés de `componentDidUpdate`. `charger` doit accepter des données absentes ou abîmées. À la première visite, le bac et les trains sont vides : `pret` reste faux jusqu'à la réponse à « Quels coffrets as-tu ? ». Le bac (`stock()`) additionne coffrets et extensions avec leur quantité (`sets`, liste `PRODUITS`), pièces d'occasion (`occ`) et corrections manuelles (`extra`, qui peuvent être négatives).
 
 **`src/lien.ts` : partage par lien.** Un circuit de la famille est écrit dans l'adresse après `#` (`nom`, `ton`, `rails`). Le format est figé par les liens déjà envoyés : on peut l'étendre, pas changer le sens des codes de pièces. Le circuit reçu vit dans `state.recu`, identifiant `recu`, jusqu'à « Garder » ; `liste()` le place en dernier.
@@ -65,7 +67,7 @@ docker compose up -d --build                                # http://127.0.0.1:8
 - Rails particuliers posables (`TRAVERSEES` dans `geometry.ts`) : `XT` puis `xt` (double courbe, deux passages), `T` (départ et arrivée à la fois), `YB`/`YC` (branches LILLABO), `dg`/`dr` (demi-courbe). `XT` et `T` demandent souvent un adaptateur `B2` ou `C2` pour que tenons et trous se suivent. L'atelier suit les tenons et les trous (`accorder` dans `shared/atelier.ts`), signale deux bouts pareils (`pareils`) et sait glisser l'adaptateur (`adapter`). Le second passage `xt` n'est jamais enregistré dans `m` : l'atelier le retrouve seul, comme `h`.
 - `D*RO` pose un bâtiment contre un rail, `D*RO>` à droite de la voie.
 - Le code reconnaît les pièces à leur lettre : `t[0]` `L` ou `M` pour un aiguillage (plus `O1` et `P1`), `t[1] === '1'` pour la petite courbe. Choisir le code d'une nouvelle pièce en conséquence.
-- Ajouter un circuit : une ligne dans `SUITE` et trois missions (une par tranche d'âge) dans `MISSIONS_SUITE` (`shared/circuits.ts`), puis `npm test`. Sa page publique est créée au build. La boucle doit se refermer à 20 mm près ; `build` répartit l'écart sur les joints.
+- Ajouter un circuit : une ligne dans `SUITE` et trois missions (une par tranche d'âge) dans `MISSIONS_SUITE` (`shared/circuits.ts`), chacune avec un titre et trois étapes courtes, puis `npm test`. Sa page publique est créée au build. La boucle doit se refermer à 20 mm près ; `build` répartit l'écart sur les joints.
 
 ## À savoir
 

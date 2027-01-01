@@ -13,6 +13,7 @@ import { NOMS, SAISONS, saisonDu, type Saison } from './saisons.ts';
 import { Scene, type EnPiste, type Ordre, type Ordres } from './scene.ts';
 import { defile, aDesFeux, longueur, rame } from './modeles.ts';
 import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.ts';
+import { ecouterVoix, lire, peutLire, taire } from './voix.ts';
 import { Historique } from './retour.ts';
 import { MAX_TRAINS, quiTient } from './trafic.ts';
 import { RECU, adresse, circuitDemande, estPartage } from './lien.ts';
@@ -39,7 +40,11 @@ export interface Etat extends Memoire {
   step: number;
   view: '3d' | 'plan';
   tab: 'p' | 'm';
-  age: number;
+  panneau: 'mission' | 'train'; // petit écran de jeu : un seul des deux à la fois
+  etape: number; // étape de la mission ; après la dernière, la mission est réussie
+  voix: boolean; // l'appareil a une voix française
+  lecture: boolean; // on a demandé la lecture : les étapes suivantes sont lues aussi
+  parle: boolean;
   n: number;
   dice: number;
   speed: number;
@@ -87,6 +92,7 @@ export default class App extends Component<object, Etat> {
   ro!: ResizeObserver;
   histo!: Historique;
   finInst!: () => void;
+  finVoix!: () => void;
   el!: HTMLCanvasElement;
   cv: (el: HTMLCanvasElement | null) => void;
   ancre: () => void;
@@ -126,7 +132,11 @@ export default class App extends Component<object, Etat> {
       step: 0,
       view: '3d',
       tab: 'p',
-      age: 1,
+      panneau: 'train',
+      etape: 0,
+      voix: peutLire(),
+      lecture: false,
+      parle: false,
       n: 0,
       dice: 0,
       speed: 45,
@@ -163,6 +173,7 @@ export default class App extends Component<object, Etat> {
     this.sc.load(this.liste()[this.state.i]);
     this.sc.onload = () => this.aim();
     this.finInst = ecouterInstallation(() => this.setState({ inst: installable() }));
+    this.finVoix = ecouterVoix(() => this.setState({ voix: peutLire() }));
     addEventListener('hashchange', this.ancre);
     this.size();
     this.aim();
@@ -194,19 +205,23 @@ export default class App extends Component<object, Etat> {
     cancelAnimationFrame(this.raf);
     this.ro && this.ro.disconnect();
     this.finInst();
+    this.finVoix();
+    taire();
     removeEventListener('hashchange', this.ancre);
     this.histo.fin();
   }
   override componentDidUpdate(_: object, a: Etat) {
     const b = this.state;
     if (
-      (['pret', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'] as const).some(
+      (['pret', 'age', 'sets', 'extra', 'occ', 'trains', 'piste', 'persos', 'brouillon'] as const).some(
         (k) => a[k] !== b[k],
       )
     ) {
       enregistrer(b);
       if (a.trains !== b.trains || a.piste !== b.piste) this.sc.atteler(this.enPiste());
     }
+    if (b.parle && (['screen', 'i', 'age', 'tab', 'panneau', 'etape'] as const).some((k) => a[k] !== b[k]))
+      this.taire();
     this.sc.station = this.stock(b).SE > 0;
     this.histo.suivre();
     const ecran = (s: Etat) => (s.atelier ? 'atelier' : s.screen);
@@ -499,6 +514,10 @@ export default class App extends Component<object, Etat> {
       () => this.sc.commander(this.state.ordres),
     );
   }
+  rouler(panneau: Etat['panneau']) {
+    this.sc.t0 = -1e5;
+    this.go({ screen: 'play', speed: 45, fol: 0, panneau, etape: 0 });
+  }
   // En quittant le jeu, tous les trains repartent en marche avant.
   ranger() {
     arreterMusique();
@@ -507,6 +526,54 @@ export default class App extends Component<object, Etat> {
     );
     this.sc.commander(ordres);
     this.setState({ ordres, air: null });
+  }
+  taire() {
+    taire();
+    this.setState({ parle: false });
+  }
+  // Lit l'étape affichée, un peu plus lentement pour les petits.
+  dire() {
+    const { titre, texte, fini } = this.mission(),
+      point = /[!?…]$/.test(titre) ? ' ' : '. ';
+    arreterMusique();
+    const parle = lire(
+      fini ? 'Mission réussie ! ' + texte : this.state.etape ? texte : titre + point + texte,
+      this.state.age ? 0.95 : 0.85,
+      () => this.setState({ parle: false }),
+    );
+    this.setState({ parle, air: null });
+  }
+  mission() {
+    const s = this.state,
+      c = this.liste()[s.i],
+      [titre, ...etapes] = (c.missions || MISSIONS[c.id])[s.age],
+      fini = s.etape >= etapes.length;
+    return {
+      titre,
+      etape: s.etape,
+      total: etapes.length,
+      fini,
+      texte: fini ? 'Bravo ! Tu veux jouer une autre histoire ?' : etapes[s.etape],
+      parle: s.parle,
+      ecouter:
+        s.voix &&
+        (() => {
+          if (!s.parle) return this.setState({ lecture: true }, () => this.dire());
+          this.setState({ lecture: false });
+          this.taire();
+        }),
+      suivant: () => {
+        if (s.etape === etapes.length - 1) this.sc.party();
+        this.wake();
+        this.setState({ etape: s.etape + 1 }, () => this.state.lecture && this.dire());
+      },
+      ages: ['2-3 ans', '4-5 ans', '6 ans et +'].map((n, i) => ({
+        n,
+        // La mission finie, chaque âge propose une histoire à lancer, y compris la même.
+        on: !fini && i === s.age,
+        choisir: () => this.setState({ age: i, etape: 0 }, () => fini && this.state.lecture && this.dire()),
+      })),
+    };
   }
   telecommande() {
     const s = this.state,
@@ -544,6 +611,7 @@ export default class App extends Component<object, Etat> {
           arreterMusique();
           return this.setState({ air: null });
         }
+        this.taire();
         if (jouer(t.f, () => this.setState({ air: null }))) this.setState({ air: t.id });
       },
       choisir: (id: string) => {
@@ -588,7 +656,6 @@ export default class App extends Component<object, Etat> {
       S = c.steps[Math.min(s.step, c.steps.length - 1)],
       nav = ['home', 'trains', 'bac'].includes(scr),
       ti = scr === 'bac' ? 1 : scr === 'trains' ? 2 : 0,
-      M = (c.missions || MISSIONS[c.id])[s.age],
       CK = 'M5 13l4 4L19 7',
       nk = Object.keys(c.need).length,
       W = s.W,
@@ -699,7 +766,7 @@ export default class App extends Component<object, Etat> {
       tpB: s.tab === 'p' ? 4 : 0,
       tmB: s.tab === 'm' ? 4 : 0,
       tabP: () => this.setState({ tab: 'p' }),
-      tabM: () => this.setState({ tab: 'm' }),
+      tabM: () => this.setState({ tab: 'm', etape: 0 }),
       need: Object.keys(c.need).map((k, i) => {
         const q = c.need[k],
           h = st[k] || 0,
@@ -722,22 +789,19 @@ export default class App extends Component<object, Etat> {
           rail: true,
         };
       }),
-      ages: ['2-3 ans', '4-5 ans', '6 ans et +'].map((n, i) => ({
-        n,
-        on: i === s.age,
-        bg: i === s.age ? INK : '#EFE7F4',
-        fg: i === s.age ? '#fff' : INK,
-        pick: () => this.setState({ age: i }),
-      })),
+      mission: this.mission(),
       missAnim: ['ttA', 'ttB', 'ttUp'][s.age],
-      mTitle: M[0],
-      mText: M[1],
+      panneau: s.panneau,
+      voirMission: () => this.setState({ panneau: 'mission' }),
+      voirTrain: () => this.setState({ panneau: 'train' }),
       cols: cote ? 3 : s.W >= 740 ? 6 : Math.min(3, nk),
       cardH: nk > 3 && (s.W < 740 || bas) ? 91 : nk > 3 || s.W >= 740 || s.lien === c.id ? 116 : 190,
       svgH: nk > 3 && (s.W < 740 || bas) ? 32 : nk > 3 || s.W >= 740 || s.lien === c.id ? 48 : 104,
       btnBg: c.bg === YEL ? '#FF4A2B' : YEL,
       playTitle: s.fol ? 0 : 1,
       startBuild: () => this.go({ screen: 'build', step: 0 }),
+      // Circuit déjà monté : la mission se joue sans repasser par le montage.
+      jouerMission: () => this.rouler('mission'),
       buildLabel: lk.length && !vide ? 'Essayer le montage' : 'On construit',
       prog: Math.round(((s.step + 1) / c.steps.length) * 96),
       stepOf: s.step + 1 + ' sur ' + c.steps.length,
@@ -769,9 +833,8 @@ export default class App extends Component<object, Etat> {
       nextLabel: s.step < c.steps.length - 1 ? "C'est posé" : 'Le train démarre !',
       stepNext: () => {
         if (s.step < c.steps.length - 1) return this.go({ step: s.step + 1 });
-        this.sc.t0 = -1e5;
         this.sc.party();
-        this.go({ screen: 'play', speed: 45, fol: 0 });
+        this.rouler('train');
       },
       playAnim: an,
       speed: s.speed,

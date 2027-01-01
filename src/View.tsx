@@ -10,6 +10,7 @@ import Liens from './Liens.tsx';
 import Occasion from './Occasion.tsx';
 import Passage from './Passage.tsx';
 import Partage, { LienCasse } from './Partage.tsx';
+import Mission, { Ages, Ecouter } from './Mission.tsx';
 import Telecommande from './Telecommande.tsx';
 import Trains from './Trains.tsx';
 import type { Vue } from './App.tsx';
@@ -536,27 +537,7 @@ function Detail({ v }: Props) {
         {v.isM && (
           <>
             <div className="dl mi">
-              <div style={{ display: 'flex', gap: '8px' }}>
-                {v.ages.map((a, index) => (
-                  <Fragment key={index}>
-                    <button
-                      onClick={a.pick}
-                      aria-pressed={a.on}
-                      style={{
-                        flex: '1',
-                        height: '44px',
-                        borderRadius: '22px',
-                        fontSize: '15px',
-                        fontWeight: '700',
-                        backgroundColor: a.bg,
-                        color: a.fg,
-                      }}
-                    >
-                      {a.n}
-                    </button>
-                  </Fragment>
-                ))}
-              </div>
+              <Ages v={v.mission} />
               <div
                 style={{
                   flex: '1',
@@ -566,7 +547,9 @@ function Detail({ v }: Props) {
                   animation: `${v.missAnim} .45s cubic-bezier(.2,1.2,.3,1) backwards`,
                 }}
               >
-                <strong style={{ display: 'block', fontSize: '17px', fontWeight: '800' }}>{v.mTitle}</strong>
+                <strong style={{ display: 'block', fontSize: '17px', fontWeight: '800' }}>
+                  {v.mission.titre}
+                </strong>
                 <span
                   style={{
                     fontSize: '15px',
@@ -576,15 +559,16 @@ function Detail({ v }: Props) {
                     marginTop: '3px',
                   }}
                 >
-                  {v.mText}
+                  {v.mission.texte}
                 </span>
+                <Ecouter v={v.mission} />
               </div>
             </div>
           </>
         )}
         <div className="da">
-          <button className="gros" onClick={v.startBuild}>
-            {v.buildLabel}
+          <button className="gros" onClick={v.isM ? v.jouerMission : v.startBuild}>
+            {v.isM ? 'Jouer la mission' : v.buildLabel}
           </button>
           <button className="par" onClick={v.partager} aria-label="Partager ce circuit">
             <svg
@@ -809,28 +793,22 @@ function Jeu({ v }: Props) {
           Terminer
         </button>
       </div>
-      <div className="cd jeu sc" style={{ transform: v.play.t }}>
-        <div
-          className="mis"
-          style={{
-            display: 'flex',
-            gap: '12px',
-            padding: '12px 14px',
-            borderRadius: '22px',
-            backgroundColor: 'var(--rose)',
-            fontSize: '15px',
-            lineHeight: '1.3',
-          }}
-        >
-          <span>
-            <strong style={{ fontWeight: '800' }}>{v.mTitle}. </strong>
-            <span style={{ fontWeight: '500' }}>{v.mText}</span>
-          </span>
+      <div className={'cd jeu sc ' + v.panneau} style={{ transform: v.play.t }}>
+        <div className="jeu-o">
+          <button onClick={v.voirMission} aria-pressed={v.panneau === 'mission'}>
+            Mission
+          </button>
+          <button onClick={v.voirTrain} aria-pressed={v.panneau === 'train'}>
+            Train
+          </button>
         </div>
-        <Telecommande v={v.trains} />
-        <div className="vit">
-          <label htmlFor="tt-speed">Vitesse</label>
-          <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
+        <Mission v={v.mission} />
+        <div className="jeu-t">
+          <Telecommande v={v.trains} />
+          <div className="vit">
+            <label htmlFor="tt-speed">Vitesse</label>
+            <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
+          </div>
         </div>
       </div>
     </section>
