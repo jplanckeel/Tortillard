@@ -1,0 +1,376 @@
+{
+ "date": "2027-01-01",
+ "note": "Trains relevés sur les sites des marques. Référence BRIO = numéro Ravensburger sans le 6 du début ni les deux zéros de la fin.",
+ "sources": {
+  "bp": {
+   "title": "Trains à piles BRIO (ravensburger.fr)",
+   "url": "https://www.ravensburger.fr/fr-FR/brio/produits/circuits-de-train-en-bois/trains-a-piles"
+  },
+  "bm": {
+   "title": "Trains et véhicules manuels BRIO (ravensburger.fr)",
+   "url": "https://www.ravensburger.fr/fr-FR/brio/produits/circuits-de-train-en-bois/trains-et-vehicules-manuels"
+  },
+  "ikl": {
+   "title": "LILLABO locomotive à piles (ikea.com)",
+   "url": "https://www.ikea.com/fr/fr/p/lillabo-locomotive-a-piles-50320056/"
+  },
+  "ik3": {
+   "title": "LILLABO set pour train, 3 pièces (ikea.com)",
+   "url": "https://www.ikea.com/fr/fr/p/lillabo-set-pour-train-3-pieces-60320094/"
+  },
+  "l078": {
+   "title": "Train télécommandé LUPILU (lidl.fr)",
+   "url": "https://www.lidl.fr/p/lupilu-train-de-passagers-locomotive-de-transport-tramway/p100395078"
+  },
+  "l060": {
+   "title": "Train radiocommandé LUPILU (lidl.fr)",
+   "url": "https://www.lidl.fr/p/lupilu-train-radiocommande-4-pieces/p100412060"
+  },
+  "l567": {
+   "title": "Locomotive ou train électrique LUPILU (lidl.fr)",
+   "url": "https://www.lidl.fr/p/lupilu-locomotive-ou-train-electrique/p100395567"
+  },
+  "l644": {
+   "title": "Train électrique LUPILU (lidl.be)",
+   "url": "https://www.lidl.be/p/fr-BE/lupilu-train-electrique-avec-son-et-lumiere-2-ou-3-pieces/p100412644"
+  }
+ },
+ "trains": [
+  {
+   "brand": "BRIO",
+   "ref": "33884",
+   "name": "Locomotive à piles à vapeur",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33599",
+   "name": "Locomotive rechargeable",
+   "power": "rechargeable",
+   "note": "batterie intégrée, câble mini-USB fourni",
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33510",
+   "name": "Train de voyageurs radiocommandé",
+   "power": "tele",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33592",
+   "name": "Locomotive rouge puissante à piles",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33746",
+   "name": "Train de voyageurs rechargeable",
+   "power": "rechargeable",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36088",
+   "name": "Train ICE rechargeable",
+   "power": "rechargeable",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33971",
+   "name": "Locomotive enregistreur Smart Tech",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36003",
+   "name": "Locomotive à piles super rapide",
+   "power": "pile",
+   "note": "2 piles AA, turbo de 5 secondes, 19,9 cm avec son wagon",
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36096",
+   "name": "Train à piles dinosaure",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33594",
+   "name": "Locomotive jaune à pile, deux sens de marche",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36018",
+   "name": "Train de la ferme à pile",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33214",
+   "name": "Locomotive de fret à pile",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33213",
+   "name": "Train express radiocommandé",
+   "power": "tele",
+   "note": "4 piles AA, 2 vitesses en avant, marche arrière, klaxon et phares",
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33593",
+   "name": "Locomotive verte puissante à piles",
+   "power": "pile",
+   "note": "2 piles AAA, deux sens de marche, phares et son",
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33506",
+   "name": "Train de voyageurs à pile",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33130",
+   "name": "Locomotive de fret bleue à pile",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33319",
+   "name": "Train de marchandises avec lumière",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33595",
+   "name": "Locomotive verte à pile, deux sens de marche",
+   "power": "pile",
+   "note": "1 pile AAA, phares, 9,1 cm de long",
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33630",
+   "name": "Locomotive dorée puissante à piles",
+   "power": "pile",
+   "note": null,
+   "source": "bp"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36087",
+   "name": "Train TGV INOUI SNCF",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36086",
+   "name": "Train Shinkansen E5 Hayabusa",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33697",
+   "name": "Train à grande vitesse",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33505",
+   "name": "Train de voyageurs",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33617",
+   "name": "Grande locomotive à vapeur",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36019",
+   "name": "Locomotive à rétrofriction",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33892",
+   "name": "Train à vapeur et tunnel",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33844",
+   "name": "Train des pompiers",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33404",
+   "name": "Train des animaux de la ferme",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33722",
+   "name": "Train safari",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36160",
+   "name": "Train de l’espace",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36147",
+   "name": "Train Bluey",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "36127",
+   "name": "Train Peppa Pig",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33696",
+   "name": "Wagon convoyeur de bois",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33698",
+   "name": "Wagon-grue",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33577",
+   "name": "Wagon de transport de voitures avec rampe",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "BRIO",
+   "ref": "33406",
+   "name": "Wagon de transport de bétail",
+   "power": "pousser",
+   "note": null,
+   "source": "bm"
+  },
+  {
+   "brand": "LILLABO",
+   "ref": "503.200.56",
+   "name": "Locomotive à piles",
+   "power": "pile",
+   "note": "2 piles AAA vendues à part, avance et recule, feux",
+   "source": "ikl"
+  },
+  {
+   "brand": "LILLABO",
+   "ref": "603.200.94",
+   "name": "Set pour train, 3 pièces",
+   "power": "pousser",
+   "note": "locomotive moderne, locomotive à vapeur et wagon, attelages à aimants, 25 cm de long",
+   "source": "ik3"
+  },
+  {
+   "brand": "LUPILU",
+   "ref": "100395078",
+   "name": "Train télécommandé : voyageurs, marchandises ou tramway",
+   "power": "tele",
+   "note": "locomotive, remorque, télécommande infrarouge et figurine, son et lumière, piles fournies",
+   "source": "l078"
+  },
+  {
+   "brand": "LUPILU",
+   "ref": "100412060",
+   "name": "Train radiocommandé : grande vitesse, locomotive classique ou marchandises",
+   "power": "tele",
+   "note": "4 pièces, 4 piles AAA fournies, son et lumière",
+   "source": "l060"
+  },
+  {
+   "brand": "LUPILU",
+   "ref": "100395567",
+   "name": "Locomotive ou train électrique, 3 pièces",
+   "power": "pile",
+   "note": "marche avant, arrière et arrêt, son et lumière, piles fournies",
+   "source": "l567"
+  },
+  {
+   "brand": "LUPILU",
+   "ref": "100412644",
+   "name": "Train électrique avec son et lumière, 2 ou 3 pièces",
+   "power": "pile",
+   "note": "modèles phosphorescent, diesel, à réservoir d’eau ou de pompiers, piles fournies",
+   "source": "l644"
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUITS, SETS } from '../shared/data.ts';
+import { CIRCUITS, NAMES, PRODUITS, SETS } from '../shared/data.ts';
 import { chemin, coffretsPour, faisables, slug } from '../site/contenu.ts';
+import { FAMILLES, MARQUES, marque, produitsAvec } from '../site/familles.ts';
 import { manquantes, mentions } from '../site/mentions.ts';
 import { adresse } from '../site/plugin.ts';
 import { circuitDemande } from '../src/lien.ts';
@@ -42,4 +43,15 @@ test('les mentions légales signalent ce qui manque', () => {
   assert.deepEqual(manquantes(mentions({ ...plein, CONTACT: ' ' })), ['CONTACT']);
   assert.throws(() => mentions({ CONTACT: 'exemple.fr' }));
   assert.throws(() => mentions({ JOURNAUX_JOURS: 'un an' }));
+});
+test('chaque pièce est rangée dans une seule famille, qui a au moins un produit', () => {
+  const codes = FAMILLES.flatMap((f) => f.codes);
+  assert.deepEqual([...codes].sort(), Object.keys(NAMES).sort(), 'ranger la pièce dans site/familles.ts');
+  for (const f of FAMILLES) {
+    assert.ok(produitsAvec(f).length, f.nom);
+    assert.ok(f.montre.every((k) => f.codes.includes(k)) && f.montre.length <= 6, f.nom);
+  }
+});
+test('chaque produit affiche un nom de marque', () => {
+  for (const p of PRODUITS) assert.ok([...MARQUES, 'WOOD N PLAY'].includes(marque(p)[0]), p.n);
 });
