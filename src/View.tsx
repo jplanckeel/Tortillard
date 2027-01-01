@@ -559,6 +559,11 @@ function Detail({ v }: Props) {
           </>
         )}
         <div className="da">
+          {v.isP && (
+            <button className="gros jaune" onClick={v.jouer}>
+              {trad`Faire rouler`}
+            </button>
+          )}
           <button className="gros" onClick={v.isM ? v.jouerMission : v.startBuild}>
             {v.isM ? trad`Jouer la mission` : v.buildLabel}
           </button>

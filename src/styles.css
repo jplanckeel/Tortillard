@@ -602,6 +602,15 @@ a:hover {
   flex: none;
   gap: 10px;
 }
+.tt .da .gros {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  line-height: 1.1;
+}
+.tt .da .jaune {
+  background: var(--jaune);
+}
 .tt .par {
   flex: none;
   width: 60px;

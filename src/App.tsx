@@ -904,7 +904,8 @@ export default class App extends Component<object, Etat> {
       btnBg: c.bg === YEL ? '#FF4A2B' : YEL,
       playTitle: s.fol ? 0 : 1,
       startBuild: () => this.go({ screen: 'build', step: 0 }),
-      // Circuit déjà monté : la mission se joue sans repasser par le montage.
+      // Le montage est facultatif : le train roule et la mission se joue sans passer par lui.
+      jouer: () => this.rouler('train'),
       jouerMission: () => this.rouler('mission'),
       buildLabel: lk.length && !vide ? trad`Essayer le montage` : trad`On construit`,
       prog: Math.round(((s.step + 1) / c.steps.length) * 96),
@@ -977,7 +978,7 @@ export default class App extends Component<object, Etat> {
             : [...s.piste, id].slice(0, MAX_TRAINS);
           this.setState({ piste, fol: 0 }, () => this.aim());
         },
-        voir: () => this.go({ screen: 'home' }),
+        voir: () => this.rouler('train'),
         trop:
           s.piste.length > nT && s.piste.length > 1
             ? trad`Ce circuit est court : ${nT > 1 ? trad`${nT} trains y roulent` : trad`un seul train y roule`}.`
