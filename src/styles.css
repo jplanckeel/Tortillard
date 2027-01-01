@@ -1781,6 +1781,16 @@ a:hover {
     opacity: 0;
   }
 }
+/* Phares, musique et klaxon tiennent sur une ligne, même avec le cri le plus long. */
+@container (max-width:419px) {
+  .tel-b {
+    gap: 5px;
+  }
+  .tt .tel-b button {
+    gap: 3px;
+    padding: 0 5px;
+  }
+}
 /* Très petit téléphone, ou page très agrandie. */
 @container (max-width:359px) {
   .ej h2 {
@@ -1799,8 +1809,8 @@ a:hover {
     padding: 0 4px;
     font-size: 14px;
   }
-  .tel-b {
-    gap: 4px;
+  .tel-b svg {
+    display: none;
   }
 }
 .at-b circle {
