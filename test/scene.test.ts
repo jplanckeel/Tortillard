@@ -77,3 +77,23 @@ test('changer de circuit attend la fin de l’animation, sauf si l’appareil de
   assert.equal(sc.c.id, 'tour');
   assert.equal(onload.mock.callCount(), 1);
 });
+test('la pause arrête le train et le décor, la relance les fait repartir', () => {
+  const { sc } = scene(false);
+  sc.load(circuit('huit'), true);
+  cadrer(sc);
+  let now = performance.now() + 20000;
+  const avance = (n: number) => {
+    const d = sc.trains[0].d;
+    for (let i = 0; i < n; i++) sc.frame((now += 50), 0.05);
+    return sc.trains[0].d !== d;
+  };
+  const roule = () => {
+    avance(60); // le train freine et démarre en douceur
+    return avance(3);
+  };
+  assert.ok(roule());
+  sc.pause = true;
+  assert.ok(sc.fige && !roule());
+  sc.pause = false;
+  assert.ok(roule());
+});

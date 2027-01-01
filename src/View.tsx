@@ -57,6 +57,23 @@ function Saison({ id, nom, changer }: { id: NomSaison; nom: string; changer: () 
   );
 }
 
+// Arrête les trains et le décor. Le choix est gardé sur l'appareil.
+function Pause({ on, changer }: { on: boolean; changer: () => void }) {
+  const nom = on ? trad`Relancer les animations` : trad`Mettre les animations en pause`;
+  return (
+    <button onClick={changer} aria-label={nom} title={nom} className="imp blanc pause">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d={on ? 'M8 5l11 7-11 7z' : 'M7 5h3v14H7zM14 5h3v14h-3z'}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
 function Accueil({ v }: Props) {
   // Bac vide : la pastille devient un bouton pour dire quels coffrets on a.
   const Pastille = v.choisir ? 'button' : 'div';
@@ -220,7 +237,10 @@ function Accueil({ v }: Props) {
           </span>
           {v.okText}
         </Pastille>
-        <Saison {...v.saison} />
+        <span className="reglages">
+          <Saison {...v.saison} />
+          <Pause {...v.pause} />
+        </span>
       </div>
       <div className="hb">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -419,6 +439,7 @@ function Detail({ v }: Props) {
             </svg>
           </button>
         </div>
+        <Pause {...v.pause} />
       </div>
       <div className="ds" style={{ transform: v.detail.t }}>
         <div
@@ -1127,8 +1148,9 @@ function Ouverture({ v }: Props) {
             lard
           </span>
         </h1>
-        <Passage trains={v.defile} x0={v.spG} x1={v.spD} />
+        <Passage trains={v.defile} x0={v.spG} x1={v.spD} fixe={v.pause.on} />
       </div>
+      <Pause {...v.pause} />
       <Langue />
       <div className="sp" style={{ bottom: v.spB }}>
         <p
