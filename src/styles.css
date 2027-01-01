@@ -2242,11 +2242,52 @@ a:hover {
   }
 }
 /* Liens vers les pages publiques, et contenu de l'accueil avant le démarrage de l'application */
+.langue {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+}
+.langue svg {
+  position: absolute;
+  left: 13px;
+  pointer-events: none;
+}
+.langue select {
+  appearance: none;
+  height: 46px;
+  padding: 0 16px 0 41px;
+  border: 2px solid currentColor;
+  border-radius: 23px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.langue option {
+  background: var(--blanc);
+  color: var(--encre);
+}
+[data-ecran='splash'] > .langue {
+  position: absolute;
+  top: calc(14px + var(--haut));
+  right: calc(16px + var(--droite));
+}
+[data-ecran='bac'] .langue {
+  margin-top: 28px;
+}
 .liens {
   display: flex;
   flex-wrap: wrap;
   gap: 0 20px;
   margin-top: 28px;
+}
+.liens p {
+  flex: 1 0 100%;
+  margin: 0 0 4px;
+  font-weight: 700;
 }
 .liens a {
   display: inline-flex;

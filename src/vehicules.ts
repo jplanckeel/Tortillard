@@ -3,6 +3,7 @@
 import { CLAIR, F, GRIS, NOIR, OR, R, T, attache, mel, rond, roues, voiture } from './volumes.ts';
 import type { Bloc, Motif, Voiture } from './volumes.ts';
 import type { XY } from '../shared/types.ts';
+import { trad } from '../shared/langue.ts';
 
 const BLANC = '#FFFFFF',
   METAL = '#D9D4DE',
@@ -1939,6 +1940,6 @@ export const ENGINS: Partial<Record<string, (c1: string, c2: string) => Voiture>
 // Nom, puis dessin du wagon de rang `i` aux couleurs du train.
 export type Wagon = [nom: string, dessin: (c1: string, c2: string, i: number) => Voiture];
 export const WAGONS_PHOTO: Record<string, Wagon> = {
-  citerne: ['Citerne', citerne],
-  blancs: ['Voitures blanches', (_a, _b, i) => (i % 2 ? express2() : express1())],
+  citerne: [trad`Citerne`, citerne],
+  blancs: [trad`Voitures blanches`, (_a, _b, i) => (i % 2 ? express2() : express1())],
 };

@@ -1,3 +1,4 @@
+import { AGES } from '../shared/data.ts';
 import { useEffect, useRef, useState } from 'react';
 import { versCircuit } from '../shared/atelier.ts';
 import { TONS } from '../shared/circuits.ts';
@@ -7,16 +8,17 @@ import Feuille, { Choix } from './Feuille.tsx';
 import { Plan } from './Impression.tsx';
 import { nouvelId } from './memoire.ts';
 import Recherche from './invention.worker.ts?worker';
+import { nombre, trad } from '../shared/langue.ts';
 
 interface Idee {
   p: Perso;
   c: Circuit;
 }
 const PLACES: [string, string][] = [
-  ['', 'Peu importe'],
+  ['', trad`Peu importe`],
   ['100x100', '1 × 1 m'],
-  ['150x100', '1,5 × 1 m'],
-  ['200x150', '2 × 1,5 m'],
+  ['150x100', `${nombre(1.5)} × 1 m`],
+  ['200x150', `2 × ${nombre(1.5)} m`],
 ];
 // Donne un nom, une couleur et une fiche complète à chaque circuit trouvé.
 const habiller = (l: Trouvaille[], noms: string[]): Idee[] => {
@@ -69,7 +71,7 @@ export default function Invention({
     };
     w.onerror = () => {
       setCherche(false);
-      setErr('La recherche n’a pas démarré sur cet appareil. Recharge la page, puis réessaie.');
+      setErr(trad`La recherche n’a pas démarré sur cet appareil. Recharge la page, puis réessaie.`);
     };
     w.postMessage({
       stock,
@@ -92,45 +94,38 @@ export default function Invention({
   if (!possible)
     return (
       <Feuille
-        titre="Inventer un circuit"
+        titre={trad`Inventer un circuit`}
         fermer={fermer}
-        pied={
-          <button className="gros" onClick={coffrets}>
-            Ajouter mes coffrets
-          </button>
-        }
+        pied={<button className="gros" onClick={coffrets}>{trad`Ajouter mes coffrets`}</button>}
       >
-        <p className="aide">
-          Il faut au moins 8 courbes pour fermer une boucle, et ton bac en contient {courbes(stock)}. Ajoute
-          tes coffrets, et on invente des circuits avec tes rails.
-        </p>
+        <p className="aide">{trad`Il faut au moins 8 courbes pour fermer une boucle, et ton bac en contient ${courbes(stock)}. Ajoute tes coffrets, et on invente des circuits avec tes rails.`}</p>
       </Feuille>
     );
   return (
     <Feuille
       large
-      titre="Inventer un circuit"
+      titre={trad`Inventer un circuit`}
       fermer={fermer}
       pied={
         <button className="gros" onClick={lancer} disabled={cherche}>
-          {cherche ? 'Je cherche…' : liste ? 'D’autres idées' : 'Inventer avec mes rails'}
+          {cherche ? trad`Je cherche…` : liste ? trad`D’autres idées` : trad`Inventer avec mes rails`}
         </button>
       }
     >
       <Choix
-        titre="Pour qui ?"
+        titre={trad`Pour qui ?`}
         options={[
-          [0, '2-3 ans'],
-          [1, '4-5 ans'],
-          [2, '6 ans et +'],
+          [0, AGES[0]],
+          [1, AGES[1]],
+          [2, AGES[2]],
         ]}
         v={age}
         set={changer(setAge)}
       />
-      <Choix titre="Place au sol" options={PLACES} v={place} set={changer(setPlace)} />
+      <Choix titre={trad`Place au sol`} options={PLACES} v={place} set={changer(setPlace)} />
       {souhaits.length > 0 && (
         <fieldset className="chx">
-          <legend>Je veux absolument</legend>
+          <legend>{trad`Je veux absolument`}</legend>
           {souhaits.map(([k, [n]]) => (
             <button
               key={k}
@@ -148,8 +143,8 @@ export default function Invention({
         {!cherche && liste?.length === 0 && (
           <p className="err">
             {deja.current.length
-              ? 'Je n’ai plus d’autre idée avec ces choix. Change l’âge ou la place.'
-              : 'Aucun circuit ne tient avec ces choix. Essaie avec plus de place, ou retire un souhait.'}
+              ? trad`Je n’ai plus d’autre idée avec ces choix. Change l’âge ou la place.`
+              : trad`Aucun circuit ne tient avec ces choix. Essaie avec plus de place, ou retire un souhait.`}
           </p>
         )}
         {liste && liste.length > 0 && (
@@ -160,15 +155,13 @@ export default function Invention({
                 className="tuile"
                 disabled={cherche}
                 onClick={() =>
-                  garder(p) || setErr('Cet appareil n’a plus de place pour enregistrer ce circuit.')
+                  garder(p) || setErr(trad`Cet appareil n’a plus de place pour enregistrer ce circuit.`)
                 }
               >
                 <Plan c={c} />
                 <strong>{p.nom}</strong>
-                <span>
-                  {c.pieces.length} rails, {c.espace.l} × {c.espace.p} cm
-                </span>
-                {atouts(c).length > 0 && <span>Avec {atouts(c).join(', ')}</span>}
+                <span>{trad`${c.pieces.length} rails, ${c.espace.l} × ${c.espace.p} cm`}</span>
+                {atouts(c).length > 0 && <span>{trad`Avec ${atouts(c).join(', ')}`}</span>}
               </button>
             ))}
           </div>

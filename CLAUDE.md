@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Tortillard propose des circuits de train en bois faisables avec les rails que l'on possède. Application React 19 + Vite en TypeScript, sans serveur. Le build écrit aussi des pages publiques statiques (`site/`). Le code, les commentaires, l'interface et les messages de commit (`feat:`, `docs:`…) sont en français.
+Tortillard propose des circuits de train en bois faisables avec les rails que l'on possède. Application React 19 + Vite en TypeScript, sans serveur. Le build écrit aussi des pages publiques statiques (`site/`). Le code, les commentaires et les messages de commit (`feat:`, `docs:`…) sont en français ; l'interface est écrite en français et traduite.
 
 ## Commandes
 
@@ -59,6 +59,8 @@ docker compose up -d --build                                # http://127.0.0.1:8
 **`src/memoire.ts` : enregistrement** dans `localStorage`, clé `tortillard.v1`. Un nouveau champ à garder se déclare dans `DEFAUT`, `charger`, `enregistrer` et la liste de clés de `componentDidUpdate`. `charger` doit accepter des données absentes ou abîmées. À la première visite, le bac et les trains sont vides : `pret` reste faux jusqu'à la réponse à « Quels coffrets as-tu ? ». Le bac (`stock()`) additionne coffrets et extensions avec leur quantité (`sets`, liste `PRODUITS`), pièces d'occasion (`occ`) et corrections manuelles (`extra`, qui peuvent être négatives).
 
 **`src/album.ts` et `src/Album.tsx` : circuits montés**, avec photo, date, prénoms et diplôme. Les photos sont dans IndexedDB (base `tortillard.album`), pas dans `localStorage`, trop petit : `App` les lit après le premier affichage. Un souvenir garde son `Empreinte` du circuit et reste lisible si le circuit disparaît. Le diplôme est mesuré en `--u` (un centième de sa largeur), pour être le même à l'écran et imprimé.
+
+**`shared/langue.ts` et `src/langues/` : traductions.** Le code reste en français : trad`Il manque ${n} rails` cherche la clé « Il manque {0} rails » dans le dictionnaire de la langue, et garde le français si elle manque. Tout texte affiché passe par `trad` ; les noms de `shared/` (pièces, circuits, missions, produits, trains) sont traduits à l'import. `src/main.tsx` charge donc la langue (`src/langue.ts`) avant d'importer `App.tsx`, et changer de langue recharge la page. Accords et nombres : `pluriel`, `minuscule`, `nombre`. Ne jamais comparer ni enregistrer un texte traduit. Modifier un texte français oblige à corriger sa clé dans chaque dictionnaire : `test/langues.test.ts` liste ce qui manque et ce qui ne sert plus. Nouvelle langue : un fichier dans `src/langues/`, une ligne dans `LANGUES`, une dans `DICTIONNAIRES`. Les pages publiques (`site/`) n'existent qu'en français.
 
 **`src/lien.ts` : partage par lien.** Un circuit de la famille est écrit dans l'adresse après `#` (`nom`, `ton`, `rails`). Le format est figé par les liens déjà envoyés : on peut l'étendre, pas changer le sens des codes de pièces. Le circuit reçu vit dans `state.recu`, identifiant `recu`, jusqu'à « Garder » ; `liste()` le place en dernier.
 

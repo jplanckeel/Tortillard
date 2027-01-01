@@ -2,6 +2,7 @@
 // Un circuit est une liste de rails { t: genre, s: sens (1 gauche, -1 droite), b: voie partant de l'aiguillage }.
 // `a` : [genre, côté] du bâtiment ou de l'accessoire posé contre ce rail. Il suit son rail.
 // Un rail se désigne par son rang [i], ou [i, j] pour le rail j de la voie qui part de l'aiguillage i.
+import { trad } from './langue.ts';
 import { MISSIONS_PERSO, RAD, RAY, angle, dim } from './data.ts';
 import { TONS } from './circuits.ts';
 import { conflits, genes } from './controle.ts';
@@ -326,10 +327,10 @@ export function analyser(m: Rail[]): Analyse {
 // Pourquoi ce rail ne peut pas aller au bout choisi. Chaîne vide s'il convient.
 export function refus(t: Code, a: { fin: { z: number } }, voie: number | null): string {
   if (voie != null)
-    return PLATS.includes(t) ? '' : 'Sur cette voie, pose seulement des droits et des courbes.';
-  if (t === 'BU') return 'Le butoir se pose au bout d’une voie de garage, après un aiguillage.';
-  if (a.fin.z && !EN_HAUTEUR.includes(t)) return 'Redescends d’abord avec une rampe.';
-  if (!a.fin.z && t === 'VI') return 'Le viaduc se pose en hauteur, après une rampe.';
+    return PLATS.includes(t) ? '' : trad`Sur cette voie, pose seulement des droits et des courbes.`;
+  if (t === 'BU') return trad`Le butoir se pose au bout d’une voie de garage, après un aiguillage.`;
+  if (a.fin.z && !EN_HAUTEUR.includes(t)) return trad`Redescends d’abord avec une rampe.`;
+  if (!a.fin.z && t === 'VI') return trad`Le viaduc se pose en hauteur, après une rampe.`;
   return '';
 }
 const neuf = (t: Code, s: number): Rail =>
@@ -591,7 +592,7 @@ export function versCircuit({ id, nom, ton, m, inv }: Perso): Circuit | null {
   return build({
     id,
     title: nom,
-    age: id === 'recu' ? 'reçu' : inv ? 'inventé' : 'fait maison',
+    age: id === 'recu' ? trad`reçu` : inv ? trad`inventé` : trad`fait maison`,
     perso: true,
     inv,
     missions: MISSIONS_PERSO,

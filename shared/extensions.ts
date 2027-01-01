@@ -1,6 +1,7 @@
 // Extensions BRIO, LILLABO et LUPILU : pièces particulières et produits vendus à part.
 // data.ts et geometry.ts s'en servent tous les deux : ce fichier ne les importe donc pas.
 import type { Code, Produit, Quantites } from './types.ts';
+import { trad } from './langue.ts';
 
 // Un tronçon : droit, arc ou décalage. Une voie peut commencer par son départ [x, y, cap en degrés].
 export type Troncon =
@@ -328,11 +329,11 @@ export const SPECIALES: Record<Code, Speciale> = {
 export const DESSINEES = Object.keys(SPECIALES).filter((k) => !SPECIALES[k][2].voies);
 
 export const GENRES: Record<string, string> = {
-  rails: 'Rails',
-  ponts: 'Ponts et tunnels',
-  gares: 'Gares et bâtiments',
-  grues: 'Grues et signaux',
-  coffrets: 'Coffrets',
+  rails: trad`Rails`,
+  ponts: trad`Ponts et tunnels`,
+  gares: trad`Gares et bâtiments`,
+  grues: trad`Grues et signaux`,
+  coffrets: trad`Coffrets`,
 };
 // Contenus relevés sur les fiches BRIO, IKEA et Lidl le 2026-12-31 (sources dans catalogue/).
 // Le kit de deux aiguillages mécaniques a la même forme que les aiguillages L et M : il sert dans les mêmes circuits.

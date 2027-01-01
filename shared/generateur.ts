@@ -4,6 +4,7 @@
 import { analyser, aiguillage, compter, terminer } from './atelier.ts';
 import { NAMES, RAD, RAY, angle, dim } from './data.ts';
 import type { Code, Pose, Quantites, Rail } from './types.ts';
+import { minuscule, trad } from './langue.ts';
 
 export interface Demande {
   stock: Quantites;
@@ -49,13 +50,13 @@ const JUMEAUX: Record<Code, Code[]> = { D: ['GA'], A: ['PN'], A1: ['P', 'PN1'] }
 const paire = (st: Quantites, [a, , b]: Code[]) =>
   a === b ? st[a] >= 2 && st.B2 > 0 : st[a] > 0 && st[b] > 0 && (a !== 'T' || st.B2 > 0);
 export const SOUHAITS: Record<Code, [nom: string, possible: (st: Quantites) => boolean]> = {
-  N: ['Un pont', (st) => st.N >= 2],
-  L: ['Un aiguillage', (st) => AIGUILLES.some((q) => paire(st, q))],
-  GA: ['La gare', (st) => st.GA > 0],
-  H: ['Un croisement', (st) => st.H > 0],
-  XT: ['Une double courbe', (st) => st.XT > 0 && st.B2 > 0 && st.C2 > 0],
-  T: ['Un raccourci en T', (st) => AVEC_T.some((q) => paire(st, q))],
-  YB: ['Deux voies côte à côte', (st) => st.YB > 0 && st.YC > 0],
+  N: [trad`Un pont`, (st) => st.N >= 2],
+  L: [trad`Un aiguillage`, (st) => AIGUILLES.some((q) => paire(st, q))],
+  GA: [trad`La gare`, (st) => st.GA > 0],
+  H: [trad`Un croisement`, (st) => st.H > 0],
+  XT: [trad`Une double courbe`, (st) => st.XT > 0 && st.B2 > 0 && st.C2 > 0],
+  T: [trad`Un raccourci en T`, (st) => AVEC_T.some((q) => paire(st, q))],
+  YB: [trad`Deux voies côte à côte`, (st) => st.YB > 0 && st.YC > 0],
 };
 // Deux demi-courbes valent une grande courbe.
 const demis = (st: Quantites) => Math.floor((st.EC || 0) / 2);
@@ -489,38 +490,39 @@ export function inventer(
 }
 
 const QUI = [
-    'du renard',
-    'du hibou',
-    'des lapins',
-    'du hérisson',
-    'de la grenouille',
-    'du castor',
-    'des canards',
+    trad`du renard`,
+    trad`du hibou`,
+    trad`des lapins`,
+    trad`du hérisson`,
+    trad`de la grenouille`,
+    trad`du castor`,
+    trad`des canards`,
   ],
   OU = [
-    'du moulin',
-    'des sapins',
-    'du grand chêne',
-    'de la colline',
-    'du vieux port',
-    'des fraisiers',
-    'du phare',
+    trad`du moulin`,
+    trad`des sapins`,
+    trad`du grand chêne`,
+    trad`de la colline`,
+    trad`du vieux port`,
+    trad`des fraisiers`,
+    trad`du phare`,
   ];
+// L'ordre des deux morceaux change selon la langue : « Le Pont du renard », « Fox Bridge ».
 // Un nom qui parle de ce qu'on voit dans le circuit, jamais deux fois le même.
 export function nommer(m: Rail[], pris: string[] = [], alea = Math.random) {
   const a = (k: Code) => m.some((p) => p.t === k),
     debut = a('XT')
-      ? ['Le Ruban', 'La Double Boucle']
+      ? [trad`Le Ruban`, trad`La Double Boucle`]
       : a('H')
-        ? ['Le Croisement', 'Le Carrefour']
+        ? [trad`Le Croisement`, trad`Le Carrefour`]
         : a('N')
-          ? ['Le Pont', 'La Passerelle', 'Le Saut']
+          ? [trad`Le Pont`, trad`La Passerelle`, trad`Le Saut`]
           : m.some((p) => aiguillage(p.t))
-            ? ['Le Détour', 'La Bifurcation', 'Le Raccourci']
+            ? [trad`Le Détour`, trad`La Bifurcation`, trad`Le Raccourci`]
             : a('GA')
-              ? ['La Gare', 'La Halte']
-              : ['Le Tour', 'La Boucle', 'La Balade', 'Le Virage'],
-    tous = debut.flatMap((d) => [...QUI, ...OU].map((q) => `${d} ${q}`)),
+              ? [trad`La Gare`, trad`La Halte`]
+              : [trad`Le Tour`, trad`La Boucle`, trad`La Balade`, trad`Le Virage`],
+    tous = debut.flatMap((d) => [...QUI, ...OU].map((q) => trad`${d} ${q}`)),
     libres = tous.filter((n) => !pris.includes(n)),
     l = libres.length ? libres : tous;
   return l[Math.floor(alea() * l.length)];
@@ -528,9 +530,9 @@ export function nommer(m: Rail[], pris: string[] = [], alea = Math.random) {
 // Ce qui se remarque dans le circuit, pour l'annoncer sous son plan.
 export const atouts = (c: Pose) =>
   [
-    c.need.N && 'pont',
-    ['L', 'L1', 'O1', 'YB', 'T'].some((k) => c.need[k]) && 'aiguillage',
-    c.need.XT && 'double courbe',
-    ...['H', 'GA', 'PN'].map((k) => c.need[k] && NAMES[k][0].toLowerCase()),
-    c.need.PN1 && !c.need.PN && 'passage à niveau',
+    c.need.N && trad`pont`,
+    ['L', 'L1', 'O1', 'YB', 'T'].some((k) => c.need[k]) && trad`aiguillage`,
+    c.need.XT && trad`double courbe`,
+    ...['H', 'GA', 'PN'].map((k) => c.need[k] && minuscule(NAMES[k][0])),
+    c.need.PN1 && !c.need.PN && trad`passage à niveau`,
   ].filter(Boolean);

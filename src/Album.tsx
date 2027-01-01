@@ -8,9 +8,9 @@ import Feuille from './Feuille.tsx';
 import { Logo } from './Fiches.tsx';
 import { ILLISIBLE, photoAlbum } from './photo.ts';
 import { Portrait } from './Trains.tsx';
+import { pluriel, trad } from '../shared/langue.ts';
 
-const PLEIN =
-  'Cet appareil n’a pas pu garder ce souvenir. Libère un peu de place, ou quitte la navigation privée, puis réessaie.';
+const PLEIN = trad`Cet appareil n’a pas pu garder ce souvenir. Libère un peu de place, ou quitte la navigation privée, puis réessaie.`;
 export const Appareil = () => (
   <svg
     width="22"
@@ -30,7 +30,7 @@ export const Appareil = () => (
 function Image({ s, alt = '' }: { s: Souvenir; alt?: string }) {
   if (s.photo) return <img src={adressePhoto(s.photo)} alt={alt} />;
   return (
-    <svg viewBox={s.c.vb} style={{ background: s.c.bg }} role="img" aria-label={'Plan : ' + s.c.nom}>
+    <svg viewBox={s.c.vb} style={{ background: s.c.bg }} role="img" aria-label={trad`Plan : ${s.c.nom}`}>
       <path d={s.c.d} fill="none" stroke="#8A5428" strokeWidth="50" strokeLinejoin="round" />
       <path d={s.c.d} fill="none" stroke="#F0C48C" strokeWidth="38" strokeLinejoin="round" />
     </svg>
@@ -45,7 +45,7 @@ export function Diplome({ s, train }: { s: Souvenir; train: Train }) {
     <div
       className="diplome"
       role="img"
-      aria-label={`Diplôme de chef de gare${s.enfants && ' de ' + s.enfants}, pour ${s.c.nom}`}
+      aria-label={trad`Diplôme de chef de gare${s.enfants && trad` de ${s.enfants}`}, pour ${s.c.nom}`}
     >
       <svg className="di-c" viewBox="0 0 210 297">
         <rect {...CADRE} stroke={INK} strokeWidth="13" />
@@ -55,14 +55,14 @@ export function Diplome({ s, train }: { s: Souvenir; train: Train }) {
         <rect {...CADRE} stroke="#8A5428" strokeWidth="11.4" strokeDasharray="0.7 44" />
       </svg>
       <div className="di-t" style={{ background: s.c.bg, color: s.c.fg }}>
-        <b>Diplôme</b>
-        <span>de chef de gare</span>
+        <b>{trad`Diplôme`}</b>
+        <span>{trad`de chef de gare`}</span>
       </div>
       <div className="di-p">
         <Image s={s} />
       </div>
       <div className="di-x">
-        <span>décerné à</span>
+        <span>{trad`décerné à`}</span>
         {s.enfants ? (
           <b style={{ fontSize: `calc(var(--u) * ${l > 40 ? 4 : l > 24 ? 5.5 : l > 14 ? 7 : 9})` }}>
             {s.enfants}
@@ -71,15 +71,15 @@ export function Diplome({ s, train }: { s: Souvenir; train: Train }) {
           <i />
         )}
         <span>
-          pour avoir monté <strong>{s.c.nom}</strong>,
+          {trad`pour avoir monté`} <strong>{s.c.nom}</strong>,
           <br />
-          un circuit de {s.c.rails} rails, le {dateLongue(s.date)}.
+          {trad`un circuit de ${s.c.rails} rails, le ${dateLongue(s.date)}.`}
         </span>
       </div>
       <div className="di-b">
         <div>
           <i />
-          Signature du chef de gare
+          {trad`Signature du chef de gare`}
         </div>
         <Portrait t={train} />
       </div>
@@ -98,40 +98,26 @@ export function Fiche({ v }: { v: Exclude<Vue['album']['fiche'], false | null | 
     <Feuille
       titre={s.c.nom}
       fermer={fermer}
-      pied={
-        <button className="gros" onClick={() => window.print()}>
-          Imprimer le diplôme
-        </button>
-      }
+      pied={<button className="gros" onClick={() => window.print()}>{trad`Imprimer le diplôme`}</button>}
     >
       {s.photo && (
         <div className="al-p">
-          <Image s={s} alt={`${s.c.nom}, le ${dateLongue(s.date)}`} />
+          <Image s={s} alt={trad`${s.c.nom}, le ${dateLongue(s.date)}`} />
         </div>
       )}
-      <p className="aide">
-        {dateLongue(s.date)}, {s.c.rails} rails{s.enfants && `, avec ${s.enfants}`}
-      </p>
+      <p className="aide">{trad`${dateLongue(s.date)}, ${s.c.rails} rails${s.enfants && trad`, avec ${s.enfants}`}`}</p>
       <div className="duo">
-        <button className="leger" onClick={modifier}>
-          Modifier
-        </button>
+        <button className="leger" onClick={modifier}>{trad`Modifier`}</button>
         {s.photo && (
           <a
             className="leger"
             href={adressePhoto(s.photo)}
             download={`${s.date} ${s.c.nom.replace(/[\\/:*?"<>|]/g, '')}.jpg`}
-          >
-            Télécharger la photo
-          </a>
+          >{trad`Télécharger la photo`}</a>
         )}
-        {revoir && (
-          <button className="leger" onClick={revoir}>
-            Revoir ce circuit
-          </button>
-        )}
+        {revoir && <button className="leger" onClick={revoir}>{trad`Revoir ce circuit`}</button>}
       </div>
-      <h3 className="tt3">Son diplôme</h3>
+      <h3 className="tt3">{trad`Son diplôme`}</h3>
       <div className="apercu">
         <Diplome s={s} train={train} />
       </div>
@@ -167,7 +153,7 @@ export function Formulaire({ v }: { v: Exclude<Vue['album']['form'], false | nul
   };
   return (
     <Feuille
-      titre={neuf ? 'Un circuit monté' : 'Modifier ce souvenir'}
+      titre={neuf ? trad`Un circuit monté` : trad`Modifier ce souvenir`}
       fermer={fermer}
       pied={
         <button
@@ -175,12 +161,12 @@ export function Formulaire({ v }: { v: Exclude<Vue['album']['form'], false | nul
           disabled={occupe}
           onClick={() => essayer(() => garder({ ...s, enfants: s.enfants.trim() }))}
         >
-          {neuf ? 'Garder dans l’album' : 'Enregistrer'}
+          {neuf ? trad`Garder dans l’album` : trad`Enregistrer`}
         </button>
       }
     >
       <div className="al-p">
-        <Image s={s} alt="Photo choisie" />
+        <Image s={s} alt={trad`Photo choisie`} />
       </div>
       {err && (
         <p role="alert" className="err">
@@ -212,29 +198,25 @@ export function Formulaire({ v }: { v: Exclude<Vue['album']['form'], false | nul
       ))}
       <div className="duo al-b">
         <button className="leger tactile" onClick={() => prendre.current!.click()}>
-          <Appareil /> {s.photo ? 'Reprendre la photo' : 'Prendre la photo'}
+          <Appareil /> {s.photo ? trad`Reprendre la photo` : trad`Prendre la photo`}
         </button>
-        <button className="leger" onClick={() => choisir.current!.click()}>
-          Choisir une photo
-        </button>
+        <button className="leger" onClick={() => choisir.current!.click()}>{trad`Choisir une photo`}</button>
         {s.photo && (
-          <button className="leger" onClick={() => maj({ photo: undefined })}>
-            Sans photo
-          </button>
+          <button className="leger" onClick={() => maj({ photo: undefined })}>{trad`Sans photo`}</button>
         )}
       </div>
-      <p className="aide">La photo reste sur cet appareil. Sans photo, le plan du circuit prend sa place.</p>
+      <p className="aide">{trad`La photo reste sur cet appareil. Sans photo, le plan du circuit prend sa place.`}</p>
       <label className="champ">
-        Qui l’a monté ?
+        {trad`Qui l’a monté ?`}
         <input
           value={s.enfants}
           maxLength={60}
           onChange={(e) => maj({ enfants: e.target.value })}
-          placeholder="Léa et Tom"
+          placeholder={trad`Léa et Tom`}
         />
       </label>
       <label className="champ">
-        Quel circuit ?
+        {trad`Quel circuit ?`}
         <select value={s.c.id} onChange={(e) => maj({ c: choix.find((c) => c.id === e.target.value)! })}>
           {choix.map((c) => (
             <option key={c.id} value={c.id}>
@@ -244,7 +226,7 @@ export function Formulaire({ v }: { v: Exclude<Vue['album']['form'], false | nul
         </select>
       </label>
       <label className="champ">
-        Quel jour ?
+        {trad`Quel jour ?`}
         <input
           type="date"
           value={s.date}
@@ -258,7 +240,7 @@ export function Formulaire({ v }: { v: Exclude<Vue['album']['form'], false | nul
           disabled={occupe}
           onClick={() => (sur ? essayer(supprimer) : setSur(true))}
         >
-          {sur ? 'Oui, supprimer pour toujours' : 'Supprimer ce souvenir'}
+          {sur ? trad`Oui, supprimer pour toujours` : trad`Supprimer ce souvenir`}
         </button>
       )}
     </Feuille>
@@ -270,7 +252,7 @@ export default function Album({ v }: { v: Vue }) {
     q = liste.length;
   return (
     <section
-      aria-label="Mon album"
+      aria-label={trad`Mon album`}
       data-ecran="album"
       className="sc tr al"
       style={{
@@ -280,22 +262,22 @@ export default function Album({ v }: { v: Vue }) {
         transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.souvenirs.d}`,
       }}
     >
-      <h2 data-titre tabIndex={-1}>
-        Mon album
-      </h2>
+      <h2 data-titre tabIndex={-1}>{trad`Mon album`}</h2>
       <p>
         {q
-          ? `${q} ${q > 1 ? 'circuits montés' : 'circuit monté'}. Touche une photo pour imprimer son diplôme.`
-          : 'Un circuit est monté sur le tapis ? Prends-le en photo et imprime le diplôme de chef de gare.'}
+          ? trad`${q} ${pluriel(q) ? trad`circuits montés` : trad`circuit monté`}. Touche une photo pour imprimer son diplôme.`
+          : trad`Un circuit est monté sur le tapis ? Prends-le en photo et imprime le diplôme de chef de gare.`}
       </p>
       {etat === 'refus' && (
-        <p role="alert" className="err">
-          Cet appareil ne laisse pas l’application ouvrir l’album. C’est souvent le cas en navigation privée.
-        </p>
+        <p
+          role="alert"
+          className="err"
+        >{trad`Cet appareil ne laisse pas l’application ouvrir l’album. C’est souvent le cas en navigation privée.`}</p>
       )}
       <div className="tr-g">
         <button className="tr-n" onClick={ajouter}>
-          <b aria-hidden="true">+</b>Ajouter un circuit monté
+          <b aria-hidden="true">+</b>
+          {trad`Ajouter un circuit monté`}
         </button>
         {liste.map((s) => (
           <button key={s.id} className="al-c" onClick={() => ouvrir(s.id)}>
@@ -309,10 +291,7 @@ export default function Album({ v }: { v: Vue }) {
         ))}
       </div>
       {q > 0 && (
-        <p className="al-n">
-          Les photos restent sur cet appareil. Effacer les données du navigateur les supprime : télécharge
-          celles que tu veux garder.
-        </p>
+        <p className="al-n">{trad`Les photos restent sur cet appareil. Effacer les données du navigateur les supprime : télécharge celles que tu veux garder.`}</p>
       )}
     </section>
   );

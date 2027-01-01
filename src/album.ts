@@ -1,4 +1,5 @@
 // L'album des circuits montés. Les photos sont trop lourdes pour localStorage : elles vont dans IndexedDB, sur l'appareil.
+import { langue } from '../shared/langue.ts';
 import type { Circuit } from '../shared/types.ts';
 import { nouvelId } from './memoire.ts';
 
@@ -35,8 +36,12 @@ export const jour = (d = new Date()) =>
 export function dateLongue(date: string) {
   const [a, m, j] = date.split('-').map(Number);
   return new Date(a, m - 1, j)
-    .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-    .replace(/^1 /, '1er ');
+    .toLocaleDateString(langue() === 'fr' ? 'fr-FR' : langue() === 'en' ? 'en-GB' : langue(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+    .replace(/^1 /, langue() === 'fr' ? '1er ' : '1 ');
 }
 export const nouveau = (c: Circuit, album: Souvenir[]): Souvenir => ({
   id: nouvelId(),

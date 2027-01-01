@@ -7,6 +7,7 @@ import Galerie from './Galerie.tsx';
 import Impression from './Impression.tsx';
 import Installation, { BoutonInstaller } from './Installation.tsx';
 import Invention from './Invention.tsx';
+import Langue from './Langue.tsx';
 import Liens from './Liens.tsx';
 import Occasion from './Occasion.tsx';
 import Passage from './Passage.tsx';
@@ -17,6 +18,7 @@ import Telecommande from './Telecommande.tsx';
 import Trains from './Trains.tsx';
 import type { Vue } from './App.tsx';
 import type { Saison as NomSaison } from './saisons.ts';
+import { minuscule, trad } from '../shared/langue.ts';
 
 interface Props {
   v: Vue;
@@ -34,7 +36,7 @@ function Saison({ id, nom, changer }: { id: NomSaison; nom: string; changer: () 
   return (
     <button
       onClick={changer}
-      aria-label={`Saison : ${nom}. Changer de saison`}
+      aria-label={trad`Saison : ${nom}. Changer de saison`}
       title={nom}
       className="imp blanc saison"
     >
@@ -60,7 +62,7 @@ function Accueil({ v }: Props) {
   const Pastille = v.choisir ? 'button' : 'div';
   return (
     <section
-      aria-label="Circuits"
+      aria-label={trad`Circuits`}
       data-ecran="home"
       style={{
         position: 'absolute',
@@ -102,7 +104,7 @@ function Accueil({ v }: Props) {
           <span>Tortillard</span>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button onClick={v.printAll} aria-label="Imprimer des circuits" className="imp">
+          <button onClick={v.printAll} aria-label={trad`Imprimer des circuits`} className="imp">
             <svg
               width="20"
               height="20"
@@ -119,7 +121,7 @@ function Accueil({ v }: Props) {
           </button>
           <button
             onClick={v.inventer}
-            aria-label="Inventer un circuit"
+            aria-label={trad`Inventer un circuit`}
             style={{
               pointerEvents: 'auto',
               height: '46px',
@@ -152,7 +154,7 @@ function Accueil({ v }: Props) {
               <rect x="3" y="3" width="18" height="18" rx="5" />
               <path d="M8.500 8.500h.01M15.500 15.500h.01M15.500 8.500h.01M8.500 15.500h.01" />
             </svg>
-            <span className="lbl inventer">Inventer</span>
+            <span className="lbl inventer">{trad`Inventer`}</span>
           </button>
         </div>
       </div>
@@ -222,7 +224,7 @@ function Accueil({ v }: Props) {
       </div>
       <div className="hb">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button onClick={v.prev} aria-label="Circuit précédent" className="rb">
+          <button onClick={v.prev} aria-label={trad`Circuit précédent`} className="rb">
             <svg
               width="20"
               height="20"
@@ -239,9 +241,9 @@ function Accueil({ v }: Props) {
           </button>
           <button className="tousc" onClick={v.openGalerie}>
             <span>{v.meta}</span>
-            <b>{v.rang}, voir tous</b>
+            <b>{trad`${v.rang}, voir tous`}</b>
           </button>
-          <button onClick={v.next} aria-label="Circuit suivant" className="rb">
+          <button onClick={v.next} aria-label={trad`Circuit suivant`} className="rb">
             <svg
               width="20"
               height="20"
@@ -272,12 +274,8 @@ function Accueil({ v }: Props) {
               boxShadow: '0 6px 0 var(--encre)',
               transition: 'background-color .6s, transform .18s',
             }}
-          >
-            Voir ce circuit
-          </button>
-          <button className="construire" onClick={v.construire}>
-            Construire
-          </button>
+          >{trad`Voir ce circuit`}</button>
+          <button className="construire" onClick={v.construire}>{trad`Construire`}</button>
         </div>
       </div>
       <div className="hs sc">
@@ -324,7 +322,7 @@ function Accueil({ v }: Props) {
 function Detail({ v }: Props) {
   return (
     <section
-      aria-label="Détail du circuit"
+      aria-label={trad`Détail du circuit`}
       data-ecran="detail"
       style={{
         position: 'absolute',
@@ -336,7 +334,7 @@ function Detail({ v }: Props) {
       }}
     >
       <div className="dh">
-        <button onClick={v.goHome} aria-label="Retour aux circuits" className="rb">
+        <button onClick={v.goHome} aria-label={trad`Retour aux circuits`} className="rb">
           <svg
             width="22"
             height="22"
@@ -381,20 +379,16 @@ function Detail({ v }: Props) {
             onClick={v.view3d}
             aria-pressed={v.is3d}
             style={{ position: 'relative', width: '78px', height: '44px', color: v.v3 }}
-          >
-            Relief
-          </button>
+          >{trad`Relief`}</button>
           <button
             onClick={v.viewPlan}
             aria-pressed={v.isPlan}
             style={{ position: 'relative', width: '78px', height: '44px', color: v.vp }}
-          >
-            Plan
-          </button>
+          >{trad`Plan`}</button>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           {v.modifier && (
-            <button onClick={v.modifier} aria-label="Modifier mon circuit" className="imp blanc">
+            <button onClick={v.modifier} aria-label={trad`Modifier mon circuit`} className="imp blanc">
               <svg
                 width="20"
                 height="20"
@@ -409,7 +403,7 @@ function Detail({ v }: Props) {
               </svg>
             </button>
           )}
-          <button onClick={v.printOne} aria-label="Imprimer ce circuit" className="imp blanc">
+          <button onClick={v.printOne} aria-label={trad`Imprimer ce circuit`} className="imp blanc">
             <svg
               width="20"
               height="20"
@@ -455,7 +449,7 @@ function Detail({ v }: Props) {
             ) : (
               <span role="status">{v.recu.texte}</span>
             )}
-            {v.recu.garder && <button onClick={v.recu.garder}>Garder</button>}
+            {v.recu.garder && <button onClick={v.recu.garder}>{trad`Garder`}</button>}
           </div>
         )}
         <div
@@ -471,9 +465,7 @@ function Detail({ v }: Props) {
               color: v.tpC,
               boxShadow: `0 ${v.tpB}px 0 var(--rouge)`,
             }}
-          >
-            Pièces
-          </button>
+          >{trad`Pièces`}</button>
           <button
             onClick={v.tabM}
             aria-pressed={v.isM}
@@ -484,9 +476,7 @@ function Detail({ v }: Props) {
               color: v.tmC,
               boxShadow: `0 ${v.tmB}px 0 var(--rouge)`,
             }}
-          >
-            Missions à jouer
-          </button>
+          >{trad`Missions à jouer`}</button>
         </div>
         {v.isP && (
           <>
@@ -494,7 +484,7 @@ function Detail({ v }: Props) {
               className="sc dl"
               tabIndex={0}
               role="group"
-              aria-label="Pièces du circuit"
+              aria-label={trad`Pièces du circuit`}
               style={{ gridTemplateColumns: `repeat(${v.cols}, minmax(0, 1fr))` }}
             >
               {v.need.map((p, index) => (
@@ -570,9 +560,9 @@ function Detail({ v }: Props) {
         )}
         <div className="da">
           <button className="gros" onClick={v.isM ? v.jouerMission : v.startBuild}>
-            {v.isM ? 'Jouer la mission' : v.buildLabel}
+            {v.isM ? trad`Jouer la mission` : v.buildLabel}
           </button>
-          <button className="par" onClick={v.partager} aria-label="Partager ce circuit">
+          <button className="par" onClick={v.partager} aria-label={trad`Partager ce circuit`}>
             <svg
               width="24"
               height="24"
@@ -596,7 +586,7 @@ function Detail({ v }: Props) {
 function Montage({ v }: Props) {
   return (
     <section
-      aria-label="Montage guidé"
+      aria-label={trad`Montage guidé`}
       data-ecran="build"
       style={{
         position: 'absolute',
@@ -608,7 +598,7 @@ function Montage({ v }: Props) {
       }}
     >
       <div className="em">
-        <button onClick={v.openDetail} aria-label="Quitter le montage" className="rb">
+        <button onClick={v.openDetail} aria-label={trad`Quitter le montage`} className="rb">
           <svg
             width="20"
             height="20"
@@ -702,7 +692,7 @@ function Montage({ v }: Props) {
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
             onClick={v.stepBack}
-            aria-label="Étape précédente"
+            aria-label={trad`Étape précédente`}
             style={{
               flex: 'none',
               width: '64px',
@@ -751,7 +741,7 @@ function Montage({ v }: Props) {
 function Jeu({ v }: Props) {
   return (
     <section
-      aria-label="Faire rouler le train"
+      aria-label={trad`Faire rouler le train`}
       data-ecran="play"
       style={{
         position: 'absolute',
@@ -776,43 +766,39 @@ function Jeu({ v }: Props) {
             animation: `${v.playAnim} .7s cubic-bezier(.2,1.2,.3,1) backwards`,
           }}
         >
-          En
+          {trad`En`}
           <br />
-          voiture !
+          {trad`voiture !`}
         </h2>
         <div className="ej-b">
           <button
             className="bord"
             style={{ backgroundColor: v.btnBg }}
-            aria-label="Monter à bord du train"
+            aria-label={trad`Monter à bord du train`}
             onClick={v.monter}
-          >
-            À bord !
-          </button>
+          >{trad`À bord !`}</button>
           <button onClick={v.album.photographier}>
             <Appareil />
-            Photo
+            {trad`Photo`}
           </button>
-          <button onClick={v.goHome}>Terminer</button>
+          <button onClick={v.goHome}>{trad`Terminer`}</button>
         </div>
       </div>
       <div className={'cd jeu sc ' + v.panneau} style={{ transform: v.play.t }}>
         <div className="jeu-o">
-          <button onClick={v.voirMission} aria-pressed={v.panneau === 'mission'}>
-            Mission
-          </button>
-          <button onClick={v.voirTrain} aria-pressed={v.panneau === 'train'}>
-            Train
-          </button>
-          <button className="bord" onClick={v.monter} aria-label="Monter à bord du train">
-            À bord !
-          </button>
+          <button onClick={v.voirMission} aria-pressed={v.panneau === 'mission'}>{trad`Mission`}</button>
+          <button onClick={v.voirTrain} aria-pressed={v.panneau === 'train'}>{trad`Train`}</button>
+          <button
+            className="bord"
+            onClick={v.monter}
+            aria-label={trad`Monter à bord du train`}
+          >{trad`À bord !`}</button>
         </div>
         <Mission v={v.mission} />
         <div className="jeu-t">
           <Telecommande v={v.trains} />
           <div className="vit">
-            <label htmlFor="tt-speed">Vitesse</label>
+            <label htmlFor="tt-speed">{trad`Vitesse`}</label>
             <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
           </div>
         </div>
@@ -824,7 +810,7 @@ function Jeu({ v }: Props) {
 function Bac({ v }: Props) {
   return (
     <section
-      aria-label="Mon bac"
+      aria-label={trad`Mon bac`}
       data-ecran="bac"
       className="sc bc"
       style={{
@@ -835,13 +821,15 @@ function Bac({ v }: Props) {
       }}
     >
       <div className="b1">
-        <h2 data-titre tabIndex={-1} style={{ margin: '0', fontSize: '18px', fontWeight: '800' }}>
-          Mon bac
-        </h2>
+        <h2
+          data-titre
+          tabIndex={-1}
+          style={{ margin: '0', fontSize: '18px', fontWeight: '800' }}
+        >{trad`Mon bac`}</h2>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '12px', marginTop: '4px' }}>
           <div
             role="img"
-            aria-label={`${v.total} rails`}
+            aria-label={trad`${v.total} rails`}
             style={{
               display: 'flex',
               flex: 'none',
@@ -873,7 +861,7 @@ function Bac({ v }: Props) {
             ))}
           </div>
           <div style={{ paddingBottom: '14px', fontSize: '18px', fontWeight: '700', lineHeight: '1.2' }}>
-            rails,
+            {trad`rails,`}
             <br />
             {v.feasible}
           </div>
@@ -883,7 +871,7 @@ function Bac({ v }: Props) {
       <div className="b2 sc">
         <Extensions {...v.sets} pieces={v.stock.filter((p) => p.speciale)} />
         <Occasion {...v.occ} />
-        <h3 className="tt3">Mes rails, tout compris</h3>
+        <h3 className="tt3">{trad`Mes rails, tout compris`}</h3>
         <div className="bg">
           {v.stock
             .filter((p) => !p.speciale || p.q)
@@ -950,15 +938,15 @@ function Bac({ v }: Props) {
             ))}
         </div>
         {v.stock.some((p) => p.speciale && !p.sert && p.q) && (
-          <p className="aide" style={{ marginTop: '14px' }}>
-            Pas encore utilisé dans nos circuits :{' '}
-            {v.stock
-              .filter((p) => p.speciale && !p.sert && p.q)
-              .map((p) => p.n.toLowerCase())
-              .join(', ')}
-            .
-          </p>
+          <p
+            className="aide"
+            style={{ marginTop: '14px' }}
+          >{trad`Pas encore utilisé dans nos circuits : ${v.stock
+            .filter((p) => p.speciale && !p.sert && p.q)
+            .map((p) => minuscule(p.n))
+            .join(', ')}.`}</p>
         )}
+        <Langue />
         <Liens />
       </div>
     </section>
@@ -968,7 +956,7 @@ function Bac({ v }: Props) {
 function Navigation({ v }: Props) {
   return (
     <nav
-      aria-label="Navigation"
+      aria-label={trad`Navigation`}
       className="nv"
       style={{
         transform: v.navT,
@@ -1033,7 +1021,7 @@ function Navigation({ v }: Props) {
 function Ouverture({ v }: Props) {
   return (
     <section
-      aria-label="Accueil"
+      aria-label={trad`Accueil`}
       data-ecran="splash"
       style={{
         position: 'absolute',
@@ -1136,6 +1124,7 @@ function Ouverture({ v }: Props) {
         </h1>
         <Passage trains={v.defile} x0={v.spG} x1={v.spD} />
       </div>
+      <Langue />
       <div className="sp" style={{ bottom: v.spB }}>
         <p
           style={{
@@ -1144,9 +1133,7 @@ function Ouverture({ v }: Props) {
             lineHeight: '1.25',
             color: 'var(--encre)',
           }}
-        >
-          Vide le bac de rails sur le tapis. On te trouve un circuit qui se referme.
-        </p>
+        >{trad`Vide le bac de rails sur le tapis. On te trouve un circuit qui se referme.`}</p>
         <button
           onClick={v.enter}
           style={{
@@ -1159,9 +1146,7 @@ function Ouverture({ v }: Props) {
             fontWeight: '800',
             boxShadow: '0 6px 0 var(--encre)',
           }}
-        >
-          C'est parti
-        </button>
+        >{trad`C’est parti`}</button>
         <BoutonInstaller installer={v.installer} />
       </div>
     </section>

@@ -4,6 +4,7 @@ import { GENRES } from '../shared/extensions.ts';
 import { icon } from '../shared/geometry.ts';
 import type { Code, Icone, Produit as Article, Quantites } from '../shared/types.ts';
 import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
+import { minuscule, pluriel, trad } from '../shared/langue.ts';
 
 // Pièce du bac, avec sa quantité et de quoi la changer.
 export interface PieceDuBac extends Icone {
@@ -23,14 +24,14 @@ interface Props {
   pieces: PieceDuBac[];
 }
 
-const nommer = (k: Code, q: number) => `${q} ${NAMES[k][q > 1 ? 1 : 0].toLowerCase()}`;
+const nommer = (k: Code, q: number) => `${q} ${minuscule(NAMES[k][+pluriel(q)])}`;
 // Trois sortes de pièces au plus sont nommées. Au-delà, on donne le nombre de rails.
 const contenu = (t: Article) => {
   const l = Object.entries(t.p),
     rails = l.reduce((a, [k, q]) => a + (ACC.includes(k) ? 0 : q), 0),
-    tout = t.estime || l.length > 3 ? `${rails} rails` : l.map(([k, q]) => nommer(k, q)).join(', ');
-  if (t.estime) return tout + (t.estime[0] === ',' ? '' : ' ') + t.estime;
-  return t.note ? `${tout}, ${t.note}` : tout;
+    tout = t.estime || l.length > 3 ? trad`${rails} rails` : l.map(([k, q]) => nommer(k, q)).join(', ');
+  if (t.estime) return tout + (t.estime[0] === ',' ? '' : ' ') + trad(t.estime);
+  return t.note ? `${tout}, ${trad(t.note)}` : tout;
 };
 const simple = (s: string) =>
   s
@@ -41,7 +42,11 @@ const simple = (s: string) =>
 const TEXTES = new Map(
   PRODUITS.map((t) => [
     t.id,
-    simple([t.b, t.ref, t.n, t.mots, ...Object.keys(t.p).map((k) => NAMES[k][0])].filter(Boolean).join(' ')),
+    simple(
+      [t.b, t.ref, t.n, t.mots && trad(t.mots), ...Object.keys(t.p).map((k) => NAMES[k][0])]
+        .filter(Boolean)
+        .join(' '),
+    ),
   ]),
 );
 
@@ -56,7 +61,7 @@ const Produit = ({ t, q, set }: { t: Article; q: number; set: (q: number) => voi
     {q ? (
       <Compteur q={q} set={set} min={0} nom={t.n} />
     ) : (
-      <button className="rond" onClick={() => set(1)} aria-label={`Ajouter : ${t.n}`}>
+      <button className="rond" onClick={() => set(1)} aria-label={trad`Ajouter : ${t.n}`}>
         +
       </button>
     )}
@@ -89,33 +94,33 @@ export function Catalogue({
   return (
     <Feuille
       large
-      titre={accueil ? 'Quels coffrets as-tu ?' : 'Coffrets et extensions'}
+      titre={accueil ? trad`Quels coffrets as-tu ?` : trad`Coffrets et extensions`}
       fermer={fermer}
       pied={
         <button className="gros" onClick={fermer}>
-          {!accueil ? 'C’est tout' : accueil.rails ? 'Voir mes circuits' : 'Je regarde d’abord'}
+          {!accueil ? trad`C’est tout` : accueil.rails ? trad`Voir mes circuits` : trad`Je regarde d’abord`}
         </button>
       }
     >
       {accueil && (
         <p className="aide" aria-live="polite">
           {accueil.rails
-            ? `${accueil.rails} rails dans ton bac. ${accueil.texte}`
-            : 'On te proposera des circuits à monter avec tes rails. Tu pourras changer plus tard dans « Mon bac ».'}
+            ? trad`${accueil.rails} rails dans ton bac. ${accueil.texte}`
+            : trad`On te proposera des circuits à monter avec tes rails. Tu pourras changer plus tard dans «\u00a0Mon bac\u00a0».`}
         </p>
       )}
       <label className="champ">
-        Nom ou référence
+        {trad`Nom ou référence`}
         <input
           type="search"
           value={mot}
           onChange={(e) => setMot(e.target.value)}
-          placeholder="33344, échangeur, pont…"
+          placeholder={trad`33344, échangeur, pont…`}
         />
       </label>
       <Choix
-        titre="Marque"
-        options={[['', 'Toutes'], ...MARQUES.map((m): [string, string] => [m, m])]}
+        titre={trad`Marque`}
+        options={[['', trad`Toutes`], ...MARQUES.map((m): [string, string] => [m, trad(m)])]}
         v={b}
         set={(x) => {
           setB(x);
@@ -124,8 +129,8 @@ export function Catalogue({
       />
       {tout && (
         <Choix
-          titre="Genre"
-          options={[['', 'Tout'], ...Object.entries(GENRES), ['unite', 'Pièces à l’unité']]}
+          titre={trad`Genre`}
+          options={[['', trad`Tout`], ...Object.entries(GENRES), ['unite', trad`Pièces à l’unité`]]}
           v={c}
           set={(x) => {
             setC(x);
@@ -142,12 +147,12 @@ export function Catalogue({
       )}
       {!tout && (
         <button className="ajout" onClick={() => setTout(true)}>
-          <b aria-hidden="true">+</b> J’ai aussi des extensions ou des rails à l’unité
+          <b aria-hidden="true">+</b> {trad`J’ai aussi des extensions ou des rails à l’unité`}
         </button>
       )}
       {seules.length > 0 && (
         <>
-          <h3 className="tt3">Pièces à l’unité</h3>
+          <h3 className="tt3">{trad`Pièces à l’unité`}</h3>
           <ul className="occ prod">
             {seules.map((p) => (
               <li key={p.k} className={p.q ? 'pris' : ''}>
@@ -164,7 +169,7 @@ export function Catalogue({
                     nom={NAMES[p.k][0]}
                   />
                 ) : (
-                  <button className="rond" onClick={p.plus} aria-label={`Ajouter : ${NAMES[p.k][0]}`}>
+                  <button className="rond" onClick={p.plus} aria-label={trad`Ajouter : ${NAMES[p.k][0]}`}>
                     +
                   </button>
                 )}
@@ -174,7 +179,7 @@ export function Catalogue({
         </>
       )}
       {!liste.length && !seules.length && (
-        <p className="aide">Rien à ce nom. Essaie la référence écrite sur la boîte, ou une autre marque.</p>
+        <p className="aide">{trad`Rien à ce nom. Essaie la référence écrite sur la boîte, ou une autre marque.`}</p>
       )}
     </Feuille>
   );
@@ -185,14 +190,14 @@ export default function Extensions({ sets, changer, pieces }: Props) {
     miens = PRODUITS.filter((t) => +sets[t.id] > 0);
   return (
     <>
-      <h3 className="tt3 haut">Mes coffrets et extensions</h3>
+      <h3 className="tt3 haut">{trad`Mes coffrets et extensions`}</h3>
       <ul className="occ prod">
         {miens.map((t) => (
           <Produit key={t.id} t={t} q={+sets[t.id]} set={(q) => changer({ ...sets, [t.id]: q })} />
         ))}
       </ul>
       <button className="ajout" onClick={() => setOuvert(true)}>
-        <b aria-hidden="true">+</b> Ajouter un coffret ou une extension
+        <b aria-hidden="true">+</b> {trad`Ajouter un coffret ou une extension`}
       </button>
       {ouvert && <Catalogue {...{ sets, changer, pieces }} fermer={() => setOuvert(false)} />}
     </>

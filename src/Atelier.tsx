@@ -25,6 +25,7 @@ import type {
 } from '../shared/types.ts';
 import Feuille, { Choix, Rail } from './Feuille.tsx';
 import { nouvelId } from './memoire.ts';
+import { minuscule, pluriel, trad } from '../shared/langue.ts';
 
 // Circuit ouvert dans l'atelier : sans identifiant, c'est une nouvelle construction.
 export type Depart = Partial<Perso> & Pick<Perso, 'm'>;
@@ -40,13 +41,13 @@ export interface VueAtelier {
 }
 
 const NOMS_TONS: Record<string, string> = {
-  jaune: 'Jaune',
-  rose: 'Rose',
-  bleu: 'Bleu',
-  ciel: 'Ciel',
-  vert: 'Vert',
-  mauve: 'Mauve',
-  corail: 'Corail',
+  jaune: trad`Jaune`,
+  rose: trad`Rose`,
+  bleu: trad`Bleu`,
+  ciel: trad`Ciel`,
+  vert: trad`Vert`,
+  mauve: trad`Mauve`,
+  corail: trad`Corail`,
 };
 const TRACES = {
   retour: 'M15 5l-7 7 7 7',
@@ -68,7 +69,7 @@ const Trait = ({ d }: { d: string }) => (
     <path d={d} />
   </svg>
 );
-const pl = (n: number, k: Code) => `${n} ${NAMES[k][n > 1 ? 1 : 0].toLowerCase()}`;
+const pl = (n: number, k: Code) => `${n} ${minuscule(NAMES[k][+pluriel(n)])}`;
 const couleur = (p: RailPose, rouge?: boolean) =>
   rouge
     ? '#FF4A2B'
@@ -159,7 +160,7 @@ function Batiment({
       tabIndex={0}
       role="button"
       aria-pressed={pris}
-      aria-label={`${NAMES[q.t][0]}, près du rail ${q.sur.ref!.map((n) => n + 1).join(', voie ')}`}
+      aria-label={trad`${NAMES[q.t][0]}, près du rail ${q.sur.ref!.map((n) => n + 1).join(trad`, voie `)}`}
       onKeyDown={(e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
@@ -255,7 +256,13 @@ function Tapis({
       : [],
     r = 19;
   return (
-    <svg ref={svg} className="at-t" onClick={toucher} role="group" aria-label="Mon circuit vu de dessus">
+    <svg
+      ref={svg}
+      className="at-t"
+      onClick={toucher}
+      role="group"
+      aria-label={trad`Mon circuit vu de dessus`}
+    >
       <defs>
         <pattern id="at-p" width="100" height="100" patternUnits="userSpaceOnUse">
           <circle cx="50" cy="50" r="5" fill="#fff" opacity=".28" />
@@ -276,7 +283,7 @@ function Tapis({
             tabIndex={0}
             role="button"
             aria-pressed={pris}
-            aria-label={`${NAMES[p.t][0]}, rail ${ref.map((q) => q + 1).join(', voie ')}`}
+            aria-label={trad`${NAMES[p.t][0]}, rail ${ref.map((q) => q + 1).join(trad`, voie `)}`}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
               e.preventDefault();
@@ -388,22 +395,18 @@ function Enregistrer({
     [sur, setSur] = useState(false);
   return (
     <Feuille
-      titre={deja ? 'Mon circuit' : 'Ton circuit est prêt !'}
+      titre={deja ? trad`Mon circuit` : trad`Ton circuit est prêt !`}
       fermer={fermer}
-      pied={
-        <button className="gros" onClick={() => garder(n.trim() || nom, t)}>
-          Enregistrer
-        </button>
-      }
+      pied={<button className="gros" onClick={() => garder(n.trim() || nom, t)}>{trad`Enregistrer`}</button>}
     >
       <label className="champ">
-        Comment s’appelle-t-il ?
+        {trad`Comment s’appelle-t-il ?`}
         <input value={n} maxLength={26} onChange={(e) => setN(e.target.value)} />
       </label>
-      <Choix titre="Sa couleur" options={Object.entries(NOMS_TONS)} v={t} set={setT} />
+      <Choix titre={trad`Sa couleur`} options={Object.entries(NOMS_TONS)} v={t} set={setT} />
       {deja && (
         <button className="leger rouge" onClick={() => (sur ? supprimer() : setSur(true))}>
-          {sur ? 'Oui, supprimer pour toujours' : 'Supprimer ce circuit'}
+          {sur ? trad`Oui, supprimer pour toujours` : trad`Supprimer ce circuit`}
         </button>
       )}
     </Feuille>
@@ -466,7 +469,7 @@ export default function Atelier({
       if (sel.length < 2) setActif(null);
       return;
     }
-    if (!bout) return dire('La boucle est fermée. Touche un rail pour en glisser un autre juste après.');
+    if (!bout) return dire(trad`La boucle est fermée. Touche un rail pour en glisser un autre juste après.`);
     const non = at.refus(t, a, cible);
     if (non) return dire(non);
     changer(at.ajouter(m, cible, t, cote));
@@ -474,17 +477,17 @@ export default function Atelier({
   };
   // Pose un bâtiment contre le rail choisi, sinon là où il tient. `sur` : rail et côté visés avec le doigt.
   const batir = (t: Code, sur?: Proche) => {
-    if (!m.length) return dire('Pose d’abord un rail. Le bâtiment viendra contre lui.');
+    if (!m.length) return dire(trad`Pose d’abord un rail. Le bâtiment viendra contre lui.`);
     const depuis = sur?.ref || (!bat && piece ? sel : null),
       // Un rail déjà pris garde son bâtiment : le nouveau va juste à côté.
       n = at.placer(m, t, { depuis, seul: !!depuis && !at.lire(m, depuis)!.a, s: sur?.cote });
     if (!n)
       return dire(
         PERCHES.includes(t)
-          ? `${NAMES[t][0]} : il se pose sur ${t === 'PC' ? 'une courbe' : 'un droit'} en hauteur, entre deux rampes.`
+          ? trad`${NAMES[t][0]} : il se pose sur ${t === 'PC' ? trad`une courbe` : trad`un droit`} en hauteur, entre deux rampes.`
           : depuis
-            ? `${NAMES[t][0]} : pas assez de place ici. Essaie un autre rail droit, au sol.`
-            : `${NAMES[t][0]} : pas assez de place. Ajoute un grand droit ou agrandis la boucle.`,
+            ? trad`${NAMES[t][0]} : pas assez de place ici. Essaie un autre rail droit, au sol.`
+            : trad`${NAMES[t][0]} : pas assez de place. Ajoute un grand droit ou agrandis la boucle.`,
       );
     changer(n.m);
     setSel(n.ref, true);
@@ -495,7 +498,7 @@ export default function Atelier({
     const vide = at.batir(m, sel);
     if (at.lire(m, ref)!.a && ref.join() !== sel.join()) return setSel(ref);
     const n = at.placer(vide, appui[0], { depuis: ref, seul: true, s: cote });
-    if (!n) return dire(`${NAMES[appui[0]][0]} : pas de place ici. Touche un autre rail.`);
+    if (!n) return dire(trad`${NAMES[appui[0]][0]} : pas de place ici. Touche un autre rail.`);
     changer(n.m);
     setSel(n.ref, true);
   };
@@ -518,8 +521,8 @@ export default function Atelier({
       if (n) return changer(n);
       dire(
         voie == null
-          ? 'Je n’y arrive pas avec les rails qui restent. Retire un rail ou rapproche-toi du départ.'
-          : 'Je n’arrive pas à relier cette voie à un autre aiguillage avec les rails qui restent.',
+          ? trad`Je n’y arrive pas avec les rails qui restent. Retire un rail ou rapproche-toi du départ.`
+          : trad`Je n’arrive pas à relier cette voie à un autre aiguillage avec les rails qui restent.`,
       );
     }, 60);
   };
@@ -530,8 +533,8 @@ export default function Atelier({
     if (n) return changer(n);
     dire(
       tout || (stock[k] || 0) > (pris[k] || 0)
-        ? `Il n’y a pas de place pour l’${NAMES[k][0].toLowerCase()}. Ajoute un mini droit, puis réessaie.`
-        : `Il te manque un ${NAMES[k][0].toLowerCase()}. Choisis « Tous les rails » pour essayer quand même.`,
+        ? trad`Il n’y a pas de place pour l’${minuscule(NAMES[k][0])}. Ajoute un mini droit, puis réessaie.`
+        : trad`Il te manque un ${minuscule(NAMES[k][0])}. Choisis « Tous les rails » pour essayer quand même.`,
     );
   };
   // Glisser un rail vers le tapis : il va au bout de voie le plus proche du doigt.
@@ -588,39 +591,38 @@ export default function Atelier({
     etat = mot
       ? [mot, '#FFD02E']
       : !m.length
-        ? ['Touche un rail pour commencer', '#fff']
+        ? [trad`Touche un rail pour commencer`, '#fff']
         : a.rouges.length
           ? [
               a.fautes.length
-                ? 'Un rail rouge n’est pas à la bonne hauteur'
+                ? trad`Un rail rouge n’est pas à la bonne hauteur`
                 : a.pareils.length
                   ? a.pareils[0].mal
-                    ? 'L’adaptateur rouge ne s’emboîte pas ici : change-le ou retire-le'
-                    : `Deux ${a.pareils[0].faut === 'C2' ? 'tenons' : 'trous'} se touchent : il faut un ${NAMES[a.pareils[0].faut][0].toLowerCase()}`
-                  : 'Les rails rouges se touchent : change ou retire l’un d’eux',
+                    ? trad`L’adaptateur rouge ne s’emboîte pas ici : change-le ou retire-le`
+                    : trad`Deux ${a.pareils[0].faut === 'C2' ? trad`tenons` : trad`trous`} se touchent : il faut un ${minuscule(NAMES[a.pareils[0].faut][0])}`
+                  : trad`Les rails rouges se touchent : change ou retire l’un d’eux`,
               '#FF9C86',
             ]
           : a.gene.length
-            ? ['Le bâtiment rouge gêne : touche-le, puis touche un autre rail', '#FF9C86']
+            ? [trad`Le bâtiment rouge gêne : touche-le, puis touche un autre rail`, '#FF9C86']
             : a.ferme
               ? [
                   manque.length
-                    ? 'Boucle fermée ! Il te manque ' +
-                      manque.map(([k, n]) => pl(n - (stock[k] || 0), k)).join(', ')
-                    : 'La boucle est fermée !',
+                    ? trad`Boucle fermée ! Il te manque ${manque.map(([k, n]) => pl(n - (stock[k] || 0), k)).join(', ')}`
+                    : trad`La boucle est fermée !`,
                   '#4CCB83',
                 ]
               : dernier.z
-                ? ['En hauteur : ajoute une rampe pour redescendre', '#fff']
+                ? [trad`En hauteur : ajoute une rampe pour redescendre`, '#fff']
                 : a.c?.seq.at(-1)![0] === 'xt'
-                  ? ['Croisé ! Continue de l’autre côté de la double courbe', '#fff']
+                  ? [trad`Croisé ! Continue de l’autre côté de la double courbe`, '#fff']
                   : a.gap < 40
-                    ? ['Presque ! Tourne encore pour arriver dans le bon sens', '#fff']
-                    : [`Le départ est à ${cm} cm`, '#fff'];
+                    ? [trad`Presque ! Tourne encore pour arriver dans le bon sens`, '#fff']
+                    : [trad`Le départ est à ${cm} cm`, '#fff'];
   return (
     <section
       className="at"
-      aria-label="Construire mon circuit"
+      aria-label={trad`Construire mon circuit`}
       data-ecran="atelier"
       data-titre
       tabIndex={-1}
@@ -645,26 +647,26 @@ export default function Atelier({
           }}
         />
         <div className="at-h">
-          <button className="rond" onClick={fermer} aria-label="Quitter l’atelier">
+          <button className="rond" onClick={fermer} aria-label={trad`Quitter l’atelier`}>
             <Trait d={TRACES.retour} />
           </button>
           <span>
             {a.c
-              ? `${a.c.pieces.length} ${a.c.pieces.length > 1 ? 'rails' : 'rail'}, ${a.c.espace.l} × ${a.c.espace.p} cm`
-              : 'Mon circuit'}
+              ? trad`${a.c.pieces.length} ${pluriel(a.c.pieces.length) ? trad`rails` : trad`rail`}, ${a.c.espace.l} × ${a.c.espace.p} cm`
+              : trad`Mon circuit`}
           </span>
-          <button className="rond" onClick={annuler} disabled={!passe.length} aria-label="Annuler">
+          <button className="rond" onClick={annuler} disabled={!passe.length} aria-label={trad`Annuler`}>
             <Trait d={TRACES.annuler} />
           </button>
           <button
             className="rond"
             disabled={!m.length}
-            aria-label="Tout retirer"
+            aria-label={trad`Tout retirer`}
             onClick={() => {
               changer([]);
               setSel(null);
               setActif(null);
-              dire('Tapis vide. La flèche en haut fait revenir tes rails.');
+              dire(trad`Tapis vide. La flèche en haut fait revenir tes rails.`);
             }}
           >
             <Trait d={TRACES.vider} />
@@ -676,10 +678,10 @@ export default function Atelier({
       </div>
       <div className="at-p">
         <div className="at-a">
-          <div className="at-s" role="group" aria-label="Que veux-tu poser ?">
+          <div className="at-s" role="group" aria-label={trad`Que veux-tu poser ?`}>
             {[
-              ['rails', 'Rails'],
-              ['batiments', 'Bâtiments'],
+              ['rails', trad`Rails`],
+              ['batiments', trad`Bâtiments`],
             ].map(([k, n]) => (
               <button key={k} aria-pressed={onglet === k} onClick={() => setOnglet(k)}>
                 {n}
@@ -688,7 +690,7 @@ export default function Atelier({
           </div>
           {!batis && (
             <button className="leger" aria-pressed={tout} onClick={() => setTout(!tout)}>
-              {tout ? 'Mon bac' : 'Tous les rails'}
+              {tout ? trad`Mon bac` : trad`Tous les rails`}
             </button>
           )}
         </div>
@@ -699,10 +701,8 @@ export default function Atelier({
               <button
                 className="leger"
                 onClick={() => changer(at.batir(m, sel, [appui[0], -appui[1]]))}
-                aria-label="Changer de côté"
-              >
-                Autre côté
-              </button>
+                aria-label={trad`Changer de côté`}
+              >{trad`Autre côté`}</button>
             )}
             <button
               className="leger rouge"
@@ -710,20 +710,17 @@ export default function Atelier({
                 changer(at.batir(m, sel));
                 setSel(null);
               }}
-            >
-              Retirer
-            </button>
-            <button className="leger" onClick={() => setSel(null)}>
-              OK
-            </button>
+            >{trad`Retirer`}</button>
+            <button className="leger" onClick={() => setSel(null)}>{trad`OK`}</button>
           </div>
         ) : piece ? (
           <div className="at-a">
             <strong>{NAMES[piece.t][0]}</strong>
             {at.orientable(piece.t) && (
-              <button className="leger" onClick={() => changer(at.tourner(m, sel!))}>
-                Retourner
-              </button>
+              <button
+                className="leger"
+                onClick={() => changer(at.tourner(m, sel!))}
+              >{trad`Retourner`}</button>
             )}
             <button
               className="leger rouge"
@@ -732,24 +729,20 @@ export default function Atelier({
                 setSel(null);
                 setActif(null);
               }}
-            >
-              Retirer
-            </button>
-            <button className="leger" onClick={() => setSel(null)}>
-              OK
-            </button>
+            >{trad`Retirer`}</button>
+            <button className="leger" onClick={() => setSel(null)}>{trad`OK`}</button>
           </div>
         ) : batis ? (
           <div className="at-a at-i">
-            <span>Touche un bâtiment : il se pose là où il tient.</span>
+            <span>{trad`Touche un bâtiment : il se pose là où il tient.`}</span>
           </div>
         ) : (
           <div className="at-a">
-            <div className="at-s" role="group" aria-label="Sens des courbes et des aiguillages">
+            <div className="at-s" role="group" aria-label={trad`Sens des courbes et des aiguillages`}>
               {(
                 [
-                  [1, 'À gauche'],
-                  [-1, 'À droite'],
+                  [1, trad`À gauche`],
+                  [-1, trad`À droite`],
                 ] as [number, string][]
               ).map(([k, n]) => (
                 <button key={k} aria-pressed={cote === k} onClick={() => setCote(k)}>
@@ -772,22 +765,22 @@ export default function Atelier({
                     ? `× ${n}`
                     : option
                       ? stock[t]
-                        ? 'Déjà posé'
-                        : 'En option'
+                        ? trad`Déjà posé`
+                        : trad`En option`
                       : n
-                        ? `${-n} en trop`
-                        : 'Plus de rail'}
+                        ? trad`${-n} en trop`
+                        : trad`Plus de rail`}
                 </b>
               </button>
             );
           })}
-          {!liste.length && <p>Ton bac est vide. Touche « Tous les rails » pour essayer quand même.</p>}
+          {!liste.length && (
+            <p>{trad`Ton bac est vide. Touche « Tous les rails » pour essayer quand même.`}</p>
+          )}
         </div>
         <div className="at-f">
           {a.pareils.length > 0 ? (
-            <button className="gros" onClick={adapter}>
-              Mettre l’adaptateur pour moi
-            </button>
+            <button className="gros" onClick={adapter}>{trad`Mettre l’adaptateur pour moi`}</button>
           ) : (
             (!a.bon || voie != null) && (
               <button
@@ -796,18 +789,18 @@ export default function Atelier({
                 onClick={finir}
               >
                 {cherche
-                  ? 'Je cherche…'
+                  ? trad`Je cherche…`
                   : a.bon
-                    ? 'Relier la voie'
+                    ? trad`Relier la voie`
                     : voie == null
-                      ? 'Fermer la boucle pour moi'
-                      : 'Relier cette voie pour moi'}
+                      ? trad`Fermer la boucle pour moi`
+                      : trad`Relier cette voie pour moi`}
               </button>
             )
           )}
           {a.bon && (
             <button className="gros" onClick={() => setFin(true)}>
-              {voie == null ? 'Enregistrer mon circuit' : 'Enregistrer'}
+              {voie == null ? trad`Enregistrer mon circuit` : trad`Enregistrer`}
             </button>
           )}
         </div>
@@ -819,7 +812,7 @@ export default function Atelier({
       )}
       {fin && (
         <Enregistrer
-          nom={depart.nom || `Mon circuit ${numero + 1}`}
+          nom={depart.nom || trad`Mon circuit ${numero + 1}`}
           ton={ton}
           deja={!!depart.id}
           fermer={() => setFin(false)}
@@ -828,7 +821,7 @@ export default function Atelier({
             const p = { id: depart.id || 'm' + nouvelId(), nom, ton: t, m };
             if (!garder(p)) {
               setFin(false);
-              dire('Cet appareil refuse d’enregistrer : sa mémoire est pleine ou bloquée.');
+              dire(trad`Cet appareil refuse d’enregistrer : sa mémoire est pleine ou bloquée.`);
             }
           }}
         />
