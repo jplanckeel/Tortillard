@@ -42,7 +42,7 @@ Le bouton « Partager » d'un circuit envoie un lien, sans compte ni serveur. Un
 
 ## Référencement
 
-Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ajouté a sa page sans rien faire. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
+Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, une par famille de pièces dans `/pieces/`, une par marque dans `/marques/`, puis `/trains/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ou un produit ajouté y apparaît sans rien faire. Une nouvelle sorte de pièce se range dans une famille de `site/familles.ts`, et les trains des marques sont dans `catalogue/trains.json`. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.
 
 L'adresse publique est `https://tortillard.app`, réglée dans le `Dockerfile` par `SITE_URL`. Un build lancé sans `SITE_URL`, comme `npm run build`, n'écrit ni `sitemap.xml`, ni adresse canonique, ni image de partage.
 

@@ -1,5 +1,5 @@
 // Pages publiques en HTML, lisibles sans JavaScript par les moteurs de recherche et les assistants IA.
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import catalogue from '../catalogue/catalogue-rails.json';
 import { CIRCUITS, MISSIONS, NAMES, RAY, SETS } from '../shared/data.ts';
@@ -17,133 +17,15 @@ import {
   voisins,
 } from './contenu.ts';
 import type { Circuit as Modele, Code } from '../shared/types.ts';
+import { Appel, Cartes, GUIDE, Json, MENTIONS, PIECES, Page, TRAINS, type Commun } from './cadre.tsx';
+import { cheminFamille, famillesDe } from './familles.ts';
+import { affiche } from './image.ts';
+import { COTES, NOMS, RAYON, REFERENCES, SOURCES } from './cotes.ts';
+import { rayons } from './rayons.tsx';
 import { CHAMPS, type Champ, type Mentions as Infos } from './mentions.ts';
 
 const AGES = ['2-3 ans', '4-5 ans', '6 ans et plus'];
-const GUIDE = '/guides/rails-compatibles/';
-const MENTIONS = '/mentions-legales/';
 const min = (k: Code, n: number) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
-
-const Json = ({ d }: { d: object }) => (
-  <script
-    type="application/ld+json"
-    dangerouslySetInnerHTML={{
-      __html: JSON.stringify({ '@context': 'https://schema.org', ...d }).replace(/</g, '\\u003c'),
-    }}
-  />
-);
-// Commun à toutes les pages : adresse du site, vide si elle n'est pas connue, et feuille de style.
-interface Commun {
-  site: string;
-  css: string;
-}
-function Page({
-  site,
-  css,
-  url,
-  titre,
-  description,
-  img,
-  fil = [],
-  fond = '#FFD02E',
-  texte = '#2A1036',
-  noindex,
-  children,
-}: Commun & {
-  url?: string;
-  titre: string;
-  description: string;
-  img?: string;
-  fil?: [nom: string, adresse: string][];
-  fond?: string;
-  texte?: string;
-  noindex?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <html lang="fr">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{titre}</title>
-        <meta name="description" content={description} />
-        {noindex && <meta name="robots" content="noindex" />}
-        <meta name="theme-color" content={fond} />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={NOM} />
-        <meta property="og:locale" content="fr_FR" />
-        <meta property="og:title" content={titre} />
-        <meta property="og:description" content={description} />
-        {site && !noindex && (
-          <>
-            <link rel="canonical" href={site + url!} />
-            <meta property="og:url" content={site + url} />
-            <meta property="og:image" content={site + img} />
-            <meta property="og:image:width" content="1200" />
-            <meta property="og:image:height" content="630" />
-            <meta name="twitter:card" content="summary_large_image" />
-            {fil.length > 0 && (
-              <Json
-                d={{
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [['Accueil', '/'], ...fil].map(([name, u], i) => ({
-                    '@type': 'ListItem',
-                    position: i + 1,
-                    name,
-                    item: site + u,
-                  })),
-                }}
-              />
-            )}
-          </>
-        )}
-        <style dangerouslySetInnerHTML={{ __html: css }} />
-      </head>
-      <body style={{ '--fond': fond, '--texte': texte } as CSSProperties}>
-        <header className="haut">
-          <a className="logo" href="/">
-            <img src="/favicon.svg" alt="" width="36" height="36" />
-            {NOM}
-          </a>
-          <nav aria-label="Pages">
-            <a href="/circuits/">Circuits</a>
-            <a href="/coffrets/">Coffrets</a>
-            <a href={GUIDE}>Compatibilité</a>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer className="bas">
-          <p>
-            {NOM} est un site indépendant, sans lien avec BRIO, IKEA ni Lidl. BRIO, LILLABO, LUPILU et WOOD N
-            PLAY appartiennent à leurs propriétaires.
-          </p>
-          <a href={MENTIONS}>Mentions légales et vie privée</a>
-        </footer>
-      </body>
-    </html>
-  );
-}
-const Appel = ({ href = '/', children }: { href?: string; children: ReactNode }) => (
-  <a className="appel" href={href}>
-    {children}
-  </a>
-);
-const Cartes = ({ liste }: { liste: Modele[] }) => (
-  <ul className="cartes">
-    {liste.map((c) => (
-      <li key={c.id}>
-        <a href={chemin(c)}>
-          <img src={image(c)} alt={`Plan du circuit ${c.flat}`} width="1200" height="630" loading="lazy" />
-          <strong>{c.flat}</strong>
-          <span>
-            {c.pieces.length} rails, {c.age}, {c.espace.l} × {c.espace.p} cm
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
-);
 
 function Circuit({ c, ...p }: Commun & { c: Modele }) {
   const coffrets = coffretsPour(c);
@@ -173,6 +55,16 @@ function Circuit({ c, ...p }: Commun & { c: Modele }) {
       <Appel href={`/?circuit=${c.id}`}>Voir le circuit en relief</Appel>
       <h2>Les pièces</h2>
       <Pieces c={c} />
+      <p>
+        En savoir plus :{' '}
+        {famillesDe(c).map((f, i) => (
+          <span key={f.id}>
+            {i > 0 && ', '}
+            <a href={cheminFamille(f)}>{f.nom.toLowerCase()}</a>
+          </span>
+        ))}
+        .
+      </p>
       <h2>La place à prévoir</h2>
       <p>
         Le circuit occupe {c.espace.l} × {c.espace.p} cm. Pour s’asseoir et jouer autour, compte{' '}
@@ -292,31 +184,6 @@ function Coffrets(p: Commun) {
   );
 }
 
-// Ce que le guide lit d'une pièce du catalogue.
-interface Piece {
-  id: string;
-  brand: string;
-  kind: string;
-  name: string;
-  length?: number | null;
-  radius?: number | null;
-  angle?: number | null;
-  retired?: boolean;
-  confidence: string;
-  sources: string[];
-}
-const REFERENCES: Record<string, { url: string; title: string }> = catalogue.sources;
-const MARQUES: Record<string, string> = { brio: 'BRIO', lillabo: 'LILLABO', lidl: 'LUPILU' };
-const COTES = (catalogue.pieces as Piece[]).filter(
-  (q) =>
-    MARQUES[q.brand] &&
-    !q.retired &&
-    (RAYON(q) || (q.kind === 'droit' && q.length && !/plastique|gare|niveau|adaptateur/i.test(q.name))),
-);
-function RAYON(q: Piece) {
-  return q.kind === 'courbe' && q.radius && q.angle;
-}
-const SOURCES = [...new Set([...COTES.flatMap((q) => q.sources), ...catalogue.compatibility_sources])];
 function Guide(p: Commun) {
   const tour = (r: number) => Math.ceil((2 * (r + 20)) / 10);
   return (
@@ -373,7 +240,7 @@ function Guide(p: Commun) {
           <tbody>
             {COTES.map((q) => (
               <tr key={q.id}>
-                <td>{MARQUES[q.brand]}</td>
+                <td>{NOMS[q.brand]}</td>
                 <td>{q.name}</td>
                 <td>
                   {RAYON(q)
@@ -511,6 +378,12 @@ const Accueil = () => (
       <li>
         <a href={GUIDE}>Les rails BRIO, LILLABO et LUPILU sont-ils compatibles ?</a>
       </li>
+      <li>
+        <a href={PIECES}>Aiguillages, ponts, gares : toutes les pièces</a>
+      </li>
+      <li>
+        <a href={TRAINS}>Les trains BRIO, LILLABO et LUPILU</a>
+      </li>
     </ul>
   </main>
 );
@@ -538,14 +411,21 @@ const TeteAccueil = ({ site }: { site: string }) => (
   </>
 );
 
+// Garde ensemble, en fin de ligne, un nombre et son unité, ou un mot et le signe qui le suit.
+const insecables = (html: string) =>
+  html.replace(/<(style|script)\b.*?<\/\1>|>[^<]+/gs, (t) =>
+    t[0] === '<' ? t : t.replace(/ (?=[:;?!»])|(?<=«) |(?<=\d) (?=(?:mm|cm|m)\b)/g, '\u00a0'),
+  );
 export function pages({ site, css, mentions }: Commun & { mentions: Infos }) {
   const p = { site, css },
-    html = (e: ReactElement) => '<!doctype html>' + renderToStaticMarkup(e),
+    r = rayons(p),
+    html = (e: ReactElement) => '<!doctype html>' + insecables(renderToStaticMarkup(e)),
     indexees: Record<string, string> = {
       '/circuits/': html(<Liste {...p} />),
       ...Object.fromEntries(CIRCUITS.map((c) => [chemin(c), html(<Circuit c={c} {...p} />)])),
       '/coffrets/': html(<Coffrets {...p} />),
       [GUIDE]: html(<Guide {...p} />),
+      ...Object.fromEntries(Object.entries(r.pages).map(([u, e]) => [u, html(e)])),
       [MENTIONS]: html(<Mentions mentions={mentions} {...p} />),
     };
   return {
@@ -553,6 +433,7 @@ export function pages({ site, css, mentions }: Commun & { mentions: Infos }) {
     perdue: html(<Perdue {...p} />),
     accueil: renderToStaticMarkup(<Accueil />),
     tete: site ? renderToStaticMarkup(<TeteAccueil site={site} />) : '',
-    images: CIRCUITS.map((c): [string, Modele] => [image(c), c]),
+    // Adresse et dessin de chaque image, que le build convertit en PNG.
+    images: [...CIRCUITS.map((c): [string, string] => [image(c), affiche(c)]), ...r.images],
   };
 }
