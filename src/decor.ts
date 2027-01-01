@@ -19,25 +19,24 @@ export interface Route {
   W: (u: number, v: number) => XY;
   ph: number;
 }
-export interface Pompe {
+export interface Maison {
   x: number;
   y: number;
   h: number;
-}
-export interface Maison extends Pompe {
   moulin: boolean;
   c: number;
 }
-export interface Bonhomme extends Pompe {
+export interface Bonhomme {
+  x: number;
+  y: number;
+  h: number;
   r: number;
   ph: number;
   c: number;
 }
 export interface Decor {
-  station: boolean;
   eaux: Eau[];
   routes: Route[];
-  pompes: Pompe[];
   maisons: Maison[];
   arbres: Point[];
   bonshommes: Bonhomme[];
@@ -124,13 +123,10 @@ export function obstacles(c: Circuit): Disque[] {
   return o;
 }
 
-// `veut` : la famille a une station essence, posée au bord de la route.
-export function decorer(source: Circuit, veut = false): Decor {
+export function decorer(source: Circuit): Decor {
   // Le résultat est gardé sur le circuit lui-même.
-  const c: Circuit & { decor?: Decor } = source,
-    // Une station essence déjà posée dans le circuit suffit.
-    station = veut && !c.acc.some((a) => a.t === 'SE');
-  if (c.decor?.station === station) return c.decor;
+  const c: Circuit & { decor?: Decor } = source;
+  if (c.decor) return c.decor;
   const des = hasard(c.id || c.flat),
     fond = obstacles(c),
     R = c.rad + 62 - BORD,
@@ -239,18 +235,6 @@ export function decorer(source: Circuit, veut = false): Decor {
       break chemin;
     }
 
-  const pompes: Pompe[] = [];
-  if (station)
-    for (const min of [62, 58]) {
-      const axes = routes.flatMap((r) => semer([r.W(-r.L / 2, 0), r.W(r.L / 2, 0)], 25)),
-        q = chercher(min, (p, d) => (axes.length ? loin(axes, p) : 0) + d * 0.1);
-      if (!q) continue;
-      // Pompes tournées vers la vue de départ.
-      pompes.push({ x: q[0], y: q[1], h: Math.PI / 4 });
-      occuper([[...q, 57]]);
-      break;
-    }
-
   const maisons: Maison[] = [],
     nm = Math.min(5, Math.max(1, Math.round(c.rad / 230))),
     rang = des() < 0.5 ? 1 : 0; // les moulins alternent avec les maisons
@@ -326,5 +310,5 @@ export function decorer(source: Circuit, veut = false): Decor {
       q: XY = [c.cx + d * Math.cos(a), c.cy + d * Math.sin(a)];
     if (libre(...q) > 9 && loin(semis, q) > 26) semis.push([...q, des()]);
   }
-  return (c.decor = { station, eaux, routes, pompes, maisons, arbres, bonshommes, semis });
+  return (c.decor = { eaux, routes, maisons, arbres, bonshommes, semis });
 }

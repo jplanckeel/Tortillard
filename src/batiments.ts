@@ -4,7 +4,6 @@
 import { BLUE, INK, RED, YEL } from '../shared/data.ts';
 import { EMPRISE, HAUT, circ, mix, offset, reperer } from '../shared/geometry.ts';
 import { ranger } from './ordre.ts';
-import { essence } from './vie.ts';
 import type { Accessoire, Code, Point, XY } from '../shared/types.ts';
 import type { Objet, Scene } from './scene.ts';
 
@@ -617,10 +616,6 @@ const DESSINS: Record<Code, (o: Outils, volant: Outils) => void> = {
     });
     boite(-40, 40, 68, 146, 104, 112, BLUE);
     rond(0, 107, 12, 112, 124, CIEL, { k: 0.6 });
-  },
-  SE: ({ S, W, l }) => {
-    const [a, b] = [W(0, 64), W(1, 64)];
-    l.push(essence(S, { x: a[0], y: a[1], h: Math.atan2(b[1] - a[1], b[0] - a[0]) }));
   },
   VO: (o) => {
     const { rond } = o;

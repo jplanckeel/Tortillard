@@ -325,7 +325,7 @@ export function conduire(S: Scene, now: number, dt: number) {
     fige = S.rm.matches,
     temps = fige ? 0 : now / 1000,
     souffle = fige ? 0 : vent(temps),
-    d = decorer(c, S.station),
+    d = decorer(c),
     eau = TEINTES[S.saison].eau,
     neige = (k: string) => (S.blanc > 0.01 ? mix(k, '#ffffff', S.blanc * 0.82) : k),
     rs = c.rad + 62;
