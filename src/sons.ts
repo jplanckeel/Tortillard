@@ -1,3 +1,4 @@
+import { trad } from '../shared/langue.ts';
 // Klaxons et petites musiques, fabriqués par le navigateur : aucun fichier à charger.
 // Une musique = suite de [note MIDI, durée en temps]. Airs traditionnels ou tombés dans le domaine public.
 type Note = [midi: number, temps: number];
@@ -15,42 +16,42 @@ const suite = (t: string) => t.split(' ').map((q) => q.split(':').map(Number) as
 
 export const MUSIQUES: Record<string, Musique> = {
   tramway: {
-    n: 'Frère Jacques',
+    n: trad`Frère Jacques`,
     t: 0.36,
     m: suite(
       '60:1 62:1 64:1 60:1 60:1 62:1 64:1 60:1 64:1 65:1 67:2 64:1 65:1 67:2 67:.5 69:.5 67:.5 65:.5 64:1 60:1 67:.5 69:.5 67:.5 65:.5 64:1 60:1 60:1 55:1 60:2 60:1 55:1 60:2',
     ),
   },
   navette: {
-    n: 'Sur le pont d’Avignon',
+    n: trad`Sur le pont d’Avignon`,
     t: 0.34,
     m: suite(
       '60:1 60:1 60:2 62:1 62:1 62:2 64:1 65:1 67:1 60:1 59:1 60:1 62:1 55:1 60:1 60:1 60:2 62:1 62:1 62:2 64:1 65:1 67:1 60:1 62:1 59:1 60:2',
     ),
   },
   rapide: {
-    n: 'Vive le vent',
+    n: trad`Vive le vent`,
     t: 0.27,
     m: suite(
       '64:1 64:1 64:2 64:1 64:1 64:2 64:1 67:1 60:1.5 62:.5 64:4 65:1 65:1 65:1.5 65:.5 65:1 64:1 64:1 64:.5 64:.5 67:1 67:1 65:1 62:1 60:4',
     ),
   },
   diesel: {
-    n: 'J’ai du bon tabac',
+    n: trad`J’ai du bon tabac`,
     t: 0.32,
     m: suite(
       '60:1 62:1 64:1 60:1 62:2 62:1 64:1 65:2 65:2 64:2 64:2 60:1 62:1 64:1 60:1 62:2 62:1 64:1 65:2 67:2 60:4',
     ),
   },
   camion: {
-    n: 'Au clair de la lune',
+    n: trad`Au clair de la lune`,
     t: 0.38,
     m: suite(
       '60:1 60:1 60:1 62:1 64:2 62:2 60:1 64:1 62:1 62:1 60:4 60:1 60:1 60:1 62:1 64:2 62:2 60:1 64:1 62:1 62:1 60:4',
     ),
   },
   vapeur: {
-    n: 'Ah ! vous dirai-je, maman',
+    n: trad`Ah ! vous dirai-je, maman`,
     t: 0.38,
     m: suite('60:1 60:1 67:1 67:1 69:1 69:1 67:2 65:1 65:1 64:1 64:1 62:1 62:1 60:2'),
   },
@@ -58,39 +59,39 @@ export const MUSIQUES: Record<string, Musique> = {
 // Klaxon = suite de coups [départ, durée, fréquences, timbre, volume].
 export const KLAXONS: Record<string, Klaxon> = {
   vapeur: {
-    n: 'Tchou tchou !',
+    n: trad`Tchou tchou !`,
     c: [
       [0, 0.22, [523, 659, 784], 'triangle', 0.09],
       [0.32, 0.55, [523, 659, 784], 'triangle', 0.09],
     ],
   },
   tramway: {
-    n: 'Ding ding !',
+    n: trad`Ding ding !`,
     c: [
       [0, 0.5, [1568, 3136, 4390], 'cloche', 0.1],
       [0.26, 0.9, [1568, 3136, 4390], 'cloche', 0.1],
     ],
   },
   navette: {
-    n: 'Tut tut !',
+    n: trad`Tut tut !`,
     c: [
       [0, 0.16, [587, 740], 'triangle', 0.12],
       [0.24, 0.3, [587, 740], 'triangle', 0.12],
     ],
   },
   rapide: {
-    n: 'Tou tou !',
+    n: trad`Tou tou !`,
     c: [
       [0, 0.38, [660, 662], 'sawtooth', 0.045],
       [0.4, 0.6, [554, 556], 'sawtooth', 0.045],
     ],
   },
   diesel: {
-    n: 'Pouuut !',
+    n: trad`Pouuut !`,
     c: [[0, 0.95, [185, 233, 311, 370], 'sawtooth', 0.045]],
   },
   camion: {
-    n: 'Pouet pouet !',
+    n: trad`Pouet pouet !`,
     c: [
       [0, 0.15, [392, 494], 'square', 0.04],
       [0.22, 0.32, [392, 494], 'square', 0.04],

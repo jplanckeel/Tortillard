@@ -7,17 +7,18 @@ import { nouvelId } from './memoire.ts';
 import { FORMES, WAGONS, aDesFeux, portrait, type Dessinable } from './modeles.ts';
 import { ILLISIBLE, reduire } from './photo.ts';
 import Feuille, { Choix, Compteur } from './Feuille.tsx';
+import { pluriel, trad } from '../shared/langue.ts';
 
 const COULEURS: [couleur: string, nom: string][] = [
-  [RED, 'rouge'],
-  [YEL, 'jaune'],
-  ['#2FA050', 'vert'],
-  ['#F47B20', 'orange'],
-  [BLUE, 'bleu'],
-  ['#8FD3FF', 'bleu ciel'],
-  [PINK, 'rose'],
-  ['#746C84', 'gris'],
-  ['#FFFFFF', 'blanc'],
+  [RED, trad`rouge`],
+  [YEL, trad`jaune`],
+  ['#2FA050', trad`vert`],
+  ['#F47B20', trad`orange`],
+  [BLUE, trad`bleu`],
+  ['#8FD3FF', trad`bleu ciel`],
+  [PINK, trad`rose`],
+  ['#746C84', trad`gris`],
+  ['#FFFFFF', trad`blanc`],
 ];
 // Le même modèle que sur les circuits, vu de trois quarts.
 export function Portrait({ t }: { t: Dessinable }) {
@@ -27,7 +28,7 @@ export function Portrait({ t }: { t: Dessinable }) {
     <svg
       viewBox={[p.x - (w - p.w) / 2 - 2, p.y - 2, w + 4, p.h + 4].map((q) => q.toFixed(1)).join(' ')}
       role="img"
-      aria-label={t.n || 'Mon train'}
+      aria-label={t.n || trad`Mon train`}
       preserveAspectRatio="xMidYMax meet"
     >
       {p.faces.map((f, i) => (
@@ -48,7 +49,7 @@ function Couleurs({ titre, v, set }: { titre: string; v?: string; set: (c: strin
     <fieldset className="chx">
       <legend>{titre}</legend>
       {[
-        ...(COULEURS.some(([c]) => c === depart) ? [] : [[depart, 'couleur d’origine'] as const]),
+        ...(COULEURS.some(([c]) => c === depart) ? [] : [[depart, trad`couleur d’origine`] as const]),
         ...COULEURS,
       ].map(([c, n]) => (
         <button
@@ -91,14 +92,14 @@ function Vitrine({
         >
           {dessin}
           <strong>{nom}</strong>
-          {deja && <small>Déjà à toi</small>}
+          {deja && <small>{trad`Déjà à toi`}</small>}
         </button>
       </li>
     );
   return (
     <Feuille
       large
-      titre="Lesquels as-tu ?"
+      titre={trad`Lesquels as-tu ?`}
       fermer={fermer}
       pied={
         <button
@@ -108,11 +109,11 @@ function Vitrine({
             fermer();
           }}
         >
-          {n ? `Ajouter ${n > 1 ? `les ${n} modèles` : 'ce modèle'}` : 'Fermer'}
+          {n ? trad`Ajouter ${n > 1 ? trad`les ${n} modèles` : trad`ce modèle`}` : trad`Fermer`}
         </button>
       }
     >
-      <Choix titre="Genre" options={[['', 'Tous'], ...Object.entries(FAMILLES)]} v={g} set={setG} />
+      <Choix titre={trad`Genre`} options={[['', trad`Tous`], ...Object.entries(FAMILLES)]} v={g} set={setG} />
       <ul className="modeles">
         {MODELES.filter((t) => !g || t.g === g).map((t) =>
           carte(
@@ -124,7 +125,7 @@ function Vitrine({
         )}
       </ul>
       <button className="ajout" onClick={dessiner}>
-        <b aria-hidden="true">+</b> Le mien n’y est pas, je le dessine
+        <b aria-hidden="true">+</b> {trad`Le mien n’y est pas, je le dessine`}
       </button>
     </Feuille>
   );
@@ -149,22 +150,24 @@ function Formulaire({
     maj = (o: Partial<Train>) => setT((x) => ({ ...x, ...o }));
   return (
     <Feuille
-      titre={!depart ? 'Nouveau train' : FORMES[t.f] ? 'Modifier le train' : 'Modifier le véhicule'}
+      titre={
+        !depart ? trad`Nouveau train` : FORMES[t.f] ? trad`Modifier le train` : trad`Modifier le véhicule`
+      }
       fermer={fermer}
       pied={
         <button
           className="gros"
           onClick={() => {
-            const e = valider({ ...t, n: t.n.trim() || 'Mon train' });
+            const e = valider({ ...t, n: t.n.trim() || trad`Mon train` });
             e ? setErr(e) : fermer();
           }}
         >
-          {depart ? 'Enregistrer' : 'Ajouter à ma collection'}
+          {depart ? trad`Enregistrer` : trad`Ajouter à ma collection`}
         </button>
       }
     >
       <div className="vitrine">
-        {t.photo ? <img src={t.photo} alt={t.n || 'Mon train'} /> : <Portrait t={t} />}
+        {t.photo ? <img src={t.photo} alt={t.n || trad`Mon train`} /> : <Portrait t={t} />}
       </div>
       {err && (
         <p role="alert" className="err">
@@ -172,30 +175,30 @@ function Formulaire({
         </p>
       )}
       <label className="champ">
-        Son nom
+        {trad`Son nom`}
         <input
           value={t.n}
           maxLength={40}
           onChange={(e) => maj({ n: e.target.value })}
-          placeholder="Le petit rapide"
+          placeholder={trad`Le petit rapide`}
         />
       </label>
       {FORMES[t.f] && (
-        <Choix titre="Modèle" options={Object.entries(FORMES)} v={t.f} set={(v) => maj({ f: v })} />
+        <Choix titre={trad`Modèle`} options={Object.entries(FORMES)} v={t.f} set={(v) => maj({ f: v })} />
       )}
-      <Couleurs titre="Couleur principale" v={t.c1} set={(v) => maj({ c1: v })} />
-      <Couleurs titre="Seconde couleur" v={t.c2} set={(v) => maj({ c2: v })} />
+      <Couleurs titre={trad`Couleur principale`} v={t.c1} set={(v) => maj({ c1: v })} />
+      <Couleurs titre={trad`Seconde couleur`} v={t.c2} set={(v) => maj({ c2: v })} />
       {tracte(t) && (
         <div className="ligne">
-          <strong>Wagons</strong>
-          <Compteur q={t.w || 0} set={(v) => maj({ w: v })} min={0} max={4} nom="wagons" />
+          <strong>{trad`Wagons`}</strong>
+          <Compteur q={t.w || 0} set={(v) => maj({ w: v })} min={0} max={4} nom={trad`wagons`} />
         </div>
       )}
       {tracte(t) && t.w! > 0 && (
         <Choix
-          titre="Quels wagons ?"
+          titre={trad`Quels wagons ?`}
           options={[
-            ...(FORMES[t.f] ? [['', 'Les siens'] as [string, string]] : []),
+            ...(FORMES[t.f] ? [['', trad`Les siens`] as [string, string]] : []),
             ...Object.entries(WAGONS).map(([k, [n]]): [string, string] => [k, n]),
           ]}
           v={t.wag || (FORMES[t.f] ? '' : 'bois')}
@@ -203,24 +206,24 @@ function Formulaire({
         />
       )}
       <Choix
-        titre="Il roule comment ?"
+        titre={trad`Il roule comment ?`}
         options={Object.entries(POW)}
         v={t.pow || ''}
         set={(v) => maj({ pow: v })}
       />
       <Choix
-        titre="Des phares ?"
+        titre={trad`Des phares ?`}
         options={[
-          [true, 'Oui'],
-          [false, 'Non'],
+          [true, trad`Oui`],
+          [false, trad`Non`],
         ]}
         v={aDesFeux(t)}
         set={(v) => maj({ feux: v })}
       />
       <Choix
-        titre="Marque"
+        titre={trad`Marque`}
         options={[...new Set([...MARQUES.slice(0, 3), t.b || 'Autre', 'Autre'])].map(
-          (m): [string, string] => [m, m],
+          (m): [string, string] => [m, trad(m)],
         )}
         v={t.b || 'Autre'}
         set={(v) => maj({ b: v })}
@@ -245,12 +248,13 @@ function Formulaire({
       />
       <div className="duo">
         <button className="leger" onClick={() => f.current!.click()}>
-          {t.photo ? 'Changer la photo' : 'Mettre une vraie photo'}
+          {t.photo ? trad`Changer la photo` : trad`Mettre une vraie photo`}
         </button>
         {t.photo && (
-          <button className="leger" onClick={() => maj({ photo: undefined })}>
-            Revenir au dessin
-          </button>
+          <button
+            className="leger"
+            onClick={() => maj({ photo: undefined })}
+          >{trad`Revenir au dessin`}</button>
         )}
         {depart && (
           <button
@@ -261,7 +265,11 @@ function Formulaire({
               fermer();
             }}
           >
-            {sur ? 'Oui, supprimer' : FORMES[t.f] ? 'Supprimer ce train' : 'Supprimer ce véhicule'}
+            {sur
+              ? trad`Oui, supprimer`
+              : FORMES[t.f]
+                ? trad`Supprimer ce train`
+                : trad`Supprimer ce véhicule`}
           </button>
         )}
       </div>
@@ -277,7 +285,7 @@ export default function Trains({ v }: { v: Vue }) {
     q = liste.length;
   return (
     <section
-      aria-label="Mes trains"
+      aria-label={trad`Mes trains`}
       data-ecran="trains"
       className="sc tr"
       style={{
@@ -287,18 +295,16 @@ export default function Trains({ v }: { v: Vue }) {
         transition: `opacity .3s, transform .6s cubic-bezier(.2,.9,.2,1), visibility 0s linear ${v.garage.d}`,
       }}
     >
-      <h2 data-titre tabIndex={-1}>
-        Mes trains
-      </h2>
+      <h2 data-titre tabIndex={-1}>{trad`Mes trains`}</h2>
       <p>
-        {q ? `${q} ${q > 1 ? 'modèles' : 'modèle'} au dépôt. ` : 'Le dépôt est vide. '}
+        {q ? trad`${q} ${pluriel(q) ? trad`modèles` : trad`modèle`} au dépôt.` : trad`Le dépôt est vide.`}{' '}
         {q
-          ? `Choisis ceux qui roulent ensemble, ${v.trains.max} au maximum.`
-          : 'Ajoute ton premier train ou tes voitures.'}
+          ? trad`Choisis ceux qui roulent ensemble, ${v.trains.max} au maximum.`
+          : trad`Ajoute ton premier train ou tes voitures.`}
       </p>
       {piste.length > 0 && (
         <button className="gros tr-v" onClick={v.trains.voir}>
-          {piste.length > 1 ? `Voir rouler les ${piste.length} trains` : 'Voir rouler le train'}
+          {piste.length > 1 ? trad`Voir rouler les ${piste.length} trains` : trad`Voir rouler le train`}
         </button>
       )}
       <div className="tr-g">
@@ -310,7 +316,7 @@ export default function Trains({ v }: { v: Vue }) {
               {[
                 t.b !== 'Autre' && t.b,
                 t.pow && POW[t.pow],
-                t.w ? t.w + (t.w > 1 ? ' wagons' : ' wagon') : tracte(t) && 'sans wagon',
+                t.w ? (t.w > 1 ? trad`${t.w} wagons` : trad`${t.w} wagon`) : tracte(t) && trad`sans wagon`,
               ]
                 .filter(Boolean)
                 .join(', ')}
@@ -322,16 +328,19 @@ export default function Trains({ v }: { v: Vue }) {
                 disabled={!piste.includes(t.id) && v.trains.plein}
                 onClick={() => v.trains.rouler(t.id)}
               >
-                {piste.includes(t.id) ? 'Sur les rails' : 'Faire rouler'}
+                {piste.includes(t.id) ? trad`Sur les rails` : trad`Faire rouler`}
               </button>
-              <button className="leger" aria-label={'Modifier : ' + t.n} onClick={() => setForm(t)}>
-                Modifier
-              </button>
+              <button
+                className="leger"
+                aria-label={trad`Modifier : ${t.n}`}
+                onClick={() => setForm(t)}
+              >{trad`Modifier`}</button>
             </div>
           </article>
         ))}
         <button className="tr-n" onClick={() => setVitrine(true)}>
-          <b aria-hidden="true">+</b>Ajouter un train ou un véhicule
+          <b aria-hidden="true">+</b>
+          {trad`Ajouter un train ou un véhicule`}
         </button>
       </div>
       {vitrine && (

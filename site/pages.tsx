@@ -313,10 +313,11 @@ function Mentions({ mentions: m, ...p }: Commun & { mentions: Infos }) {
       <h2>Ce qui reste sur ton appareil</h2>
       <p>
         Ton bac, tes trains avec leurs photos, la tranche d’âge choisie pour les missions, les circuits que tu
-        construis ou inventes et ton album (photos, prénoms et dates) sont enregistrés dans le navigateur de
-        ton appareil. {NOM} ne les envoie pas au serveur. Un circuit que tu as construit ne quitte ton
-        appareil que si tu le partages toi-même, et le partage ne contient ni ton bac, ni tes trains, ni ton
-        album. L’application y garde aussi une copie de ses propres fichiers, pour marcher sans connexion.
+        construis ou inventes, ton album (photos, prénoms et dates) et la langue de l’application sont
+        enregistrés dans le navigateur de ton appareil. {NOM} ne les envoie pas au serveur. Un circuit que tu
+        as construit ne quitte ton appareil que si tu le partages toi-même, et le partage ne contient ni ton
+        bac, ni tes trains, ni ton album. L’application y garde aussi une copie de ses propres fichiers, pour
+        marcher sans connexion.
       </p>
       <p>
         Les missions sont lues par une voix déjà installée sur ton appareil. L’application n’utilise pas les

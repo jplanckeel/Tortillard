@@ -5,6 +5,7 @@ import { TONS } from '../shared/circuits.ts';
 import { analyser, nettoyer, versCircuit } from '../shared/atelier.ts';
 import { CIRCUITS } from '../shared/data.ts';
 import type { Perso, Rail } from '../shared/types.ts';
+import { trad } from '../shared/langue.ts';
 
 // Ce que l'adresse demande à l'application, à fondre dans son état de départ.
 export interface Demande {
@@ -47,7 +48,7 @@ export function lirePartage(ancre: string): Perso | null {
   if (!m || !analyser(m).bon) return null;
   const p: Perso = {
     id: RECU,
-    nom: (q.get('nom') || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Circuit reçu',
+    nom: (q.get('nom') || '').replace(/\s+/g, ' ').trim().slice(0, 40) || trad`Circuit reçu`,
     ton: Object.hasOwn(TONS, ton) ? ton : 'jaune',
     m,
     ...(q.has('inv') && { inv: true }),

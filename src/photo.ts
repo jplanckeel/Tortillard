@@ -1,3 +1,4 @@
+import { trad } from '../shared/langue.ts';
 // Réduit une photo choisie par la famille. Redessinée, elle perd aussi la position GPS écrite par le téléphone.
 export async function reduire(fichier: Blob, max: number) {
   const img = await createImageBitmap(fichier),
@@ -12,7 +13,7 @@ export async function reduire(fichier: Blob, max: number) {
   img.close();
   return c;
 }
-export const ILLISIBLE = 'Cette photo ne peut pas être lue. Essaie avec une image JPEG ou PNG.';
+export const ILLISIBLE = trad`Cette photo ne peut pas être lue. Essaie avec une image JPEG ou PNG.`;
 // 1 600 px : assez pour la moitié d'une page A4 imprimée, pour environ 400 Ko.
 export async function photoAlbum(fichier: Blob) {
   const c = await reduire(fichier, 1600);

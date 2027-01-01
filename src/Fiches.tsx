@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { Circuit, Code, Ligne, Point, RailPose, Train } from '../shared/types.ts';
 import { cases, couleur, pasAPas, type Pas } from './pas.ts';
 import { Portrait } from './Trains.tsx';
+import { trad } from '../shared/langue.ts';
 
 // Fiches imprimées. Tout ce qui s'adresse à l'enfant est une image ; le texte est réservé aux parents.
 const VOIE = 'M22 27H60A11.5 11.5 0 0 1 60 50H40A11.5 11.5 0 0 0 40 73H70',
@@ -289,7 +290,7 @@ const Besoin = ({ c, points }: { c: Circuit; points?: boolean }) => (
 );
 const Parents = ({ children }: { children: ReactNode }) => (
   <aside>
-    <b>Pour les parents</b> {children}
+    <b>{trad`Pour les parents`}</b> {children}
   </aside>
 );
 export const Logo = () => (
@@ -308,17 +309,11 @@ const Signature = () => (
   </footer>
 );
 const place = (c: Circuit) =>
-  `Circuit de ${c.espace.l} × ${c.espace.p} cm, ${c.espace.jeu.join(' × ')} cm avec les joueurs autour.`;
+  trad`Circuit de ${c.espace.l} × ${c.espace.p} cm, ${c.espace.jeu.join(' × ')} cm avec les joueurs autour.`;
 const mission = (c: Circuit, age: number) => (c.missions || MISSIONS[c.id])[age];
 const Mission = ({ c, age }: { c: Circuit; age: number }) => {
   const [t, d] = mission(c, age);
-  return (
-    <>
-      À lire à voix haute : « {t}
-      {/[!?]$/.test(t) ? '' : '.'} {d}
-      {'\u00a0'}»
-    </>
-  );
+  return <>{trad`À lire à voix haute : « ${t}${/[!?]$/.test(t) ? '' : '.'} ${d}\u00a0»`}</>;
 };
 const Titre = ({ c, train }: { c: Circuit; train?: Train }) => (
   <header style={{ background: c.bg, color: c.fg }}>
@@ -342,8 +337,8 @@ export const Affiche = ({ c, age, train }: Fiche) => (
     <Dessin c={c} />
     <Besoin c={c} points />
     <Parents>
-      Chaque couleur est une forme de rail. Cherchez la même forme en bois, puis posez-la là où le plan a
-      cette couleur. {place(c)} <Mission c={c} age={age} />
+      {trad`Chaque couleur est une forme de rail. Cherchez la même forme en bois, puis posez-la là où le plan a cette couleur. ${place(c)}`}{' '}
+      <Mission c={c} age={age} />
     </Parents>
     <Signature />
   </article>
@@ -360,10 +355,7 @@ export function Livret({ c, age, train }: Fiche) {
       <article className="page">
         <Titre c={c} />
         <Dessin c={c} fete train={train} />
-        <Parents>
-          {c.age}, {c.pieces.length} rails. {place(c)} Page 2, sortez ensemble les pièces dessinées. Ensuite,
-          à chaque image, l’enfant pose les rails en couleur ; ceux déjà posés sont pâles.
-        </Parents>
+        <Parents>{trad`${c.age}, ${c.pieces.length} rails. ${place(c)} Page 2, sortez ensemble les pièces dessinées. Ensuite, à chaque image, l’enfant pose les rails en couleur ; ceux déjà posés sont pâles.`}</Parents>
         <Signature />
       </article>
       <article className="page">
@@ -372,10 +364,7 @@ export function Livret({ c, age, train }: Fiche) {
             <Case key={i} t={t} ech={ech} />
           ))}
         </ul>
-        <Parents>
-          Une case, une pièce. L’enfant cherche la même et colle une gommette ou fait une croix quand il l’a
-          trouvée.
-        </Parents>
+        <Parents>{trad`Une case, une pièce. L’enfant cherche la même et colle une gommette ou fait une croix quand il l’a trouvée.`}</Parents>
         <Signature />
       </article>
       {pages.map((l, k) => (

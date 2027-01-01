@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { NAMES, RAY, TRAINS } from '../shared/data.ts';
+import { AGES, NAMES, RAY, TRAINS } from '../shared/data.ts';
 import { arrivee, coins, depart, icon, toD } from '../shared/geometry.ts';
 import type { Circuit, EtapeMontage, Ligne, Point, Pose, RailPose } from '../shared/types.ts';
 import type { Vue } from './App.tsx';
 import Feuille, { Choix, Rail } from './Feuille.tsx';
 import { Affiche, Carte, Livret } from './Fiches.tsx';
 import { pagesLivret } from './pas.ts';
+import { minuscule, pluriel, trad } from '../shared/langue.ts';
 
-const AGES = ['2-3 ans', '4-5 ans', '6 ans et +'];
 type Format = 'livret' | 'affiche' | 'carte';
 // Impression ouverte : `depart` est le circuit coché d'avance, s'il y en a un.
 export interface VueImpression {
@@ -18,10 +18,9 @@ export interface VueImpression {
   fermer: () => void;
 }
 const AIDES: Record<Format, string> = {
-  livret:
-    'À suivre avec un enfant qui ne sait pas lire : les pièces à trouver, puis deux ou trois rails par image.',
-  affiche: 'Le plan en couleurs et les pièces, en grand, sur une seule page.',
-  carte: 'Quatre cartes à découper : le plan en couleurs, les pièces et une mission.',
+  livret: trad`À suivre avec un enfant qui ne sait pas lire : les pièces à trouver, puis deux ou trois rails par image.`,
+  affiche: trad`Le plan en couleurs et les pièces, en grand, sur une seule page.`,
+  carte: trad`Quatre cartes à découper : le plan en couleurs, les pièces et une mission.`,
 };
 const milieu = (l: Ligne) => {
   if (l.length > 2) return l[Math.floor(l.length / 2)];
@@ -39,7 +38,7 @@ export function Plan({ c, numeros }: { c: Pose; numeros?: boolean }) {
       return toD([[q(a, 24), q(a, 120), q(b, 120), q(b, 24)]]) + 'Z';
     };
   return (
-    <svg className="plan" viewBox={c.vb} role="img" aria-label={'Plan : ' + c.flat}>
+    <svg className="plan" viewBox={c.vb} role="img" aria-label={trad`Plan : ${c.flat}`}>
       {c.acc.map((a, i) => (
         <path key={'a' + i} d={toD([coins(a)]) + 'Z'} fill="#BFE0FF" stroke="#2A1036" strokeWidth="3" />
       ))}
@@ -78,13 +77,13 @@ export function Plan({ c, numeros }: { c: Pose; numeros?: boolean }) {
 }
 // Précision utile à la pose : côté du virage ou de la branche, rampe, passage sur le pont.
 const sens = (s: EtapeMontage, p: RailPose, c: Pose) => {
-  if (s.acc) return `, au rail ${c.pieces.indexOf(c.acc.find((a) => c.steps[a.st] === s)!.sur) + 1}`;
-  const cote = s.s > 0 ? 'à gauche' : 'à droite',
+  if (s.acc) return trad`, au rail ${c.pieces.indexOf(c.acc.find((a) => c.steps[a.st] === s)!.sur) + 1}`;
+  const cote = s.s > 0 ? trad`à gauche` : trad`à droite`,
     l = p.lines[0];
   if (RAY[s.t]) return ' ' + cote;
-  if (depart(s.t) || arrivee(s.t)) return ', branche ' + cote;
-  if (s.t === 'N') return l[l.length - 1][2] > l[0][2] ? ', on monte' : ', on descend';
-  return p.hi ? ', sur le pont' : '';
+  if (depart(s.t) || arrivee(s.t)) return trad`, branche ${cote}`;
+  if (s.t === 'N') return l[l.length - 1][2] > l[0][2] ? trad`, on monte` : trad`, on descend`;
+  return p.hi ? trad`, sur le pont` : '';
 };
 export function Etapes({ c }: { c: Pose }) {
   let k = 1;
@@ -95,8 +94,8 @@ export function Etapes({ c }: { c: Pose }) {
         if (!s.acc) k += s.n;
         return (
           <li key={i}>
-            <b>{s.acc ? '+' : s.n > 1 ? `${a} à ${k - 1}` : a}</b> {s.n}{' '}
-            {NAMES[s.t][s.n > 1 ? 1 : 0].toLowerCase()}
+            <b>{s.acc ? '+' : s.n > 1 ? trad`${a} à ${k - 1}` : a}</b> {s.n}{' '}
+            {minuscule(NAMES[s.t][+pluriel(s.n)])}
             {sens(s, c.pieces[a - 1], c)}
           </li>
         );
@@ -110,7 +109,7 @@ export const Pieces = ({ c }: { c: Pose }) => (
       <li key={k}>
         <Rail k={k} icone={icon(k)} l={44} h={26} />
         <span>
-          <b>{n} ×</b> {NAMES[k][n > 1 ? 1 : 0].toLowerCase()}
+          <b>{n} ×</b> {minuscule(NAMES[k][+pluriel(n)])}
         </span>
       </li>
     ))}
@@ -135,39 +134,39 @@ export default function Impression({ v, print }: { v: Vue; print: VueImpression 
   return (
     <Feuille
       large
-      titre="Imprimer des circuits"
+      titre={trad`Imprimer des circuits`}
       fermer={fermer}
       pied={
         <button className="gros" disabled={!pages} onClick={() => window.print()}>
-          {pages ? `Imprimer ${pages} ${pages > 1 ? 'pages' : 'page'}` : 'Choisis un circuit'}
+          {pages
+            ? trad`Imprimer ${pages} ${pluriel(pages) ? trad`pages` : trad`page`}`
+            : trad`Choisis un circuit`}
         </button>
       }
     >
       <Choix
-        titre="Format"
+        titre={trad`Format`}
         options={[
-          ['livret', 'Livret pas à pas'],
-          ['affiche', 'Affiche, 1 page'],
-          ['carte', 'Petites cartes, 4 par page'],
+          ['livret', trad`Livret pas à pas`],
+          ['affiche', trad`Affiche, 1 page`],
+          ['carte', trad`Petites cartes, 4 par page`],
         ]}
         v={format}
         set={setFormat}
       />
       <p className="aide">{AIDES[format]}</p>
       <Choix
-        titre="Mission pour"
+        titre={trad`Mission pour`}
         options={AGES.map((a, i): [number, string] => [i, a])}
         v={age}
         set={setAge}
       />
       <div className="ligne">
-        <strong>Circuits</strong>
+        <strong>{trad`Circuits`}</strong>
         <span className="duo">
-          <button className="leger" onClick={() => setIds(possibles)}>
-            Avec mon bac
-          </button>
+          <button className="leger" onClick={() => setIds(possibles)}>{trad`Avec mon bac`}</button>
           <button className="leger" onClick={() => setIds(tous ? [] : circuits.map((c) => c.id))}>
-            {tous ? 'Aucun' : 'Tous'}
+            {tous ? trad`Aucun` : trad`Tous`}
           </button>
         </span>
       </div>
@@ -181,10 +180,7 @@ export default function Impression({ v, print }: { v: Vue; print: VueImpression 
           >
             <Plan c={c} />
             <strong>{c.flat}</strong>
-            <span>
-              {c.espace.l} × {c.espace.p} cm,{' '}
-              {possibles.includes(c.id) ? 'pièces au complet' : 'il manque des pièces'}
-            </span>
+            <span>{trad`${c.espace.l} × ${c.espace.p} cm, ${possibles.includes(c.id) ? trad`pièces au complet` : trad`il manque des pièces`}`}</span>
           </button>
         ))}
       </div>

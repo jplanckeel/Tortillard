@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Feuille from './Feuille.tsx';
 import type { Appareil } from './installation.ts';
+import { trad } from '../shared/langue.ts';
 
 const trait = {
   fill: 'none',
@@ -17,7 +18,7 @@ export function BoutonInstaller({ installer }: { installer: false | (() => void)
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...trait}>
         <path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 20h16" />
       </svg>
-      Installer sur cet appareil
+      {trad`Installer sur cet appareil`}
     </button>
   );
 }
@@ -31,32 +32,27 @@ const Partager = () => (
 const PAS: Record<Appareil, ReactNode[]> = {
   ios: [
     <>
-      Dans Safari, touche Partager <Partager />. S’il n’est pas visible, touche d’abord le bouton « ··· ».
+      {trad`Dans Safari, touche Partager`} <Partager />
+      {trad`. S’il n’est pas visible, touche d’abord le bouton « ··· ».`}
     </>,
-    'Fais défiler et choisis « Sur l’écran d’accueil ».',
-    'Touche « Ajouter ». L’icône Tortillard arrive avec tes autres applis.',
+    trad`Fais défiler et choisis « Sur l’écran d’accueil ».`,
+    trad`Touche « Ajouter ». L’icône Tortillard arrive avec tes autres applis.`,
   ],
   android: [
-    'Ouvre le menu du navigateur, souvent « ⋮ » ou « ≡ ».',
-    'Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
-    'Confirme. L’icône Tortillard arrive avec tes autres applis.',
+    trad`Ouvre le menu du navigateur, souvent « ⋮ » ou « ≡ ».`,
+    trad`Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».`,
+    trad`Confirme. L’icône Tortillard arrive avec tes autres applis.`,
   ],
 };
 
 export default function Installation({ quoi, fermer }: { quoi: Appareil; fermer: () => void }) {
   return (
     <Feuille
-      titre="Installer Tortillard"
+      titre={trad`Installer Tortillard`}
       fermer={fermer}
-      pied={
-        <button className="gros" onClick={fermer}>
-          J’ai compris
-        </button>
-      }
+      pied={<button className="gros" onClick={fermer}>{trad`J’ai compris`}</button>}
     >
-      <p className="aide">
-        Tortillard s’ouvrira en plein écran, même sans connexion. Rien à télécharger dans un magasin d’applis.
-      </p>
+      <p className="aide">{trad`Tortillard s’ouvrira en plein écran, même sans connexion. Rien à télécharger dans un magasin d’applis.`}</p>
       <ol className="pas">
         {PAS[quoi].map((p, i) => (
           <li key={i}>
@@ -65,10 +61,7 @@ export default function Installation({ quoi, fermer }: { quoi: Appareil; fermer:
         ))}
       </ol>
       {quoi === 'ios' && (
-        <p className="aide">
-          Installe-la avant de remplir ton bac : l’appli installée ne reprend pas le bac enregistré dans
-          Safari.
-        </p>
+        <p className="aide">{trad`Installe-la avant de remplir ton bac : l’appli installée ne reprend pas le bac enregistré dans Safari.`}</p>
       )}
     </Feuille>
   );

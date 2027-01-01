@@ -1,11 +1,12 @@
+import { trad } from '../shared/langue.ts';
 // Saison du jour, couleurs qui vont avec, et vent.
 export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
 export const SAISONS: Saison[] = ['printemps', 'ete', 'automne', 'hiver'];
 export const NOMS: Record<Saison, string> = {
-  printemps: 'Printemps',
-  ete: 'Été',
-  automne: 'Automne',
-  hiver: 'Hiver',
+  printemps: trad`Printemps`,
+  ete: trad`Été`,
+  automne: trad`Automne`,
+  hiver: trad`Hiver`,
 };
 
 // Saisons de l'hémisphère nord, aux dates du calendrier français (à un jour près selon les années).

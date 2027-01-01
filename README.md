@@ -40,6 +40,12 @@ Il faut servir le site en HTTPS (ou sur `localhost`), sinon le mode hors connexi
 
 Le bouton « Partager » d'un circuit envoie un lien, sans compte ni serveur. Un circuit de l'application s'ouvre avec `/?circuit=identifiant`. Un circuit construit ou inventé tient entier dans l'adresse, après le `#` (nom, couleur et rails), que le navigateur n'envoie jamais au serveur. La personne qui l'ouvre voit les rails qui lui manquent et peut garder le circuit sur son appareil. Le format est décrit dans `src/lien.ts` : le changer casserait les liens déjà envoyés.
 
+## Langues
+
+L'application existe en français et en anglais. Elle suit la langue de l'appareil, et un menu sur l'écran d'ouverture et en bas de « Mon bac » permet d'en changer. Les pages publiques restent en français.
+
+Ajouter une langue : copier `src/langues/en.ts`, traduire la colonne de droite, puis ajouter une ligne dans `LANGUES` (`shared/langue.ts`) et une dans `DICTIONNAIRES` (`src/langue.ts`). `npm test` liste les textes oubliés.
+
 ## Référencement
 
 Le build écrit aussi des pages HTML lisibles sans JavaScript : une par circuit dans `/circuits/`, une par famille de pièces dans `/pieces/`, une par marque dans `/marques/`, puis `/trains/`, `/coffrets/` et `/guides/rails-compatibles/`. Elles sont calculées à partir de `shared/` et de `catalogue/`, donc un circuit ou un produit ajouté y apparaît sans rien faire. Une nouvelle sorte de pièce se range dans une famille de `site/familles.ts`, et les trains des marques sont dans `catalogue/trains.json`. `npm run dev` ne les sert pas : lancer `npm run build` puis `npm run preview`.

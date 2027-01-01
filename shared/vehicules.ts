@@ -2,14 +2,15 @@
 // f : dessin dans src/vehicules.ts. aimant : 1 s'il peut tirer des wagons.
 // Cotes et parfois avant ou arrière estimés sur photo. La marque n'est donnée que si elle est écrite sur le jouet.
 import type { Train } from './types.ts';
+import { trad } from './langue.ts';
 
 export const FAMILLES: Record<string, string> = {
-  train: 'Trains',
-  voiture: 'Voitures',
-  course: 'Course',
-  secours: 'Secours',
-  camion: 'Camions et bus',
-  chantier: 'Chantier',
+  train: trad`Trains`,
+  voiture: trad`Voitures`,
+  course: trad`Course`,
+  secours: trad`Secours`,
+  camion: trad`Camions et bus`,
+  chantier: trad`Chantier`,
 };
 export interface Vehicule extends Train {
   g: string;
@@ -61,7 +62,7 @@ const LIGNES: Ligne[] = [
 ];
 export const VEHICULES: Vehicule[] = LIGNES.map(([f, n, g, c1, c2, o]) => ({
   id: 'v-' + f,
-  n,
+  n: trad(n),
   b: 'Autre',
   f,
   g,

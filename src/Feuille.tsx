@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Code, Icone } from '../shared/types.ts';
+import { trad } from '../shared/langue.ts';
 
 // Fenêtre qui monte du bas sur téléphone et se centre sur grand écran.
 export default function Feuille({
@@ -39,7 +40,7 @@ export default function Feuille({
       <div className="fe-c">
         <header>
           <h2>{titre}</h2>
-          <button onClick={fermer} aria-label="Fermer" className="rond">
+          <button onClick={fermer} aria-label={trad`Fermer`} className="rond">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
             </svg>
@@ -78,11 +79,11 @@ export const Compteur = ({
   nom: string;
 }) => (
   <div className="cpt">
-    <button className="rond" onClick={() => set(Math.max(min, q - 1))} aria-label={`Moins : ${nom}`}>
+    <button className="rond" onClick={() => set(Math.max(min, q - 1))} aria-label={trad`Moins : ${nom}`}>
       −
     </button>
     <strong aria-live="polite">{q}</strong>
-    <button className="rond" onClick={() => set(Math.min(max, q + 1))} aria-label={`Plus : ${nom}`}>
+    <button className="rond" onClick={() => set(Math.min(max, q + 1))} aria-label={trad`Plus : ${nom}`}>
       +
     </button>
   </div>

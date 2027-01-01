@@ -11,6 +11,7 @@ import type {
   Quantites,
   Train,
 } from './types.ts';
+import { nombre, trad } from './langue.ts';
 
 // Données : couleurs, rails, circuits, missions et coffrets.
 export const RAD = Math.PI / 180,
@@ -50,6 +51,7 @@ export const NAMES: Record<Code, [un: string, des: string]> = {
   CA: ['Caserne', 'Casernes'],
   ...Object.fromEntries(Object.entries(SPECIALES).map(([k, [un, des]]) => [k, [un, des]])),
 };
+for (const k in NAMES) NAMES[k] = [trad(NAMES[k][0]), trad(NAMES[k][1])];
 // Accessoires posés sur ou à côté des rails : le circuit se monte aussi sans eux.
 export const ACC = ['PI', 'TU', 'GR', 'GB', 'SI', 'ET', 'CA', ...DESSINEES];
 export const LEN: Quantites = {
@@ -302,6 +304,7 @@ const SOURCES: CircuitSource[] = [
   },
   ...SUITE,
 ];
+for (const c of SOURCES) Object.assign(c, { title: trad(c.title), age: trad(c.age) });
 // geometry.ts complète ces mêmes objets à l'import : sans lui, le tracé et les pièces n'existent pas encore.
 export const CIRCUITS = SOURCES as unknown as Circuit[];
 // Missions des circuits construits par la famille.
@@ -528,6 +531,9 @@ export const MISSIONS: Record<string, Mission[]> = {
     ],
   ],
 };
+const raconter = (m: Mission) => m.map((x) => trad(x)) as Mission;
+for (const id in MISSIONS) MISSIONS[id] = MISSIONS[id].map(raconter);
+MISSIONS_PERSO.forEach((m, i) => (MISSIONS_PERSO[i] = raconter(m)));
 // `estime` précise ce que la marque ne détaille pas. Les genres d'aiguillages viennent souvent par paire départ + arrivée.
 export const SETS: Coffret[] = [
   {
@@ -645,9 +651,9 @@ export const SETS: Coffret[] = [
 export const PRODUITS: Produit[] = [
   ...SETS.map((t) => {
     const b = ['BRIO', 'LILLABO', 'LUPILU'].find((m) => t.n.startsWith(m + ' '));
-    return { c: 'coffrets', ...t, b: b || 'Autre', n: b ? t.n.slice(b.length + 1) : t.n };
+    return { c: 'coffrets', ...t, b: b || 'Autre', n: trad(b ? t.n.slice(b.length + 1) : t.n) };
   }),
-  ...EXTENSIONS,
+  ...EXTENSIONS.map((t) => ({ ...t, n: trad(t.n) })),
 ];
 
 // Trains dessinés aux formes et couleurs des vrais jouets (photos des vendeurs). pow : push (à pousser), pile (à piles), tele (télécommandé). w : nombre de wagons. set : coffret qui contient ce train.
@@ -706,15 +712,20 @@ export const TRAINS: Train[] = [
     c2: '#F4F6FA',
     w: 2,
   },
-];
-export const POW: Record<string, string> = { push: 'À pousser', pile: 'À piles', tele: 'Télécommandé' };
+].map((t) => ({ ...t, n: trad(t.n) }));
+export const POW: Record<string, string> = {
+  push: trad`À pousser`,
+  pile: trad`À piles`,
+  tele: trad`Télécommandé`,
+};
+export const AGES = [trad`2-3 ans`, trad`4-5 ans`, trad`6 ans et +`];
 export const MARQUES = ['BRIO', 'LILLABO', 'LUPILU', 'Autre'];
-const cm = (v: number) => (v / 10).toFixed(1).replace('.0', '').replace('.', ',') + ' cm';
+const cm = (v: number) => nombre(v / 10).replace(/[.,]0$/, '') + ' cm';
 // Ce qu'on peut mesurer à la règle pour reconnaître un rail trouvé en brocante.
 export const mesure = (k: Code): string =>
-  SPECIALES[k]?.[3] ||
+  (SPECIALES[k]?.[3] && trad(SPECIALES[k][3])) ||
   (ACC.includes(k)
-    ? 'Accessoire'
+    ? trad`Accessoire`
     : RAY[k]
-      ? cm(2 * RAY[k] * Math.sin(22.5 * RAD)) + ' d’un bout à l’autre'
-      : cm(SPECIALES[k] ? (SPECIALES[k][2].voies![0][0][1] as number) : dim(k, {})) + ' de long');
+      ? trad`${cm(2 * RAY[k] * Math.sin(22.5 * RAD))} d’un bout à l’autre`
+      : trad`${cm(SPECIALES[k] ? (SPECIALES[k][2].voies![0][0][1] as number) : dim(k, {}))} de long`);

@@ -6,6 +6,7 @@ import { VEHICULES } from '../shared/vehicules.ts';
 import { ENGINS, WAGONS_PHOTO, type Wagon } from './vehicules.ts';
 import { CLAIR, F, GRIS, NOIR, OR, R, T, VITRE, attache, mel, rond, roues, voiture } from './volumes.ts';
 import type { Bloc, Voiture } from './volumes.ts';
+import { trad } from '../shared/langue.ts';
 
 // Voiture placée dans son train : `o` est la distance entre le nez du train et son milieu.
 export type Attelee = Voiture & { o: number };
@@ -533,12 +534,12 @@ const wagon = (c1: string, c2: string, voyageurs: number) =>
       );
 
 export const FORMES: Record<string, string> = {
-  vapeur: 'Locomotive à vapeur',
-  diesel: 'Locomotive diesel',
-  navette: 'Train de voyageurs',
-  rapide: 'Train rapide',
-  tramway: 'Tramway ancien',
-  camion: 'Camion sur rails',
+  vapeur: trad`Locomotive à vapeur`,
+  diesel: trad`Locomotive diesel`,
+  navette: trad`Train de voyageurs`,
+  rapide: trad`Train rapide`,
+  tramway: trad`Tramway ancien`,
+  camion: trad`Camion sur rails`,
 };
 const DOS = (v: Voiture): Voiture => ({ ...v, r: 1 });
 const suite = <T>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_, i) => f(i));
@@ -556,10 +557,10 @@ const RAMES: Record<string, Rame> = {
 };
 // Wagons au choix derrière n'importe quel modèle aimanté. Sans choix, chaque train garde les siens.
 export const WAGONS: Record<string, Wagon> = {
-  bois: ['Marchandises', (a, b) => wagon(b, a, 0)],
-  voyageurs: ['Voyageurs', (a, b) => wagon(a, b, 1)],
-  benne: ['Benne', () => benne('#FFCB1F')],
-  plateau: ['Plateau', (a) => plateau(a)],
+  bois: [trad`Marchandises`, (a, b) => wagon(b, a, 0)],
+  voyageurs: [trad`Voyageurs`, (a, b) => wagon(a, b, 1)],
+  benne: [trad`Benne`, () => benne('#FFCB1F')],
+  plateau: [trad`Plateau`, (a) => plateau(a)],
   ...WAGONS_PHOTO,
 };
 // Voitures d'un train, de la tête à la queue. `o` = distance entre le nez du train et le milieu de la voiture.

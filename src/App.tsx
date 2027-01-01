@@ -1,5 +1,5 @@
 import { Component, type ChangeEvent, type PointerEvent } from 'react';
-import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PRODUITS, RAY, TRAINS, YEL } from '../shared/data.ts';
+import { AGES, ACC, CIRCUITS, INK, MISSIONS, NAMES, PRODUITS, RAY, TRAINS, YEL } from '../shared/data.ts';
 import { SPECIALES } from '../shared/extensions.ts';
 import type { Circuit, Code, Perso, Quantites, Train } from '../shared/types.ts';
 import type { Depart, VueAtelier } from './Atelier.tsx';
@@ -28,6 +28,7 @@ import {
   type Souvenir,
 } from './album.ts';
 import View from './View.tsx';
+import { minuscule, nombre, pluriel, trad } from '../shared/langue.ts';
 
 export type Ecran = 'splash' | 'home' | 'detail' | 'build' | 'play' | 'bac' | 'trains' | 'album';
 export interface Etat extends Memoire {
@@ -74,28 +75,28 @@ export interface Etat extends Memoire {
 export type Vue = ReturnType<App['values']> & { annonce: string };
 
 const AIDE: Record<Code, string> = {
-  TU: 'Pose le tunnel par-dessus ce rail',
-  GR: 'Pose la grue au-dessus de la voie',
-  GB: 'Pose la gare au bord de la voie',
-  SI: 'Pose le signal au bord de la voie',
-  ET: 'Pose l’étable au bord de la voie',
-  CA: 'Pose la caserne au bord de la voie',
-  RO: 'Le dépôt se place au bout ou au bord de la voie',
-  RB: 'La rotonde se place au bout ou au bord de la voie',
-  TQ: 'La plaque se place au bout ou au bord de la voie',
-  GG: 'Pose le garage par-dessus ce rail',
-  PW: 'Pose le pont-levis par-dessus ce rail',
-  PS: 'Pose le pont suspendu sur le rail en hauteur',
-  PA: 'Pose l’arc sur le rail en hauteur',
-  PC: 'Pose les barrières sur la courbe en hauteur',
-  PX: 'Pose les poteaux sur le rail en hauteur',
-  BU: 'La voie s’arrête ici',
-  VI: 'Le train passe sur les arches',
-  XT: 'Deux voies vont se frôler et se croiser ici',
-  T: 'Une voie part tout droit sur le côté',
-  B2: 'Un petit rail avec un tenon à chaque bout',
-  C2: 'Un petit rail avec un trou à chaque bout',
-  PL: 'Le pont et ses deux rampes, déjà assemblés',
+  TU: trad`Pose le tunnel par-dessus ce rail`,
+  GR: trad`Pose la grue au-dessus de la voie`,
+  GB: trad`Pose la gare au bord de la voie`,
+  SI: trad`Pose le signal au bord de la voie`,
+  ET: trad`Pose l’étable au bord de la voie`,
+  CA: trad`Pose la caserne au bord de la voie`,
+  RO: trad`Le dépôt se place au bout ou au bord de la voie`,
+  RB: trad`La rotonde se place au bout ou au bord de la voie`,
+  TQ: trad`La plaque se place au bout ou au bord de la voie`,
+  GG: trad`Pose le garage par-dessus ce rail`,
+  PW: trad`Pose le pont-levis par-dessus ce rail`,
+  PS: trad`Pose le pont suspendu sur le rail en hauteur`,
+  PA: trad`Pose l’arc sur le rail en hauteur`,
+  PC: trad`Pose les barrières sur la courbe en hauteur`,
+  PX: trad`Pose les poteaux sur le rail en hauteur`,
+  BU: trad`La voie s’arrête ici`,
+  VI: trad`Le train passe sur les arches`,
+  XT: trad`Deux voies vont se frôler et se croiser ici`,
+  T: trad`Une voie part tout droit sur le côté`,
+  B2: trad`Un petit rail avec un tenon à chaque bout`,
+  C2: trad`Un petit rail avec un trou à chaque bout`,
+  PL: trad`Le pont et ses deux rampes, déjà assemblés`,
 };
 
 // Téléphone couché, ou fenêtre basse : la scène passe à gauche et le panneau à droite. Même seuil dans styles.css.
@@ -433,7 +434,7 @@ export default class App extends Component<object, Etat> {
     try {
       await navigator.share({
         title: c.flat,
-        text: `Regarde ce circuit de train en bois : ${c.flat}, ${c.pieces.length} rails. Tu as les pièces ?`,
+        text: trad`Regarde ce circuit de train en bois : ${c.flat}, ${c.pieces.length} rails. Tu as les pièces ?`,
         url,
       });
     } catch (e) {
@@ -466,10 +467,10 @@ export default class App extends Component<object, Etat> {
       accueil: {
         rails,
         texte: faisables.length
-          ? `${faisables.length} de nos ${CIRCUITS.length} circuits ${faisables.length > 1 ? 'sont faisables' : 'est faisable'}, et on peut en inventer d’autres.`
+          ? trad`${faisables.length} de nos ${CIRCUITS.length} circuits ${pluriel(faisables.length) ? trad`sont faisables` : trad`est faisable`}, et on peut en inventer d’autres.`
           : courbes(st) >= 8
-            ? 'On va inventer des circuits rien que pour toi.'
-            : 'Ajoute un coffret avec des courbes pour fermer une boucle.',
+            ? trad`On va inventer des circuits rien que pour toi.`
+            : trad`Ajoute un coffret avec des courbes pour fermer une boucle.`,
       },
       fermer: () => {
         const i = CIRCUITS.indexOf(faisables[0]);
@@ -566,8 +567,8 @@ export default class App extends Component<object, Etat> {
       sert: CIRCUITS.some((c) => c.need[k]),
       n: NAMES[k][1],
       q: st[k] || 0,
-      lm: 'Retirer : ' + NAMES[k][0],
-      lp: 'Ajouter : ' + NAMES[k][0],
+      lm: trad`Retirer : ${NAMES[k][0]}`,
+      lp: trad`Ajouter : ${NAMES[k][0]}`,
       minus: () => {
         if (st[k] > 0) plus(k, -1);
       },
@@ -601,7 +602,7 @@ export default class App extends Component<object, Etat> {
   // Trains commandables : ceux de la collection, ou la locomotive d'office quand elle est vide.
   aPiloter(s: Etat = this.state): (Train & EnPiste)[] {
     const l = this.enPiste(s);
-    return l.length ? l : [{ id: 'c', n: 'Locomotive', f: 'vapeur', pow: 'pile' }];
+    return l.length ? l : [{ id: 'c', n: trad`Locomotive`, f: 'vapeur', pow: 'pile' }];
   }
   // Train choisi dans la télécommande.
   pilote(s: Etat = this.state) {
@@ -639,7 +640,7 @@ export default class App extends Component<object, Etat> {
       point = /[!?…]$/.test(titre) ? ' ' : '. ';
     arreterMusique();
     const parle = lire(
-      fini ? 'Mission réussie ! ' + texte : this.state.etape ? texte : titre + point + texte,
+      fini ? trad`Mission réussie ! ${texte}` : this.state.etape ? texte : titre + point + texte,
       this.state.age ? 0.95 : 0.85,
       () => this.setState({ parle: false }),
     );
@@ -655,7 +656,7 @@ export default class App extends Component<object, Etat> {
       etape: s.etape,
       total: etapes.length,
       fini,
-      texte: fini ? 'Bravo ! Tu veux jouer une autre histoire ?' : etapes[s.etape],
+      texte: fini ? trad`Bravo ! Tu veux jouer une autre histoire ?` : etapes[s.etape],
       parle: s.parle,
       ecouter:
         s.voix &&
@@ -669,7 +670,7 @@ export default class App extends Component<object, Etat> {
         this.wake();
         this.setState({ etape: s.etape + 1 }, () => this.state.lecture && this.dire());
       },
-      ages: ['2-3 ans', '4-5 ans', '6 ans et +'].map((n, i) => ({
+      ages: AGES.map((n, i) => ({
         n,
         // La mission finie, chaque âge propose une histoire à lancer, y compris la même.
         on: !fini && i === s.age,
@@ -745,7 +746,7 @@ export default class App extends Component<object, Etat> {
       scr = s.screen,
       lk = this.lack(c, st),
       an = s.n % 2 ? 'ttA' : 'ttB',
-      nm = (k: Code, n: number) => NAMES[k][n > 1 ? 1 : 0].toLowerCase();
+      nm = (k: Code, n: number) => minuscule(NAMES[k][+pluriel(n)]);
     const lay = (on: boolean, off: string) => ({
       o: on ? 1 : 0,
       t: on ? 'none' : off,
@@ -778,19 +779,19 @@ export default class App extends Component<object, Etat> {
       this.enPiste().map((t) => ({ long: longueur(rame(t)) })),
     ).length;
     const okText = vide
-      ? 'Quels coffrets as-tu ?'
+      ? trad`Quels coffrets as-tu ?`
       : lk.length > 2
-        ? 'Il manque ' + lk.reduce((a, q) => a + q[1], 0) + ' pièces'
+        ? trad`Il manque ${lk.reduce((a, q) => a + q[1], 0)} pièces`
         : lk.length
-          ? 'Il manque ' + lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')
+          ? trad`Il manque ${lk.map(([k, n]) => n + ' ' + nm(k, n)).join(', ')}`
           : Object.keys(c.need).some((k) => ACC.includes(k) && c.need[k] > (st[k] || 0))
-            ? 'Tu as tous les rails'
-            : 'Tu as toutes les pièces';
+            ? trad`Tu as tous les rails`
+            : trad`Tu as toutes les pièces`;
     return {
       cv: this.cv,
       c,
       titleAnim: an,
-      sceneLabel: 'Circuit de train en bois : ' + c.flat,
+      sceneLabel: trad`Circuit de train en bois : ${c.flat}`,
       home: lay(scr === 'home', 'translateY(-14px) scale(.98)'),
       detail: lay(scr === 'detail', 'translateY(420px)'),
       build: lay(scr === 'build', 'translateY(320px)'),
@@ -805,8 +806,8 @@ export default class App extends Component<object, Etat> {
       okFg: INK,
       okIcon: vide ? 'M12 5v14M5 12h14' : lk.length ? 'M12 5v8M12 19h.01' : CK,
       okText,
-      meta: c.pieces.length + ' rails, ' + c.espace.l + ' × ' + c.espace.p + ' cm, ' + c.age,
-      rang: `Circuit ${s.i + 1} sur ${tous.length}`,
+      meta: trad`${c.pieces.length} rails, ${c.espace.l} × ${c.espace.p} cm, ${c.age}`,
+      rang: trad`Circuit ${s.i + 1} sur ${tous.length}`,
       diceR: s.dice * 180,
       rootH: '100dvh',
       spK,
@@ -823,19 +824,19 @@ export default class App extends Component<object, Etat> {
         d: q.d,
         w:
           q.id === RECU
-            ? 'Reçu'
+            ? trad`Reçu`
             : q.inv
-              ? 'Inventé pour toi'
+              ? trad`Inventé pour toi`
               : q.perso
-                ? 'Fait maison'
+                ? trad`Fait maison`
                 : q.lu
                   ? 'LUPILU'
                   : 'BRIO',
         ok: vide
-          ? q.pieces.length + ' rails'
+          ? trad`${q.pieces.length} rails`
           : this.lack(q, st).length
-            ? 'Il manque des pièces'
-            : 'Prêt à monter',
+            ? trad`Il manque des pièces`
+            : trad`Prêt à monter`,
         ring: k === s.i ? INK : 'transparent',
         y: k === s.i ? -8 : 0,
         cur: k === s.i,
@@ -876,15 +877,15 @@ export default class App extends Component<object, Etat> {
           option = ACC.includes(k);
         return {
           ...icon(k),
-          n: NAMES[k][q > 1 ? 1 : 0],
+          n: NAMES[k][+pluriel(q)],
           t:
             h >= q || vide
               ? '× ' + q
               : k === 'PI'
-                ? q + ', ou des cubes'
+                ? trad`${q}, ou des cubes`
                 : option
-                  ? 'En option'
-                  : h + ' sur ' + q,
+                  ? trad`En option`
+                  : trad`${h} sur ${q}`,
           bg: h >= q || vide ? '#F5EFF8' : option ? '#FFF0B8' : '#FFD5CC',
           fg: INK,
           dl: i * 0.05,
@@ -905,35 +906,35 @@ export default class App extends Component<object, Etat> {
       startBuild: () => this.go({ screen: 'build', step: 0 }),
       // Circuit déjà monté : la mission se joue sans repasser par le montage.
       jouerMission: () => this.rouler('mission'),
-      buildLabel: lk.length && !vide ? 'Essayer le montage' : 'On construit',
+      buildLabel: lk.length && !vide ? trad`Essayer le montage` : trad`On construit`,
       prog: Math.round(((s.step + 1) / c.steps.length) * 96),
-      stepOf: s.step + 1 + ' sur ' + c.steps.length,
+      stepOf: trad`${s.step + 1} sur ${c.steps.length}`,
       stepAnim: s.step % 2 ? 'ttA' : 'ttB',
       st: {
         ...icon(S.t, S.s),
         q: '× ' + S.n,
-        n: NAMES[S.t][S.n > 1 ? 1 : 0],
+        n: NAMES[S.t][+pluriel(S.n)],
         h:
           AIDE[S.t] ||
-          (ACC.includes(S.t) && 'À poser au bord de la voie') ||
+          (ACC.includes(S.t) && trad`À poser au bord de la voie`) ||
           (S.t === 'N'
-            ? 'Le train va grimper ou descendre'
+            ? trad`Le train va grimper ou descendre`
             : RAY[S.t]
               ? S.s > 0
-                ? 'On tourne à gauche'
-                : 'On tourne à droite'
+                ? trad`On tourne à gauche`
+                : trad`On tourne à droite`
               : S.t === 'H'
-                ? 'Deux voies vont se croiser ici'
+                ? trad`Deux voies vont se croiser ici`
                 : depart(S.t)
-                  ? 'La voie se sépare en deux'
+                  ? trad`La voie se sépare en deux`
                   : arrivee(S.t)
-                    ? 'Les deux voies se rejoignent'
+                    ? trad`Les deux voies se rejoignent`
                     : S.t === 'GA'
-                      ? 'Le bâtiment vers l’intérieur du circuit'
-                      : 'Tout droit'),
+                      ? trad`Le bâtiment vers l’intérieur du circuit`
+                      : trad`Tout droit`),
       },
       stepBack: () => (s.step ? this.go({ step: s.step - 1 }) : this.go({ screen: 'detail' })),
-      nextLabel: s.step < c.steps.length - 1 ? "C'est posé" : 'Le train démarre !',
+      nextLabel: s.step < c.steps.length - 1 ? trad`C'est posé` : trad`Le train démarre !`,
       stepNext: () => {
         if (s.step < c.steps.length - 1) return this.go({ step: s.step + 1 });
         this.sc.party();
@@ -958,7 +959,9 @@ export default class App extends Component<object, Etat> {
         .padStart(2, '0')
         .split('')
         .map((d) => ({ y: -112 * +d, col: '0\n1\n2\n3\n4\n5\n6\n7\n8\n9' })),
-      feasible: ok + (ok > 1 ? ' circuits possibles sur ' : ' circuit possible sur ') + CIRCUITS.length,
+      feasible: pluriel(ok)
+        ? trad`${ok} circuits possibles sur ${CIRCUITS.length}`
+        : trad`${ok} circuit possible sur ${CIRCUITS.length}`,
       sets: { sets: s.sets, changer: (sets: Quantites) => this.setState({ sets }) },
       stock: this.pieces(st),
       occ: { occ: s.occ, changer: (occ: Memoire['occ']) => this.setState({ occ }) },
@@ -977,7 +980,7 @@ export default class App extends Component<object, Etat> {
         voir: () => this.go({ screen: 'home' }),
         trop:
           s.piste.length > nT && s.piste.length > 1
-            ? `Ce circuit est court : ${nT > 1 ? nT + ' trains y roulent' : 'un seul train y roule'}.`
+            ? trad`Ce circuit est court : ${nT > 1 ? trad`${nT} trains y roulent` : trad`un seul train y roule`}.`
             : '',
         // Renvoie un message si l'appareil n'a plus de place, et ne change alors rien.
         valider: (t: Train): string | undefined => {
@@ -985,7 +988,7 @@ export default class App extends Component<object, Etat> {
             ? s.trains.map((x) => (x.id === t.id ? t : x))
             : [...s.trains, t];
           if (!enregistrer({ ...s, trains }) && t.photo)
-            return 'La photo ne tient pas dans la mémoire de cet appareil. Retire-la ou supprimes-en une autre.';
+            return trad`La photo ne tient pas dans la mémoire de cet appareil. Retire-la ou supprimes-en une autre.`;
           this.setState({ trains });
         },
         // Ajoute d'un coup des modèles tout faits.
@@ -1033,7 +1036,7 @@ export default class App extends Component<object, Etat> {
       },
       recu: s.lien === c.id && {
         manque: !vide && lk.length > 0,
-        texte: s.plein ? 'Cet appareil n’a plus de place pour garder ce circuit.' : okText,
+        texte: s.plein ? trad`Cet appareil n’a plus de place pour garder ce circuit.` : okText,
         coffrets: vide && (() => this.setState({ accueil: { ...s.sets } })),
         garder: c.id === RECU && (() => this.garder()),
       },
@@ -1051,21 +1054,21 @@ export default class App extends Component<object, Etat> {
       aideInst: s.aideInst && { quoi: s.aideInst, fermer: () => this.setState({ aideInst: null }) },
       printAll: () => this.setState({ print: { depart: null } }),
       printOne: () => this.setState({ print: { depart: c.id } }),
-      place: `Circuit de ${c.espace.l} × ${c.espace.p} cm. Prévois ${c.espace.jeu.map((q) => (Math.ceil(q / 10) / 10).toFixed(1).replace('.', ',')).join(' × ')} m pour jouer autour.`,
+      place: trad`Circuit de ${c.espace.l} × ${c.espace.p} cm. Prévois ${c.espace.jeu.map((q) => nombre(Math.ceil(q / 10) / 10)).join(' × ')} m pour jouer autour.`,
       navT: nav ? 'none' : wd ? 'translateY(-120px)' : 'translateY(110px)',
       navV: nav ? ('visible' as const) : ('hidden' as const),
       navD: nav ? '0s' : '.6s',
       navX: ti * 100,
       tabs: (
         [
-          ['Circuits', 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
-          ['Mon bac', 'M3 9h18l-2 11H5zM8 9V5h8v4', 'bac'],
+          [trad`Circuits`, 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
+          [trad`Mon bac`, 'M3 9h18l-2 11H5zM8 9V5h8v4', 'bac'],
           [
-            'Trains',
+            trad`Trains`,
             'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M8 14h.01M16 14h.01M7 17l-2 4M17 17l2 4',
             'trains',
           ],
-          ['Album', 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', 'album'],
+          [trad`Album`, 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', 'album'],
         ] as [string, string, Ecran][]
       ).map(([n, ic, k], i) => ({
         n,
@@ -1121,7 +1124,7 @@ export default class App extends Component<object, Etat> {
     const annonce = atelier
       ? ''
       : screen === 'build'
-        ? `Étape ${v.stepOf} : ${v.st.q.slice(2)} ${v.st.n}. ${v.st.h}`
+        ? trad`Étape ${v.stepOf} : ${v.st.q.slice(2)} ${v.st.n}. ${v.st.h}`
         : screen === 'home'
           ? `${v.c.flat}, ${v.meta}. ${v.okText}`
           : '';

@@ -44,4 +44,23 @@ function horsConnexion(): Plugin {
   };
 }
 
-export default defineConfig({ plugins: [react(), site(), horsConnexion()] });
+// main.tsx attend la langue avant d'importer l'application : on la télécharge dès la lecture de la page.
+function avance(): Plugin {
+  return {
+    name: 'avance',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_, { bundle }) =>
+        Object.values(bundle || {})
+          .filter((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith('/src/App.tsx'))
+          .map((f) => ({
+            tag: 'link',
+            attrs: { rel: 'modulepreload', crossorigin: true, href: '/' + f.fileName },
+            injectTo: 'head' as const,
+          })),
+    },
+  };
+}
+
+export default defineConfig({ plugins: [react(), avance(), site(), horsConnexion()] });

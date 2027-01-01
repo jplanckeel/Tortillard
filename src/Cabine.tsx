@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from 'react';
 import type { Vue } from './App.tsx';
 import { Commandes } from './Telecommande.tsx';
+import { trad } from '../shared/langue.ts';
 
 // Cabine du train : la vitre laisse voir la scène, dessinée par cabine.ts, et le pupitre la commande.
 export default function Cabine({ v }: { v: Vue }) {
@@ -14,7 +15,7 @@ export default function Cabine({ v }: { v: Vue }) {
   });
   return (
     <section
-      aria-label="Vue du conducteur"
+      aria-label={trad`Vue du conducteur`}
       data-ecran="cabine"
       className="cab"
       style={{ '--ton': ton } as CSSProperties}
@@ -23,13 +24,13 @@ export default function Cabine({ v }: { v: Vue }) {
         <h2 data-titre tabIndex={-1}>
           {t.n}
         </h2>
-        <button onClick={fermer}>Descendre</button>
+        <button onClick={fermer}>{trad`Descendre`}</button>
       </div>
       <div className="cab-v" />
       <div className="cab-p sc">
         <Commandes v={v.trains} />
         <div className="vit">
-          <label htmlFor="tt-cab">Vitesse</label>
+          <label htmlFor="tt-cab">{trad`Vitesse`}</label>
           <input id="tt-cab" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
         </div>
       </div>
