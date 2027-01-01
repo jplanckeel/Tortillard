@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import type { Vue } from './App.tsx';
 import { Portrait } from './Trains.tsx';
 import { trad } from '../shared/langue.ts';
@@ -65,6 +65,23 @@ export function Commandes({ v }: { v: Vue['trains'] }) {
         </button>
       </div>
     </>
+  );
+}
+// Vitesse : la barre se remplit jusqu'au bouton, `--v` allant de 0 à 1.
+export function Vitesse({ v, id }: { v: Vue; id: string }) {
+  return (
+    <div className="vit">
+      <label htmlFor={id}>{trad`Vitesse`}</label>
+      <input
+        id={id}
+        type="range"
+        min="0"
+        max="100"
+        value={v.speed}
+        onChange={v.setSpeed}
+        style={{ '--v': v.speed / 100 } as CSSProperties}
+      />
+    </div>
   );
 }
 // Trains de la collection : toucher un train le commande, ou fait monter à son bord dans la cabine.

@@ -86,20 +86,44 @@ a:hover {
   background: none;
   margin: 0;
 }
+/* Chrome et Safari d'un côté, Firefox de l'autre : une règle commune serait ignorée par les deux. */
 .tt input[type='range']::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 4px;
-  background: #9a86a6;
+  box-sizing: border-box;
+  height: 24px;
+  border: 3px solid var(--encre);
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--jaune) calc(17px + var(--v, 0) * (100% - 34px)), var(--lilas-2) 0);
+}
+.tt input[type='range']::-moz-range-track {
+  box-sizing: border-box;
+  height: 24px;
+  border: 3px solid var(--encre);
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--jaune) calc(17px + var(--v, 0) * (100% - 34px)), var(--lilas-2) 0);
 }
 .tt input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
+  margin-top: -11px;
+  box-sizing: border-box;
   width: 40px;
   height: 40px;
-  margin-top: -16px;
   border-radius: 50%;
   background: var(--rouge);
   border: 5px solid var(--blanc);
-  box-shadow: 0 3px 10px #2a103655;
+  box-shadow:
+    0 0 0 3px var(--encre),
+    0 3px 10px #2a103655;
+}
+.tt input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--rouge);
+  border: 5px solid var(--blanc);
+  box-shadow:
+    0 0 0 3px var(--encre),
+    0 3px 10px #2a103655;
 }
 @keyframes ttA {
   from {

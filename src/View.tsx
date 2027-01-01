@@ -14,7 +14,7 @@ import Passage from './Passage.tsx';
 import Partage, { LienCasse } from './Partage.tsx';
 import Cabine from './Cabine.tsx';
 import Mission, { Ages, Ecouter } from './Mission.tsx';
-import Telecommande from './Telecommande.tsx';
+import Telecommande, { Vitesse } from './Telecommande.tsx';
 import Trains from './Trains.tsx';
 import type { Vue } from './App.tsx';
 import type { Saison as NomSaison } from './saisons.ts';
@@ -802,10 +802,7 @@ function Jeu({ v }: Props) {
         <Mission v={v.mission} />
         <div className="jeu-t">
           <Telecommande v={v.trains} />
-          <div className="vit">
-            <label htmlFor="tt-speed">{trad`Vitesse`}</label>
-            <input id="tt-speed" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
-          </div>
+          <Vitesse v={v} id="tt-speed" />
         </div>
       </div>
     </section>
