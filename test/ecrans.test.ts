@@ -86,6 +86,10 @@ test('la fiche de chaque circuit porte son nom et ses missions', () => {
     assert.ok(html.includes(c.flat), c.flat);
   });
 });
+test('la fiche d’un circuit fait rouler le train sans passer par le montage', () => {
+  const html = rendre({ screen: 'detail', pret: true });
+  assert.match(html, />Faire rouler<\/button><button[^>]*>(On construit|Essayer le montage)</);
+});
 test('un circuit de la famille s’affiche après ceux de l’application', () => {
   const m = 'EEEEEEEE'.split('').map((t) => ({ t, s: 1 })),
     html = rendre({

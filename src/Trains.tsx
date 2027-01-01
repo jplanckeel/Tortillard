@@ -304,7 +304,7 @@ export default function Trains({ v }: { v: Vue }) {
       </p>
       {piste.length > 0 && (
         <button className="gros tr-v" onClick={v.trains.voir}>
-          {piste.length > 1 ? trad`Voir rouler les ${piste.length} trains` : trad`Voir rouler le train`}
+          {piste.length > 1 ? trad`Commander les ${piste.length} trains` : trad`Commander le train`}
         </button>
       )}
       <div className="tr-g">
