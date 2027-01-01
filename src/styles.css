@@ -2402,7 +2402,7 @@ a:hover {
   height: 120px;
 }
 /* Le générateur est la fonction principale : son bouton garde son nom, sauf sur les écrans très étroits. */
-@container (min-width:360px) {
+@container (min-width:375px) {
   .lbl.inventer {
     display: inline;
   }
