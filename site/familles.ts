@@ -241,7 +241,7 @@ export const FAMILLES: Famille[] = [
     id: 'batiments-et-decors',
     nom: 'Bâtiments et décors',
     titre: 'Bâtiments et décors pour train en bois',
-    codes: 'CA ET PG PK SE VO SS FU AV BA FE DN TE RV DI'.split(' '),
+    codes: 'CA ET PG PK VO SS FU AV BA FE DN TE RV DI'.split(' '),
     montre: ['CA', 'ET', 'PK', 'VO', 'FE', 'AV'],
     chapo:
       'Caserne, étable, parking, volcan ou ferry : ces décors se posent autour du circuit, qui se monte aussi sans eux.',

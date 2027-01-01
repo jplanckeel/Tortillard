@@ -69,7 +69,6 @@ export class Scene {
   trains: Convoi<TrainPose> = [];
   ordres: Ordres = {};
   garage: EnPiste[] = [];
-  station = false;
   speed = 1;
   smoke: Point[] = []; // [x, y, z, rayon, âge]
   conf: Confetti[] = [];
@@ -924,7 +923,7 @@ export class Scene {
     const temps = now / 1000,
       fige = this.rm.matches,
       v = fige ? 0 : vent(temps),
-      d = decorer(c, !!this.station),
+      d = decorer(c),
       eau = TEINTES[this.saison].eau,
       tend = (k: 'nu' | 'blanc', but: number) =>
         (this[k] += (but - this[k]) * (fige ? 1 : 1 - Math.exp(-dt * 4)));

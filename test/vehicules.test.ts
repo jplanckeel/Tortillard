@@ -1,13 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUITS, TRAINS } from '../shared/data.ts';
+import { TRAINS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import { FAMILLES, VEHICULES, tracte } from '../shared/vehicules.ts';
 import type { Point } from '../shared/types.ts';
-import { decorer, obstacles } from '../src/decor.ts';
 import { WAGONS, defile, portrait, rame, tirer, vueDessus } from '../src/modeles.ts';
 import { ENGINS } from '../src/vehicules.ts';
-import { surRoute } from '../src/vie.ts';
 
 // Profil convexe, points donnés dans le sens inverse des aiguilles d'une montre.
 const convexe = (p: Point[]) =>
@@ -42,22 +40,6 @@ test('un wagon choisi remplace ceux du train', () => {
     const l = rame({ ...t, w: 2, wag: 'citerne' });
     assert.equal(l.length, 3);
     assert.equal(l[1].l, rame({ f: 'jeep', w: 1, wag: 'citerne' })[1].l);
-  }
-});
-test('la station essence trouve sa place sur chaque circuit, sans rien toucher', () => {
-  for (const c of CIRCUITS) {
-    const d = decorer(c, true),
-      [s] = d.pompes;
-    assert.ok(s, c.flat);
-    assert.ok(Math.hypot(s.x - c.cx, s.y - c.cy) + 57 < c.rad + 62, c.flat);
-    for (const o of obstacles(c)) assert.ok(Math.hypot(o[0] - s.x, o[1] - s.y) > 57 + o[2], c.flat);
-    for (const m of d.maisons) assert.ok(Math.hypot(m.x - s.x, m.y - s.y) > 107, c.flat);
-    for (const r of d.routes)
-      for (let i = 0; i < 80; i++) {
-        const q = surRoute(r, (i / 80) * 2 * (r.L + 17 * Math.PI));
-        assert.ok(Math.hypot(q[0] - s.x, q[1] - s.y) > 71, `${c.flat} : station sur la route`);
-      }
-    assert.equal(decorer(c).pompes.length, 0);
   }
 });
 test('le logo fait passer un train vu de dessus, jamais deux fois le même de suite', () => {

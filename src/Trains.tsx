@@ -1,13 +1,12 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { BLUE, MARQUES, PINK, POW, RED, TRAINS, YEL } from '../shared/data.ts';
 import { FAMILLES, VEHICULES, tracte } from '../shared/vehicules.ts';
-import { icon } from '../shared/geometry.ts';
 import type { Train } from '../shared/types.ts';
 import type { Vue } from './App.tsx';
 import { nouvelId } from './memoire.ts';
 import { FORMES, WAGONS, aDesFeux, portrait, type Dessinable } from './modeles.ts';
 import { ILLISIBLE, reduire } from './photo.ts';
-import Feuille, { Choix, Compteur, Rail } from './Feuille.tsx';
+import Feuille, { Choix, Compteur } from './Feuille.tsx';
 
 const COULEURS: [couleur: string, nom: string][] = [
   [RED, 'rouge'],
@@ -69,14 +68,12 @@ const MODELES = [...VEHICULES, ...TRAINS.map((t) => ({ ...t, g: 'train' }))];
 // Vitrine des modèles tout faits : on coche les siens, puis on les ajoute tous d'un coup.
 function Vitrine({
   liste,
-  station,
   ajouter,
   dessiner,
   fermer,
 }: {
   liste: Train[];
-  station: boolean;
-  ajouter: (l: Train[], station: boolean) => void;
+  ajouter: (l: Train[]) => void;
   dessiner: () => void;
   fermer: () => void;
 }) {
@@ -107,11 +104,7 @@ function Vitrine({
         <button
           className="gros"
           onClick={() => {
-            if (n)
-              ajouter(
-                [...VEHICULES, ...TRAINS].filter((t) => pris.includes(t.id)),
-                pris.includes('station'),
-              );
+            if (n) ajouter([...VEHICULES, ...TRAINS].filter((t) => pris.includes(t.id)));
             fermer();
           }}
         >
@@ -119,12 +112,7 @@ function Vitrine({
         </button>
       }
     >
-      <Choix
-        titre="Genre"
-        options={[['', 'Tous'], ...Object.entries(FAMILLES), ['decor', 'Décor']]}
-        v={g}
-        set={setG}
-      />
+      <Choix titre="Genre" options={[['', 'Tous'], ...Object.entries(FAMILLES)]} v={g} set={setG} />
       <ul className="modeles">
         {MODELES.filter((t) => !g || t.g === g).map((t) =>
           carte(
@@ -134,8 +122,6 @@ function Vitrine({
             <Portrait t={t} />,
           ),
         )}
-        {(!g || g === 'decor') &&
-          carte('station', 'Station essence', station, <Rail k="SE" icone={icon('SE')} l={150} h={90} />)}
       </ul>
       <button className="ajout" onClick={dessiner}>
         <b aria-hidden="true">+</b> Le mien n’y est pas, je le dessine
@@ -351,7 +337,6 @@ export default function Trains({ v }: { v: Vue }) {
       {vitrine && (
         <Vitrine
           liste={liste}
-          station={v.trains.station}
           ajouter={v.trains.ajouter}
           fermer={() => setVitrine(false)}
           dessiner={() => {

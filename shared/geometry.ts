@@ -101,7 +101,6 @@ export const EMPRISE: Record<Code, [u0: number, u1: number, v0: number, v1: numb
   PO: [-80, 80, 34, 178],
   PK: [-185, 185, 34, 308],
   PG: [-80, 80, 36, 156],
-  SE: [-52, 52, 34, 94],
   VO: [-110, 110, 34, 234],
   EN: [-80, 80, 34, 164],
   SS: [-100, 100, 34, 194],

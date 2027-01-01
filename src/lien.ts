@@ -27,7 +27,9 @@ const rail = (x: string): Rail => {
   return a ? { ...r, a: [a.t, a.s] } : r;
 };
 export const ecrire = (m: Rail[]) => m.map((p) => [p, ...(p.b || [])].map(mot).join()).join('.');
-const lireRails = (texte: string) => {
+const lireRails = (recu: string) => {
+  // La station essence (SE) n'existe plus : les liens déjà envoyés s'ouvrent sans elle.
+  const texte = recu.replace(/\*SEd?(?=[.,]|$)/g, '');
   const l = texte.split('.').map((x) => x.split(','));
   if (l.flat().length > MAX) return null;
   const m = nettoyer(l.map(([a, ...b]) => ({ ...rail(a), b: b.map(rail) })));

@@ -15,7 +15,6 @@ for (const saison of SAISONS)
   test(`chaque circuit se dessine sans coordonnée fausse : ${saison}`, () => {
     const { sc, compte } = scene();
     sc.saison = saison;
-    sc.station = true;
     for (const c of CIRCUITS) {
       sc.load(c);
       cadrer(sc);
