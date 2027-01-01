@@ -130,11 +130,18 @@ a:hover {
 }
 @keyframes ttRide {
   from {
-    offset-distance: -8%;
+    offset-distance: 0%;
   }
   to {
-    offset-distance: 108%;
+    offset-distance: 100%;
   }
+}
+.passage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
 }
 @keyframes ttDot {
   50% {

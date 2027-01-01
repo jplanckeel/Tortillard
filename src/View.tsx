@@ -8,6 +8,7 @@ import Installation, { BoutonInstaller } from './Installation.tsx';
 import Invention from './Invention.tsx';
 import Liens from './Liens.tsx';
 import Occasion from './Occasion.tsx';
+import Passage from './Passage.tsx';
 import Partage, { LienCasse } from './Partage.tsx';
 import Telecommande from './Telecommande.tsx';
 import Trains from './Trains.tsx';
@@ -1147,27 +1148,7 @@ function Ouverture({ v }: Props) {
             lard
           </span>
         </h1>
-        <div aria-hidden="true">
-          {v.cars.map((k, index) => (
-            <Fragment key={index}>
-              <span
-                style={{
-                  position: 'absolute',
-                  left: '0',
-                  top: '0',
-                  width: `${k.w}px`,
-                  height: '32px',
-                  borderRadius: '9px',
-                  backgroundColor: k.c,
-                  border: '4px solid var(--encre)',
-                  offsetPath: "path('M-600 214H282A78 78 0 0 1 282 370H108A78 78 0 0 0 108 526H1100')",
-                  offsetDistance: `${k.at}%`,
-                  animation: `ttRide 11s ${k.dl}s linear infinite`,
-                }}
-              />
-            </Fragment>
-          ))}
-        </div>
+        <Passage trains={v.defile} x0={v.spG} x1={v.spD} />
       </div>
       <div className="sp" style={{ bottom: v.spB }}>
         <p
