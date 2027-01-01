@@ -10,6 +10,7 @@ export interface Volume {
   // Avis du volume lui-même : 1 devant l'autre, -1 derrière, 0 sans avis.
   avec?(autre: Volume): number;
 }
+const PRES = 5; // même seuil que dans cabine.ts
 const TOL = 2; // mm de recouvrement admis entre deux volumes qui se touchent
 
 // Enveloppe convexe, pour les courbes.
@@ -39,8 +40,13 @@ const etendue = (pts: Point[], x: number, y: number) => {
   }
   return [a, b];
 };
-// 1 : A passe devant B. -1 : B passe devant A. 0 : peu importe. `oeil` = direction du regard au sol, vers nous.
+// 1 : A passe devant B. -1 : B passe devant A. 0 : peu importe.
+// `oeil` : direction du regard au sol, vers nous [x, y], ou place de l'œil [x, y, z] à bord d'un train.
 export function devant(A: Volume, B: Volume, oeil: Point) {
+  const dedans = oeil.length > 2;
+  // A va de `a` et plus, B jusqu'à `b` : de quel côté du vide qui les sépare est l'œil `e` ?
+  const cote = (a: number, b: number, e: number) =>
+    a < b ? Math.sign(e - (a + b) / 2) : e >= a ? 1 : e <= b ? -1 : 0;
   if (A.avec || B.avec) {
     const r = A.avec ? A.avec(B) : -B.avec!(A);
     if (r) return r;
@@ -60,8 +66,8 @@ export function devant(A: Volume, B: Volume, oeil: Point) {
       choix = sens;
     }
   };
-  voir(A.z0 - B.z1, 1);
-  voir(B.z0 - A.z1, -1);
+  voir(A.z0 - B.z1, dedans ? cote(A.z0, B.z1, oeil[2]) : 1);
+  voir(B.z0 - A.z1, dedans ? -cote(B.z0, A.z1, oeil[2]) : -1);
   for (const { pts } of [A, B])
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i],
@@ -74,8 +80,8 @@ export function devant(A: Volume, B: Volume, oeil: Point) {
         b = etendue(B.pts, x, y),
         c = x * oeil[0] + y * oeil[1],
         s = Math.abs(c) < 1e-4 ? 0 : Math.sign(c);
-      voir(a[0] - b[1], s);
-      voir(b[0] - a[1], -s);
+      voir(a[0] - b[1], dedans ? cote(a[0], b[1], c) : s);
+      voir(b[0] - a[1], dedans ? -cote(b[0], a[1], c) : -s);
     }
   if (pour && contre) return 0;
   return pour ? 1 : contre ? -1 : choix;
@@ -92,10 +98,14 @@ export function ranger<V extends Volume>(volumes: V[], P: (p: Point) => Point, o
   const l = volumes.map((v): Case<V> => {
     const c = v.pts.flatMap(([x, y]) => [P([x, y, v.z0]), P([x, y, v.z1])]),
       xs = c.map((q) => q[0]),
-      ys = c.map((q) => q[1]);
+      ys = c.map((q) => q[1]),
+      // À cheval sur l'œil : sa place sur l'écran n'est pas connue.
+      partout = c.some((q) => q[5] < PRES);
     return {
       v,
-      b: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)],
+      b: partout
+        ? [-1e9, 1e9, -1e9, 1e9]
+        : [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)],
       d: c.reduce((a, q) => a + q[2], 0) / c.length,
       derriere: [],
     };

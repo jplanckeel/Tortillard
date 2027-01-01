@@ -1,0 +1,38 @@
+import { useEffect, type CSSProperties } from 'react';
+import type { Vue } from './App.tsx';
+import { Commandes } from './Telecommande.tsx';
+
+// Cabine du train : la vitre laisse voir la scène, dessinée par cabine.ts, et le pupitre la commande.
+export default function Cabine({ v }: { v: Vue }) {
+  const { ton, fermer } = v.cabine as Exclude<Vue['cabine'], false>,
+    { t } = v.trains;
+  // Écouté sur la page : toucher la vitre retire le focus des boutons.
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => e.key === 'Escape' && fermer();
+    addEventListener('keydown', touche);
+    return () => removeEventListener('keydown', touche);
+  });
+  return (
+    <section
+      aria-label="Vue du conducteur"
+      data-ecran="cabine"
+      className="cab"
+      style={{ '--ton': ton } as CSSProperties}
+    >
+      <div className="cab-h">
+        <h2 data-titre tabIndex={-1}>
+          {t.n}
+        </h2>
+        <button onClick={fermer}>Descendre</button>
+      </div>
+      <div className="cab-v" />
+      <div className="cab-p sc">
+        <Commandes v={v.trains} />
+        <div className="vit">
+          <label htmlFor="tt-cab">Vitesse</label>
+          <input id="tt-cab" type="range" min="0" max="100" value={v.speed} onChange={v.setSpeed} />
+        </div>
+      </div>
+    </section>
+  );
+}

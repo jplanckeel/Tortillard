@@ -3,36 +3,9 @@ import assert from 'node:assert/strict';
 import { CIRCUITS, TRAINS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import { SAISONS } from '../src/saisons.ts';
-import { Scene } from '../src/scene.ts';
-import { circuit } from './aide.ts';
+import type { Scene } from '../src/scene.ts';
+import { circuit, scene } from './aide.ts';
 
-// Faux canvas : compte les dessins et refuse toute coordonnée qui n'est pas un nombre.
-function toile() {
-  const compte: Record<string, number> = {};
-  const noter = (nom: string, args: unknown[]) => {
-    compte[nom] = (compte[nom] || 0) + 1;
-    for (const a of args) if (typeof a === 'number') assert.ok(Number.isFinite(a), `${nom}(${args})`);
-    if (/Gradient$/.test(nom)) return { addColorStop() {} };
-  };
-  const x = new Proxy({} as Record<string, unknown>, {
-    get: (o, k: string) => (k in o ? o[k] : (...args: unknown[]) => noter(k, args)),
-    set: (o, k: string, v: unknown) => {
-      if (typeof v === 'number') assert.ok(Number.isFinite(v), `${k} = ${v}`);
-      if (typeof v === 'string') assert.doesNotMatch(v, /NaN|undefined/, k);
-      o[k] = v;
-      return true;
-    },
-  });
-  return { compte, canvas: { getContext: () => x } as unknown as HTMLCanvasElement };
-}
-function scene(calme = true) {
-  globalThis.matchMedia = () => ({ matches: calme }) as MediaQueryList;
-  const { compte, canvas } = toile(),
-    sc = new Scene(canvas);
-  sc.dpr = 1;
-  sc.garage = TRAINS.slice(0, 3);
-  return { sc, compte };
-}
 const cadrer = (sc: Scene) => {
   sc.fit(195, 420, 370, 500, 41, null);
   Object.assign(sc.cam, sc.to);

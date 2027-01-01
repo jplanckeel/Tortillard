@@ -1,9 +1,10 @@
 // Aides communes aux tests.
 import assert from 'node:assert/strict';
-import { CIRCUITS, SETS } from '../shared/data.ts';
+import { CIRCUITS, SETS, TRAINS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import type { Circuit, Quantites, Train } from '../shared/types.ts';
 import { longueur, rame } from '../src/modeles.ts';
+import { Scene } from '../src/scene.ts';
 import { position } from '../src/trafic.ts';
 import type { Parcours, Roulant } from '../src/trafic.ts';
 
@@ -47,3 +48,32 @@ export const ecart = (c: Parcours, a: Convoye, b: Convoye) => {
         }
   return m;
 };
+
+// Faux canvas : compte les dessins et refuse toute coordonnée qui n'est pas un nombre.
+function toile() {
+  const compte: Record<string, number> = {};
+  const noter = (nom: string, args: unknown[]) => {
+    compte[nom] = (compte[nom] || 0) + 1;
+    for (const a of args) if (typeof a === 'number') assert.ok(Number.isFinite(a), `${nom}(${args})`);
+    if (/Gradient$/.test(nom)) return { addColorStop() {} };
+  };
+  const x = new Proxy({} as Record<string, unknown>, {
+    get: (o, k: string) => (k in o ? o[k] : (...args: unknown[]) => noter(k, args)),
+    set: (o, k: string, v: unknown) => {
+      if (typeof v === 'number') assert.ok(Number.isFinite(v), `${k} = ${v}`);
+      if (typeof v === 'string') assert.doesNotMatch(v, /NaN|undefined/, k);
+      o[k] = v;
+      return true;
+    },
+  });
+  return { compte, canvas: { getContext: () => x } as unknown as HTMLCanvasElement };
+}
+// Scène prête à dessiner. `calme` : l'appareil demande moins de mouvement.
+export function scene(calme = true) {
+  globalThis.matchMedia = () => ({ matches: calme }) as MediaQueryList;
+  const { compte, canvas } = toile(),
+    sc = new Scene(canvas);
+  sc.dpr = 1;
+  sc.garage = TRAINS.slice(0, 3);
+  return { sc, compte };
+}

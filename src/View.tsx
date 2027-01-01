@@ -10,6 +10,7 @@ import Liens from './Liens.tsx';
 import Occasion from './Occasion.tsx';
 import Passage from './Passage.tsx';
 import Partage, { LienCasse } from './Partage.tsx';
+import Cabine from './Cabine.tsx';
 import Telecommande from './Telecommande.tsx';
 import Trains from './Trains.tsx';
 import type { Vue } from './App.tsx';
@@ -808,6 +809,14 @@ function Jeu({ v }: Props) {
         >
           Terminer
         </button>
+        <button
+          className="bord"
+          style={{ backgroundColor: v.btnBg }}
+          aria-label="Monter à bord du train"
+          onClick={v.monter}
+        >
+          À bord !
+        </button>
       </div>
       <div className="cd jeu sc" style={{ transform: v.play.t }}>
         <div
@@ -1226,6 +1235,8 @@ export default function View({ v }: Props) {
         <Montage v={v} />
 
         <Jeu v={v} />
+
+        {v.cabine && <Cabine v={v} />}
 
         <Bac v={v} />
 

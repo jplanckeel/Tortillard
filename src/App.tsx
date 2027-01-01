@@ -32,6 +32,7 @@ export interface Etat extends Memoire {
   galerie: boolean;
   accueil: Quantites | null; // coffrets cochés pendant la première visite
   invente: boolean;
+  cabine: boolean; // à bord du train choisi dans la télécommande
   inst: boolean;
   aideInst: Appareil | null;
   W: number;
@@ -119,6 +120,7 @@ export default class App extends Component<object, Etat> {
       galerie: false,
       accueil: null,
       invente: false,
+      cabine: false,
       inst: installable(),
       aideInst: null,
       W: 390,
@@ -209,7 +211,7 @@ export default class App extends Component<object, Etat> {
     }
     this.sc.station = this.stock(b).SE > 0;
     this.histo.suivre();
-    const ecran = (s: Etat) => (s.atelier ? 'atelier' : s.screen);
+    const ecran = (s: Etat) => (s.atelier ? 'atelier' : s.cabine ? 'cabine' : s.screen);
     // Clavier et lecteurs d'écran repartent du titre du nouvel écran.
     if (ecran(a) !== ecran(b))
       this.zone
@@ -310,6 +312,10 @@ export default class App extends Component<object, Etat> {
       sc.to.s = Math.max(0.75, sc.to.s * 1.9);
       sc.to.pitch = 30;
     }
+    const vitre = s.cabine && this.zone.querySelector<HTMLElement>('.cab-v');
+    sc.bord = vitre ? this.pilote().id : null;
+    if (vitre)
+      sc.vitre = { x: vitre.offsetLeft, y: vitre.offsetTop, w: vitre.offsetWidth, h: vitre.offsetHeight };
     sc.speed = s.screen === 'play' ? s.speed / 45 : 1;
   }
   go(o: Partial<Etat>) {
@@ -491,6 +497,11 @@ export default class App extends Component<object, Etat> {
     const l = this.enPiste(s);
     return l.length ? l : [{ id: 'c', n: 'Locomotive', f: 'vapeur', pow: 'pile' }];
   }
+  // Train choisi dans la télécommande.
+  pilote(s: Etat = this.state) {
+    const l = this.aPiloter(s);
+    return l.find((q) => q.id === s.pilote) || l[0];
+  }
   ordonner(id: string, o: Ordre) {
     this.sc.user = 1;
     this.wake();
@@ -511,7 +522,7 @@ export default class App extends Component<object, Etat> {
   telecommande() {
     const s = this.state,
       l = this.aPiloter(),
-      t = l.find((q) => q.id === s.pilote) || l[0],
+      t = this.pilote(),
       o = s.ordres[t.id] || {},
       rang = l.indexOf(t) + 1;
     return {
@@ -625,7 +636,7 @@ export default class App extends Component<object, Etat> {
       home: lay(scr === 'home', 'translateY(-14px) scale(.98)'),
       detail: lay(scr === 'detail', 'translateY(420px)'),
       build: lay(scr === 'build', 'translateY(320px)'),
-      play: lay(scr === 'play', 'translateY(320px)'),
+      play: lay(scr === 'play' && !s.cabine, 'translateY(320px)'),
       bac: lay(scr === 'bac', 'translateY(60px)'),
       garage: lay(scr === 'trains', 'translateY(60px)'),
       splash: lay(scr === 'splash', 'translateY(-102%)'),
@@ -774,6 +785,11 @@ export default class App extends Component<object, Etat> {
         this.go({ screen: 'play', speed: 45, fol: 0 });
       },
       playAnim: an,
+      monter: () => this.go({ cabine: true, fol: 0 }),
+      cabine: s.cabine && {
+        ton: this.pilote().c1 || c.loco,
+        fermer: () => this.go({ cabine: false }),
+      },
       speed: s.speed,
       setSpeed: (e: ChangeEvent<HTMLInputElement>) => {
         const v = +e.target.value;

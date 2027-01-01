@@ -1,7 +1,8 @@
 import type { Etat } from './App.tsx';
 import { estPartage } from './lien.ts';
 
-type Fenetre = 'aideInst' | 'partage' | 'casse' | 'print' | 'accueil' | 'invente' | 'galerie' | 'atelier';
+type Fenetre =
+  'aideInst' | 'partage' | 'casse' | 'print' | 'accueil' | 'invente' | 'galerie' | 'atelier' | 'cabine';
 // Seule la présence d'une fenêtre compte ici, pas ce qu'elle contient.
 export type Niveau = Pick<Etat, 'screen'> & { [K in Fenetre]?: unknown };
 type Entree = { visite: string; p: number } | null;
@@ -17,6 +18,7 @@ const FENETRES: Fenetre[] = [
   'invente',
   'galerie',
   'atelier',
+  'cabine',
 ];
 
 // Nombre de retours possibles avant de quitter l'application.
@@ -25,7 +27,7 @@ export const niveau = (s: Niveau) => (ECRANS[s.screen] || 0) + FENETRES.filter((
 // Ce qui change quand on recule d'un niveau : la fenêtre du dessus se ferme, sinon l'écran précédent revient.
 export function reculer(s: Niveau): Partial<Etat> {
   const f = FENETRES.find((k) => s[k]);
-  if (f) return { [f]: f === 'galerie' || f === 'invente' ? false : null };
+  if (f) return { [f]: f === 'galerie' || f === 'invente' || f === 'cabine' ? false : null };
   if (s.screen === 'build' || s.screen === 'play') return { screen: 'detail', fol: 0 };
   return ECRANS[s.screen] ? { screen: 'home', view: '3d', fol: 0 } : {};
 }

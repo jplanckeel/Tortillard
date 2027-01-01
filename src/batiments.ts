@@ -70,7 +70,8 @@ function outils(S: Scene, a: Accessoire) {
             // Normale du mur, vers l'extérieur du volume.
             e = [Q[1] - P[1], P[0] - Q[0]],
             s = e[0] * n[0] + e[1] * n[1] > 0 ? 1 : -1;
-          if (S.P([P[0] + e[0] * s, P[1] + e[1] * s, 0])[2] >= S.P([P[0], P[1], 0])[2]) return;
+          // Un tout petit pas suffit : à bord du train, on passe très près des murs.
+          if (S.P([P[0] + e[0] * s * 0.01, P[1] + e[1] * s * 0.01, 0])[2] >= S.P([P[0], P[1], 0])[2]) return;
           S.x.fillStyle = col;
           S.poly(
             [
@@ -859,6 +860,6 @@ export function batiment(S: Scene, a: Accessoire, out: Objet[]): void {
     pts,
     z0: 0,
     z1: Math.max(...o.l.map((q) => q.z1)),
-    f: () => ranger(o.l, (q) => S.P(q), [-S.k.sy, -S.k.cy]).forEach((q) => q.f()),
+    f: () => ranger(o.l, (q) => S.P(q), S.regard).forEach((q) => q.f()),
   });
 }
