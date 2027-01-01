@@ -5,7 +5,7 @@ import '../shared/geometry.ts';
 import { FAMILLES, VEHICULES, tracte } from '../shared/vehicules.ts';
 import type { Point } from '../shared/types.ts';
 import { decorer, obstacles } from '../src/decor.ts';
-import { WAGONS, portrait, rame } from '../src/modeles.ts';
+import { WAGONS, defile, portrait, rame, tirer, vueDessus } from '../src/modeles.ts';
 import { ENGINS } from '../src/vehicules.ts';
 import { surRoute } from '../src/vie.ts';
 
@@ -58,5 +58,23 @@ test('la station essence trouve sa place sur chaque circuit, sans rien toucher',
         assert.ok(Math.hypot(q[0] - s.x, q[1] - s.y) > 71, `${c.flat} : station sur la route`);
       }
     assert.equal(decorer(c).pompes.length, 0);
+  }
+});
+test('le logo fait passer un train vu de dessus, jamais deux fois le même de suite', () => {
+  const mien = { id: 'm1', n: 'Le mien', f: 'vapeur', c1: '#123456', w: 1 },
+    jaune = { ...TRAINS[0], c1: '#FFCB1F' },
+    l = defile([mien, jaune, VEHICULES.find((v) => v.g === 'voiture')!]);
+  assert.ok(l.includes(mien) && l.includes(jaune) && !l.includes(TRAINS[0]));
+  assert.ok(l.every((t) => !('g' in t) || t.g === 'train'));
+  assert.equal(new Set(l.map((t) => t.id)).size, l.length);
+  for (const t of l) {
+    for (const h of [0, 0.5, 0.999]) assert.notEqual(tirer(l, t.id, () => h).id, t.id);
+    const v = vueDessus(t);
+    assert.equal(v[0].recul, 0);
+    for (const q of v) {
+      assert.ok(q.faces.length > 3, t.n);
+      for (const f of q.faces)
+        for (const [x, y] of f.s) assert.ok(Math.abs(x) < 62 && Math.abs(y) <= 21, `${t.n} : ${x}, ${y}`);
+    }
   }
 });

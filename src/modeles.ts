@@ -1,7 +1,8 @@
 // Modèles de trains, dessinés d'après les photos des vrais jouets. Le repère est décrit dans volumes.ts.
-import { INK, RED, YEL } from '../shared/data.ts';
+import { INK, RED, TRAINS, YEL } from '../shared/data.ts';
 import { mix } from '../shared/geometry.ts';
 import type { Point, Train, XYZ } from '../shared/types.ts';
+import { VEHICULES } from '../shared/vehicules.ts';
 import { ENGINS, WAGONS_PHOTO, type Wagon } from './vehicules.ts';
 import { CLAIR, F, GRIS, NOIR, OR, R, T, VITRE, attache, mel, rond, roues, voiture } from './volumes.ts';
 import type { Bloc, Voiture } from './volumes.ts';
@@ -667,6 +668,35 @@ export function portrait(t: Dessinable) {
     [x0, y0] = [Math.min(...xs), Math.min(...ys)];
   return { faces, x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 };
 }
+
+// Voitures vues de dessus, l'avant vers la droite. `recul` : distance entre le milieu de la tête et celui de la voiture.
+export function vueDessus(t: Dessinable) {
+  const l = rame(t);
+  return l.map((v) => ({
+    l: v.l,
+    recul: v.o - l[0].o,
+    // Les roues passent sous la caisse des deux côtés.
+    faces: facettes(
+      { ...v, v: v.v.map((q) => (q.v && q.p.every(([, z]) => z < 24) ? { ...q, n: -1 } : q)) },
+      (u, w, z) => [u, w, z],
+      ([x, y, z]) => [x, -y, -z],
+    ),
+  }));
+}
+// Trains qui peuvent passer sur le logo : ceux de la vitrine, et ceux de la famille avec leurs couleurs.
+export const defile = (miens: Train[]): Train[] => {
+  const trains = [...TRAINS, ...VEHICULES.filter((v) => v.g === 'train')],
+    connu = (t: Train) => trains.some((x) => x.id === t.id);
+  return [
+    ...trains.map((t) => miens.find((x) => x.id === t.id) || t),
+    ...miens.filter((t) => FORMES[t.f] && !connu(t)),
+  ];
+};
+// Un train au hasard, différent du précédent.
+export const tirer = (l: Train[], avant?: string, hasard = Math.random) => {
+  const q = l.filter((t) => t.id !== avant);
+  return q[Math.floor(hasard() * q.length)];
+};
 
 // Les phares existent sur les trains à piles ou télécommandés. `feux` permet de corriger pour un modèle précis.
 export const aDesFeux = (t: Pick<Train, 'feux' | 'pow'>) => t.feux ?? t.pow !== 'push';

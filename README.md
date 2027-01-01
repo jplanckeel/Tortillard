@@ -85,6 +85,7 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | `src/saisons.ts`       | saison du jour, couleurs, coups de vent                       |
 | `src/App.tsx`          | état de l'application et actions                              |
 | `src/View.tsx`         | écrans principaux                                             |
+| `src/Passage.tsx`      | train tiré au sort qui traverse le logo, vu de dessus         |
 | `src/Occasion.tsx`     | ajout de pièces achetées d'occasion                           |
 | `src/modeles.ts`       | modèles de trains, dessinés d'après les vrais jouets          |
 | `shared/vehicules.ts`  | liste des voitures, camions et engins de la vitrine           |

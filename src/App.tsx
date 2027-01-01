@@ -1,5 +1,5 @@
 import { Component, type ChangeEvent, type PointerEvent } from 'react';
-import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PINK, PRODUITS, RAY, YEL } from '../shared/data.ts';
+import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PRODUITS, RAY, YEL } from '../shared/data.ts';
 import { SPECIALES } from '../shared/extensions.ts';
 import type { Circuit, Code, Perso, Quantites, Train } from '../shared/types.ts';
 import type { Depart, VueAtelier } from './Atelier.tsx';
@@ -11,7 +11,7 @@ import { ecouterInstallation, installable, installer, type Appareil } from './in
 import { accueillir, charger, enregistrer, nouvelId, type Memoire } from './memoire.ts';
 import { NOMS, SAISONS, saisonDu, type Saison } from './saisons.ts';
 import { Scene, type EnPiste, type Ordre, type Ordres } from './scene.ts';
-import { aDesFeux, longueur, rame } from './modeles.ts';
+import { defile, aDesFeux, longueur, rame } from './modeles.ts';
 import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.ts';
 import { Historique } from './retour.ts';
 import { MAX_TRAINS, quiTient } from './trafic.ts';
@@ -642,6 +642,8 @@ export default class App extends Component<object, Etat> {
       spK,
       spX,
       spY,
+      spG: -spX / spK,
+      spD: (W - spX) / spK,
       spB: cote ? Math.round(H - spY - 484 * spK) + 'px' : 'calc(34px + var(--bas))',
       strip: tous.map((q, k) => ({
         n: q.flat,
@@ -904,13 +906,7 @@ export default class App extends Component<object, Etat> {
           this.go({ screen: k });
         },
       })),
-      cars: (
-        [
-          [46, YEL, 46.8],
-          [40, '#8FD3FF', 44.4],
-          [40, PINK, 42],
-        ] as [number, string, number][]
-      ).map(([w, k, at], i) => ({ w, c: k, at, dl: -4.6 + i * 0.27 })),
+      defile: defile(s.trains),
       down: (e: PointerEvent) => {
         this.px = e.clientX;
         this.py = e.clientY;
