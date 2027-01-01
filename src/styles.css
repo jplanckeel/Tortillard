@@ -659,12 +659,25 @@ a:hover {
   background: var(--jaune);
   color: var(--encre);
 }
-.ht .saison {
+.ht :is(.saison, .pause) {
   display: inline-grid;
   width: 46px;
   height: 46px;
   margin: 0 0 0 8px;
   vertical-align: middle;
+}
+.dh .pause {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+}
+[data-ecran='splash'] > .pause {
+  position: absolute;
+  left: calc(16px + var(--gauche));
+  top: calc(13px + var(--haut));
+}
+.reglages {
+  white-space: nowrap;
 }
 .esp {
   margin: 4px 0 0;
@@ -1297,6 +1310,17 @@ a:hover {
   flex: none;
   gap: 4px;
 }
+/* Le compteur passe sous le nom quand il l'écraserait. */
+@container (max-width:479px) {
+  .prod li:has(.cpt) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .prod .cpt {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+}
 .prod svg {
   flex: none;
 }
@@ -1755,6 +1779,28 @@ a:hover {
   from {
     transform: scale(1.35);
     opacity: 0;
+  }
+}
+/* Très petit téléphone, ou page très agrandie. */
+@container (max-width:359px) {
+  .ej h2 {
+    font-size: 40px;
+  }
+  .ht :is(.saison, .pause) {
+    margin-left: 4px;
+  }
+  .tel-s {
+    grid-auto-columns: auto;
+    gap: 2px;
+  }
+  .tt .tel-s button,
+  .tt .tel-b button {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .tel-b {
+    gap: 4px;
   }
 }
 .at-b circle {
@@ -2248,6 +2294,31 @@ a:hover {
   .tt * {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* Contraste élevé : le système retire les fonds et les ombres, qui montraient les boutons et le choix fait. */
+@media (forced-colors: active) {
+  .tt :is(button, input, select) {
+    border: 2px solid ButtonText !important;
+  }
+  .tt :is(button, input):disabled {
+    border-color: GrayText !important;
+  }
+  .tt button:is([aria-pressed='true'], [aria-current='page'], [aria-current='true']) {
+    forced-color-adjust: none;
+    border-color: Highlight !important;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .tt input[type='range'] {
+    forced-color-adjust: none;
+    border: 0 !important;
+  }
+  .nv button {
+    border-radius: 27px;
+  }
+  .tt :is(.nv, .cd, .fe) {
+    border: 2px solid CanvasText;
   }
 }
 /* Liens vers les pages publiques, et contenu de l'accueil avant le démarrage de l'application */

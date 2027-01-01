@@ -44,9 +44,11 @@ docker compose up -d --build                                # http://127.0.0.1:8
 
 **`src/Atelier.tsx` et `shared/atelier.ts` : circuits construits par la famille.** Ils sont dans `state.persos` ; utiliser `liste()` et non `CIRCUITS` pour parcourir tous les circuits. `shared/controle.ts` cherche les chevauchements.
 
-**`src/styles.css` : mise en page et couleurs.** Les couleurs communes sont des variables sur `:root` ; le canvas et les attributs SVG gardent celles de `shared/data.ts`. `--haut`, `--bas`, `--gauche` et `--droite` donnent les marges de l'encoche.
+**`src/styles.css` : mise en page et couleurs.** Les couleurs communes sont des variables sur `:root` ; le canvas et les attributs SVG gardent celles de `shared/data.ts`. Essayer tout nouvel écran à 320 px de large et en contraste élevé (`forced-colors`) : un choix y est montré par `aria-pressed` ou `aria-current`, pas par la couleur seule. `--haut`, `--bas`, `--gauche` et `--droite` donnent les marges de l'encoche.
 
 **`src/scene.ts` : le relief, hors de React.** `Scene` dessine sur un canvas 2D (pas de WebGL). `App` la pilote en écrivant directement ses propriétés (`sc.step`, `sc.speed`, `sc.fol`…) et en appelant `load`, `change`, `fit`, `frame`. `aim()` cadre la caméra dans la zone laissée libre par l'interface : si la mise en page d'un écran change, ajuster aussi ses zones `Z`, avec les seuils de 740 et 1000 px, et `couche()` pour le téléphone couché (au moins 560 px de large, moins de 560 de haut).
+
+**Mouvement.** Le bouton pause (`state.calme`, `sc.pause`) et le réglage « réduire les animations » de l'appareil donnent `sc.fige` : tout nouveau mouvement de la scène le respecte, et `App` ne redessine plus une scène figée 9 s après la dernière action (`wake()`). Une animation CSS sans fin doit aussi suivre `v.pause.on`.
 
 **`src/cabine.ts` et `src/Cabine.tsx` : vue du conducteur.** `state.cabine` ouvre la cabine, `sc.bord` donne le train, `sc.vitre` la place du pare-brise (lue par `aim()` sur `.cab-v`). `conduire()` redessine la scène en perspective avec les mêmes décors : tant que `sc.oeil` est posé, `P`, `poly`, `ext`, `tracer`, `aire` et `trait` passent par l'œil. Dans tout nouveau dessin, utiliser ces méthodes plutôt que `lineTo` et un calcul d'aire à la main, et lire `k.s` après `P()` : elles découpent ce qui passe derrière l'œil.
 
