@@ -89,7 +89,7 @@ const JEU = 20, // jeu admis pour refermer, le même que pour les circuits de l'
   EN_HAUTEUR = ['D', 'A', 'A1', 'A2', 'E', 'E1', 'EC', 'N', 'VI', 'D4', 'A3', 'B2', 'C2'];
 // Bâtiments et accessoires, dans l'ordre de la palette.
 export const BATIMENTS = [
-  ...['RO', 'QC', 'GR', 'PW', 'GB', 'PO', 'TU', 'GG', 'RB', 'TQ', 'SI', 'CA', 'PG', 'PK', 'SE', 'ET'],
+  ...['RO', 'QC', 'GR', 'PW', 'GB', 'PO', 'TU', 'GG', 'RB', 'TQ', 'SI', 'CA', 'PG', 'PK', 'ET'],
   ...['PS', 'PA', 'PC', 'PX', 'BA', 'EN', 'SS', 'FU', 'AV', 'FE', 'VO', 'DN', 'TE', 'RV', 'DI'],
 ];
 // Rails contre lesquels un bâtiment peut se poser. Les autres ont déjà un décor, une pente ou une branche.

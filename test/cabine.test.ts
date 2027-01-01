@@ -67,7 +67,6 @@ for (const saison of SAISONS)
   test(`chaque circuit se traverse depuis la cabine sans coordonnée fausse : ${saison}`, () => {
     const { sc, compte } = scene();
     sc.saison = saison;
-    sc.station = true;
     for (const c of CIRCUITS) {
       monter(sc, c.id);
       sc.commander({ [sc.bord!]: { feux: saison === 'hiver' } });

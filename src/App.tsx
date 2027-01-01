@@ -190,7 +190,6 @@ export default class App extends Component<object, Etat> {
     this.sc = new Scene(this.el);
     this.sc.onnez = (nez) => this.setState({ nez });
     this.sc.garage = this.enPiste();
-    this.sc.station = this.stock().SE > 0;
     this.sc.load(this.liste()[this.state.i]);
     this.sc.onload = () => this.aim();
     lireAlbum().then(
@@ -263,7 +262,6 @@ export default class App extends Component<object, Etat> {
     }
     if (b.parle && (['screen', 'i', 'age', 'tab', 'panneau', 'etape'] as const).some((k) => a[k] !== b[k]))
       this.taire();
-    this.sc.station = this.stock(b).SE > 0;
     this.histo.suivre();
     const ecran = (s: Etat) => (s.atelier ? 'atelier' : s.cabine ? 'cabine' : s.screen);
     // Clavier et lecteurs d'écran repartent du titre du nouvel écran.
@@ -993,13 +991,11 @@ export default class App extends Component<object, Etat> {
             return trad`La photo ne tient pas dans la mémoire de cet appareil. Retire-la ou supprimes-en une autre.`;
           this.setState({ trains });
         },
-        // Ajoute d'un coup des modèles tout faits. La station essence va dans le bac et décore les circuits.
-        ajouter: (l: Train[], station: boolean) =>
+        // Ajoute d'un coup des modèles tout faits.
+        ajouter: (l: Train[]) =>
           this.setState((e) => ({
             trains: [...e.trains, ...l.filter((t) => !e.trains.some((x) => x.id === t.id))],
-            extra: station ? { ...e.extra, SE: (e.extra.SE || 0) + 1 } : e.extra,
           })),
-        station: st.SE > 0,
         supprimer: (id: string) =>
           this.setState({
             trains: s.trains.filter((x) => x.id !== id),

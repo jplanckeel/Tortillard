@@ -12,7 +12,7 @@ const BAC =
   '"trains":[{"id":"t2","n":"Loco","f":"vapeur","b":"BRIO","pow":"push","c1":"#E5362B","c2":"#FFD02E","w":2},{"id":"x1","n":"Jeep","f":"jeep","c1":"#3E7BFA","c2":"#fff","w":0,"feux":true,"photo":"data:image/jpeg;base64,AA=="}],' +
   '"piste":["t2","x1"],"persos":[{"id":"m1","nom":"Le mien","ton":"rose","m":[{"t":"E","s":1},{"t":"L","s":-1,"b":[{"t":"A","s":1}]}]},{"id":"m2","nom":"Inventé","ton":"bleu","m":[{"t":"D","s":1}],"inv":true}],"brouillon":[{"t":"D","s":1}]}';
 
-test('un bac déjà enregistré est relu puis réécrit à l’identique', () => {
+test('un bac déjà enregistré est relu puis réécrit à l’identique, sans la station essence supprimée', () => {
   let ecrit = '';
   const boite = {
     getItem: (cle: string) => (cle === 'tortillard.v1' ? BAC : null),
@@ -22,7 +22,14 @@ test('un bac déjà enregistré est relu puis réécrit à l’identique', () =>
     },
   };
   assert.ok(enregistrer(charger(boite), boite));
-  assert.deepEqual(JSON.parse(ecrit), JSON.parse(BAC));
+  assert.deepEqual(JSON.parse(ecrit), JSON.parse(BAC.replace(',"SE":1', '')));
+});
+test('un lien envoyé avec une station essence s’ouvre sans elle', () => {
+  const { recu } = circuitDemande([], {
+    search: '',
+    hash: '#nom=Plein&ton=bleu&rails=D*SE.D.E.E.E.E.D*SEd.D*TU.E.E.E.E',
+  });
+  assert.equal(ecrire(sur(recu).m), 'D.D.E.E.E.E.D.D*TU.E.E.E.E');
 });
 
 const LIENS: [hash: string, nom: string, rails: number][] = [

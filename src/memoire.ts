@@ -50,7 +50,8 @@ export function charger(boite: Pick<Boite, 'getItem'> | undefined = globalThis.l
       pret: d.pret ?? !!d.sets,
       age: [0, 1, 2].includes(d.age!) ? d.age! : DEFAUT.age,
       sets: objet(d.sets),
-      extra: objet(d.extra),
+      // Une pièce retirée de l'application, comme la station essence, est oubliée.
+      extra: Object.fromEntries(Object.entries(objet(d.extra)).filter(([k]) => NAMES[k])),
       occ: Array.isArray(d.occ) ? d.occ.filter((o) => o && NAMES[o.k] && o.q > 0) : [],
       trains: Array.isArray(d.trains) ? d.trains.filter((t) => t && t.id && t.c1) : DEFAUT.trains,
       piste: Array.isArray(d.piste) ? d.piste : DEFAUT.piste,
