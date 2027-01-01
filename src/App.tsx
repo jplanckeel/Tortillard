@@ -1,5 +1,5 @@
 import { Component, type ChangeEvent, type PointerEvent } from 'react';
-import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PRODUITS, RAY, YEL } from '../shared/data.ts';
+import { ACC, CIRCUITS, INK, MISSIONS, NAMES, PRODUITS, RAY, TRAINS, YEL } from '../shared/data.ts';
 import { SPECIALES } from '../shared/extensions.ts';
 import type { Circuit, Code, Perso, Quantites, Train } from '../shared/types.ts';
 import type { Depart, VueAtelier } from './Atelier.tsx';
@@ -16,9 +16,19 @@ import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.ts';
 import { Historique } from './retour.ts';
 import { MAX_TRAINS, quiTient } from './trafic.ts';
 import { RECU, adresse, circuitDemande, estPartage } from './lien.ts';
+import {
+  empreinte,
+  lireAlbum,
+  nouveau,
+  oublierPhoto,
+  ranger,
+  retirer,
+  trier,
+  type Souvenir,
+} from './album.ts';
 import View from './View.tsx';
 
-export type Ecran = 'splash' | 'home' | 'detail' | 'build' | 'play' | 'bac' | 'trains';
+export type Ecran = 'splash' | 'home' | 'detail' | 'build' | 'play' | 'bac' | 'trains' | 'album';
 export interface Etat extends Memoire {
   screen: Ecran;
   i: number; // rang du circuit affiché
@@ -30,6 +40,10 @@ export interface Etat extends Memoire {
   print: { depart: string | null } | null;
   atelier: Depart | null;
   galerie: boolean;
+  album: Souvenir[]; // lu dans IndexedDB après le premier affichage
+  etatAlbum: 'attente' | 'pret' | 'refus';
+  souvenir: Souvenir | null; // souvenir ouvert dans le formulaire
+  fiche: string | null; // souvenir affiché avec son diplôme
   accueil: Quantites | null; // coffrets cochés pendant la première visite
   invente: boolean;
   cabine: boolean; // à bord du train choisi dans la télécommande
@@ -118,6 +132,10 @@ export default class App extends Component<object, Etat> {
       print: null,
       atelier: null,
       galerie: false,
+      album: [],
+      etatAlbum: 'attente',
+      souvenir: null,
+      fiche: null,
       accueil: null,
       invente: false,
       cabine: false,
@@ -164,6 +182,15 @@ export default class App extends Component<object, Etat> {
     this.sc.station = this.stock().SE > 0;
     this.sc.load(this.liste()[this.state.i]);
     this.sc.onload = () => this.aim();
+    lireAlbum().then(
+      // Un souvenir gardé pendant la lecture n'est pas perdu.
+      (l) =>
+        this.setState(({ album }) => ({
+          album: trier([...album, ...l.filter((s) => !album.some((x) => x.id === s.id))]),
+          etatAlbum: 'pret',
+        })),
+      () => this.setState({ etatAlbum: 'refus' }),
+    );
     this.finInst = ecouterInstallation(() => this.setState({ inst: installable() }));
     addEventListener('hashchange', this.ancre);
     this.size();
@@ -176,13 +203,24 @@ export default class App extends Component<object, Etat> {
     this.last = 0;
     const tick = (now: number) => {
       this.raf = requestAnimationFrame(tick);
-      const { screen: s, atelier, galerie, print, accueil, invente, partage, casse } = this.state;
+      const {
+        screen: s,
+        atelier,
+        galerie,
+        print,
+        accueil,
+        invente,
+        partage,
+        casse,
+        souvenir,
+        fiche,
+      } = this.state;
       // Sans action depuis un moment, 30 images par seconde suffisent et ménagent la batterie.
       if (s !== 'play' && now > this.until && now - this.last < 30) return;
       const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
       this.last = now;
-      if (atelier || galerie || print || accueil || invente || partage || casse) return;
-      if (s === 'bac' || s === 'trains' || s === 'splash') return;
+      if (atelier || galerie || print || accueil || invente || partage || casse || souvenir || fiche) return;
+      if (s === 'bac' || s === 'trains' || s === 'album' || s === 'splash') return;
       this.sc.frame(now, dt);
     };
     this.raf = requestAnimationFrame(tick);
@@ -450,6 +488,61 @@ export default class App extends Component<object, Etat> {
       fermer: () => this.setState({ invente: false }),
     };
   }
+  album() {
+    const { album, etatAlbum, souvenir, fiche, trains } = this.state,
+      tous = this.liste(),
+      vu = album.find((x) => x.id === fiche),
+      rang = tous.findIndex((c) => c.id === vu?.c.id),
+      deposer = () => this.setState({ souvenir: nouveau(tous[this.state.i], album) });
+    return {
+      liste: album,
+      etat: etatAlbum,
+      ajouter: deposer,
+      photographier: deposer,
+      ouvrir: (id: string) => this.setState({ fiche: id }),
+      fiche: vu && {
+        s: vu,
+        train: this.enPiste()[0] || trains[0] || TRAINS[1],
+        revoir:
+          rang >= 0 &&
+          this.state.screen === 'album' &&
+          (() => {
+            this.setState({ fiche: null });
+            this.jump(rang);
+            this.go({ screen: 'detail', tab: 'p' });
+          }),
+        modifier: () => this.setState({ souvenir: vu }),
+        fermer: () => this.setState({ fiche: null }),
+      },
+      form: souvenir && {
+        depart: souvenir,
+        neuf: !album.some((x) => x.id === souvenir.id),
+        circuits: tous.map(empreinte),
+        // Ces deux promesses échouent si l'appareil refuse, et rien ne change alors.
+        garder: async (s: Souvenir) => {
+          await ranger(s);
+          // Demande au navigateur de ne pas effacer l'album quand la place manque.
+          if (s.photo) navigator.storage?.persist?.().catch(() => false);
+          if (souvenir.photo !== s.photo) oublierPhoto(souvenir.photo);
+          this.setState((e) => ({
+            album: trier([...e.album.filter((x) => x.id !== s.id), s]),
+            souvenir: null,
+            fiche: s.id,
+          }));
+        },
+        supprimer: async () => {
+          await retirer(souvenir.id);
+          oublierPhoto(souvenir.photo);
+          this.setState((e) => ({
+            album: e.album.filter((x) => x.id !== souvenir.id),
+            souvenir: null,
+            fiche: null,
+          }));
+        },
+        fermer: () => this.setState({ souvenir: null }),
+      },
+    };
+  }
   pieces(st: Quantites): PieceDuBac[] {
     const plus = (k: Code, n: number) =>
       this.setState((s) => ({ extra: { ...s.extra, [k]: (s.extra[k] || 0) + n } }));
@@ -597,8 +690,8 @@ export default class App extends Component<object, Etat> {
       vide = !tot,
       ok = CIRCUITS.filter((q) => !this.lack(q, st).length).length,
       S = c.steps[Math.min(s.step, c.steps.length - 1)],
-      nav = ['home', 'trains', 'bac'].includes(scr),
-      ti = scr === 'bac' ? 1 : scr === 'trains' ? 2 : 0,
+      nav = ['home', 'trains', 'bac', 'album'].includes(scr),
+      ti = scr === 'bac' ? 1 : scr === 'trains' ? 2 : scr === 'album' ? 3 : 0,
       M = (c.missions || MISSIONS[c.id])[s.age],
       CK = 'M5 13l4 4L19 7',
       nk = Object.keys(c.need).length,
@@ -639,6 +732,7 @@ export default class App extends Component<object, Etat> {
       play: lay(scr === 'play' && !s.cabine, 'translateY(320px)'),
       bac: lay(scr === 'bac', 'translateY(60px)'),
       garage: lay(scr === 'trains', 'translateY(60px)'),
+      souvenirs: lay(scr === 'album', 'translateY(60px)'),
       splash: lay(scr === 'splash', 'translateY(-102%)'),
       splashR: scr === 'splash' ? 0 : 120,
       choisir: vide && (() => this.setState({ accueil: { ...s.sets } })),
@@ -846,6 +940,7 @@ export default class App extends Component<object, Etat> {
             piste: s.piste.filter((x) => x !== id),
           }),
       },
+      album: this.album(),
       print: s.print && {
         ...s.print,
         circuits: tous,
@@ -901,7 +996,7 @@ export default class App extends Component<object, Etat> {
       navT: nav ? 'none' : wd ? 'translateY(-120px)' : 'translateY(110px)',
       navV: nav ? ('visible' as const) : ('hidden' as const),
       navD: nav ? '0s' : '.6s',
-      navX: ti * 111.5,
+      navX: ti * 100,
       tabs: (
         [
           ['Circuits', 'M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8', 'home'],
@@ -911,6 +1006,7 @@ export default class App extends Component<object, Etat> {
             'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M8 14h.01M16 14h.01M7 17l-2 4M17 17l2 4',
             'trains',
           ],
+          ['Album', 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', 'album'],
         ] as [string, string, Ecran][]
       ).map(([n, ic, k], i) => ({
         n,

@@ -1,5 +1,6 @@
 // Toutes les vues de l'application. `v` vient de App.values().
 import { Fragment } from 'react';
+import Album, { Appareil, Fiche, Formulaire } from './Album.tsx';
 import Atelier from './Atelier.tsx';
 import Extensions, { Catalogue } from './Extensions.tsx';
 import Galerie from './Galerie.tsx';
@@ -795,28 +796,21 @@ function Jeu({ v }: Props) {
           <br />
           voiture !
         </h2>
-        <button
-          onClick={v.goHome}
-          style={{
-            pointerEvents: 'auto',
-            height: '48px',
-            padding: '0 18px',
-            borderRadius: '24px',
-            backgroundColor: 'var(--blanc)',
-            color: 'var(--encre)',
-            fontWeight: '700',
-          }}
-        >
-          Terminer
-        </button>
-        <button
-          className="bord"
-          style={{ backgroundColor: v.btnBg }}
-          aria-label="Monter à bord du train"
-          onClick={v.monter}
-        >
-          À bord !
-        </button>
+        <div className="ej-b">
+          <button onClick={v.album.photographier}>
+            <Appareil />
+            Photo
+          </button>
+          <button onClick={v.goHome}>Terminer</button>
+          <button
+            className="bord"
+            style={{ backgroundColor: v.btnBg }}
+            aria-label="Monter à bord du train"
+            onClick={v.monter}
+          >
+            À bord !
+          </button>
+        </div>
       </div>
       <div className="cd jeu sc" style={{ transform: v.play.t }}>
         <div
@@ -1006,11 +1000,11 @@ function Navigation({ v }: Props) {
           position: 'absolute',
           left: '6px',
           top: '6px',
-          width: '111px',
+          width: 'calc(25% - 3px)',
           height: '54px',
           borderRadius: '27px',
           backgroundColor: 'var(--encre)',
-          transform: `translateX(${v.navX}px)`,
+          transform: `translateX(${v.navX}%)`,
           transition: 'transform .5s cubic-bezier(.2,1,.3,1)',
         }}
       />
@@ -1021,13 +1015,15 @@ function Navigation({ v }: Props) {
             aria-current={t.cur}
             style={{
               position: 'relative',
-              width: '111px',
+              width: '25%',
               height: '54px',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '7px',
-              fontSize: '15px',
+              gap: '1px',
+              fontSize: '13px',
+              lineHeight: '1.2',
               fontWeight: '700',
               color: t.fg,
             }}
@@ -1242,6 +1238,8 @@ export default function View({ v }: Props) {
 
         <Trains v={v} />
 
+        <Album v={v} />
+
         <Navigation v={v} />
 
         <Ouverture v={v} />
@@ -1254,6 +1252,8 @@ export default function View({ v }: Props) {
       {v.galerie && <Galerie v={v.galerie} />}
       {v.invention && <Invention v={v.invention} />}
       {v.partage && <Partage {...v.partage} />}
+      {v.album.fiche && <Fiche v={v.album.fiche} />}
+      {v.album.form && <Formulaire key={v.album.form.depart.id} v={v.album.form} />}
       {v.casse && <LienCasse {...v.casse} />}
       {v.accueil && <Catalogue {...v.accueil} />}
 

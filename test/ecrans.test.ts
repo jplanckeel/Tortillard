@@ -11,6 +11,7 @@ import { chemin } from '../site/contenu.ts';
 import { mentions } from '../site/mentions.ts';
 import type AppType from '../src/App.tsx';
 import type { Etat } from '../src/App.tsx';
+import { empreinte } from '../src/album.ts';
 import { circuit } from './aide.ts';
 
 let vite: ViteDevServer, App: typeof AppType, pages: (typeof import('../site/pages.tsx'))['pages'];
@@ -43,7 +44,7 @@ const rendre = (o: Partial<Etat>) =>
   );
 const propre = (html: string) => assert.doesNotMatch(html, />(undefined|NaN|null|\[object)|"[^"]*\bNaN\b/);
 
-for (const screen of ['splash', 'home', 'detail', 'build', 'play', 'bac', 'trains'] as const)
+for (const screen of ['splash', 'home', 'detail', 'build', 'play', 'bac', 'trains', 'album'] as const)
   for (const [W, H] of [
     [390, 844],
     [844, 390],
@@ -94,6 +95,18 @@ test('un circuit de la famille s’affiche après ceux de l’application', () =
     });
   propre(html);
   assert.ok(html.includes('Rond de Léo'));
+});
+test('l’album montre ses circuits, sa fiche avec le diplôme et son formulaire', () => {
+  // Un circuit supprimé depuis : le souvenir suffit à tout afficher.
+  const c = { ...empreinte(circuit('huit')), id: 'disparu', nom: 'Rond de Léo' },
+    album = [{ id: 'a', date: '2027-01-01', enfants: 'Léo', c }];
+  let html = rendre({ screen: 'album', album });
+  propre(html);
+  assert.ok(html.includes('Rond de Léo') && html.includes('1er janvier 2027'));
+  html = rendre({ screen: 'album', album, souvenir: album[0] });
+  propre(html);
+  assert.match(html, /<option value="disparu"[^>]*>Rond de Léo/);
+  assert.match(rendre({ screen: 'album', etatAlbum: 'refus' }), /navigation privée/);
 });
 test('la première visite demande les coffrets', () => {
   assert.match(rendre({ screen: 'home', accueil: {} }), /Quels coffrets as-tu/);

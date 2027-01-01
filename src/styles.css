@@ -321,6 +321,13 @@ a:hover {
   color: var(--encre);
   display: flex;
 }
+@container (max-width:369px) {
+  .nv {
+    left: 12px;
+    width: auto;
+    right: 12px;
+  }
+}
 .sp {
   position: absolute;
   left: 24px;
@@ -1356,7 +1363,7 @@ a:hover {
   display: block;
   margin: 14px 0;
 }
-.champ input {
+.champ :is(input, select) {
   display: block;
   width: 100%;
   height: 50px;
@@ -1372,7 +1379,7 @@ a:hover {
 }
 @container (min-width:740px) {
   .tr {
-    padding: 116px 48px 48px;
+    padding: calc(116px + var(--haut)) 48px 48px;
   }
   .tr h2 {
     font-size: 64px;
@@ -1381,6 +1388,209 @@ a:hover {
     margin: auto;
     border-radius: 34px;
   }
+}
+/* Mon album */
+.al {
+  background: var(--ciel);
+}
+.al .err {
+  margin: 0 0 16px;
+}
+.tt .al-c {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 16px;
+  border-radius: 30px;
+  background: var(--blanc);
+  text-align: left;
+}
+.al-c :is(img, svg) {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 21px;
+  object-fit: cover;
+}
+.al-c svg {
+  padding: 16px;
+}
+.al-c strong {
+  margin: 12px 8px 2px;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.al-c span {
+  margin: 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.tr > .al-n {
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+.al-p {
+  margin-bottom: 12px;
+}
+.al-p :is(img, svg) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 46dvh;
+  border-radius: 22px;
+  background: var(--lilas);
+  object-fit: contain;
+}
+.al-p svg {
+  height: 200px;
+  padding: 16px;
+}
+.al-b {
+  margin-bottom: 12px;
+}
+.tt a.leger {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.tt .leger svg {
+  margin-right: 4px;
+  vertical-align: -5px;
+}
+/* Sur ordinateur, les deux boutons ouvriraient la même fenêtre. */
+@media not all and (pointer: coarse) {
+  .tt .tactile {
+    display: none;
+  }
+}
+.ej-b {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+}
+@container (min-width:740px) {
+  .ej-b {
+    flex-direction: row;
+  }
+}
+.tt .ej-b button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 24px;
+  background: var(--blanc);
+  color: var(--encre);
+  font-weight: 700;
+}
+/* Diplôme : --u vaut un centième de la largeur, à l'écran comme sur papier. */
+.apercu {
+  container-type: inline-size;
+  max-width: 460px;
+  margin: 12px auto 0;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--lilas-2);
+}
+.diplome {
+  --u: 1cqw;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 3);
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 140.9);
+  padding: calc(var(--u) * 11.5) calc(var(--u) * 13) calc(var(--u) * 10);
+  overflow: hidden;
+  color: var(--encre);
+  text-align: center;
+  font-size: calc(var(--u) * 3);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.di-c {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.di-t {
+  padding: calc(var(--u) * 2) 0 calc(var(--u) * 2.5);
+  border-radius: calc(var(--u) * 5);
+  font: 400 calc(var(--u) * 5) / 1.1 var(--titre);
+}
+.di-t b {
+  display: block;
+  font-size: calc(var(--u) * 13);
+  font-weight: 400;
+  line-height: 1;
+}
+.di-p {
+  flex: 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+}
+.di-p :is(img, svg) {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  border: calc(var(--u) * 0.6) solid var(--encre);
+  border-radius: calc(var(--u) * 4);
+}
+.di-p svg {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--u) * 3);
+}
+.di-x b {
+  display: block;
+  margin: calc(var(--u) * 0.5) 0 calc(var(--u) * 1.5);
+  font-family: var(--titre);
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.di-x strong {
+  font-weight: 800;
+}
+.diplome i {
+  display: block;
+  border-bottom: calc(var(--u) * 0.4) dotted var(--encre);
+}
+.di-x i {
+  height: calc(var(--u) * 9);
+  margin: 0 calc(var(--u) * 8) calc(var(--u) * 2);
+}
+.di-b {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: calc(var(--u) * 2.2);
+}
+.di-b div {
+  width: 44%;
+}
+.di-b i {
+  height: calc(var(--u) * 8);
+  margin-bottom: calc(var(--u) * 1);
+}
+.di-b svg {
+  width: 42%;
+  height: calc(var(--u) * 12);
+}
+.di-l {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.2);
+  font: 400 calc(var(--u) * 2.6) / 1 var(--titre);
+}
+.di-l svg {
+  width: calc(var(--u) * 4.5);
 }
 /* Feuilles imprimées */
 .imprime {
@@ -1692,6 +1902,9 @@ a:hover {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .diplome {
+    --u: 2.1mm;
   }
   .page {
     display: flex;

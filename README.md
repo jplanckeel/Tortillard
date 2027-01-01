@@ -104,6 +104,8 @@ La page dit que l'éditeur est un particulier non professionnel qui garde l'anon
 | `src/memoire.ts`       | enregistrement du bac et des trains dans le navigateur          |
 | `src/lien.ts`          | liens de partage : écriture et lecture                          |
 | `src/Partage.tsx`      | fenêtres du lien à copier et du lien illisible                  |
+| `src/album.ts`         | photos et dates des circuits montés, dans IndexedDB             |
+| `src/Album.tsx`        | l'album et le diplôme à imprimer                                |
 | `src/retour.ts`        | bouton Retour du téléphone et du navigateur                     |
 | `src/installation.ts`  | installation sur l'appareil                                     |
 | `src/sw.ts`            | fonctionnement hors connexion                                   |
@@ -132,7 +134,9 @@ L'onglet « Bâtiments » pose dépôt, station de chargement, grue, pont-levis,
 
 Limites de l'atelier : une seule boucle principale, des voies d'aiguillage au sol faites de droits et de courbes, un train qui n'entre pas dans le dépôt. De `shared/extensions.ts`, il pose les droits de 24 et 7,2 cm, la demi-courbe, la double courbe, l'aiguillage en T, les branches en Y LILLABO, les adaptateurs, les bâtiments et les ponts. Quand deux tenons ou deux trous se touchent, il le signale et peut glisser l'adaptateur à la place d'un droit ; il ne le vérifie pas pour les croisements ni les rampes, dont les bouts varient selon les modèles. Les cotes BRIO ou LUPILU sont choisies pour tout le circuit, selon ce qui referme le mieux.
 
-Le bac, la collection et les circuits construits sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
+« Album » garde les circuits montés : une photo, la date et les prénoms, avec un diplôme de chef de gare à imprimer. On ajoute un circuit depuis l'album ou avec le bouton « Photo » quand le train roule. Sans photo, le plan du circuit la remplace. Les photos sont réduites à 1 600 px et perdent leur position GPS.
+
+Le bac, la collection, les circuits construits et l'album sont enregistrés dans le navigateur de l'appareil. Ils ne passent pas d'un appareil à l'autre, et vider les données du navigateur les efface.
 
 La connexion avec Claude est en pause. Le serveur MCP est conservé sur la branche `feat/serveur-mcp`.
 

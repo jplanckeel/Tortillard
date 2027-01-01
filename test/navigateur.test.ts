@@ -75,6 +75,18 @@ test('revenir à l’accueil par un bouton de l’application vide l’historiqu
   assert.equal(v.place(), 0);
   assert.equal(v.etat().screen, 'home');
 });
+test('le bouton Retour ferme le formulaire de l’album, puis le diplôme, puis l’album', () => {
+  const v = visite({ screen: 'home' });
+  v.changer({ screen: 'album' });
+  v.changer({ fiche: 'a' });
+  v.changer({ souvenir: { id: 'a' } as Etat['souvenir'] });
+  v.history.back();
+  assert.deepEqual([v.etat().souvenir, v.etat().fiche], [null, 'a']);
+  v.history.back();
+  assert.deepEqual([v.etat().fiche, v.etat().screen], [null, 'album']);
+  v.history.back();
+  assert.equal(v.etat().screen, 'home');
+});
 test('« Suivant » ne rouvre rien', () => {
   const v = visite({ screen: 'home' });
   v.changer({ screen: 'bac' });

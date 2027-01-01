@@ -2,14 +2,33 @@ import type { Etat } from './App.tsx';
 import { estPartage } from './lien.ts';
 
 type Fenetre =
-  'aideInst' | 'partage' | 'casse' | 'print' | 'accueil' | 'invente' | 'galerie' | 'atelier' | 'cabine';
+  | 'souvenir'
+  | 'fiche'
+  | 'aideInst'
+  | 'partage'
+  | 'casse'
+  | 'print'
+  | 'accueil'
+  | 'invente'
+  | 'galerie'
+  | 'atelier'
+  | 'cabine';
 // Seule la présence d'une fenêtre compte ici, pas ce qu'elle contient.
 export type Niveau = Pick<Etat, 'screen'> & { [K in Fenetre]?: unknown };
 type Entree = { visite: string; p: number } | null;
 
 // Bouton Retour du téléphone ou du navigateur : une entrée d'historique par niveau ouvert.
-const ECRANS: Partial<Record<Etat['screen'], number>> = { detail: 1, bac: 1, trains: 1, build: 2, play: 2 };
+const ECRANS: Partial<Record<Etat['screen'], number>> = {
+  detail: 1,
+  bac: 1,
+  trains: 1,
+  album: 1,
+  build: 2,
+  play: 2,
+};
 const FENETRES: Fenetre[] = [
+  'souvenir',
+  'fiche',
   'aideInst',
   'partage',
   'casse',
