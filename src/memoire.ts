@@ -67,9 +67,11 @@ export function charger(boite: Pick<Boite, 'getItem'> | undefined = globalThis.l
 export function enregistrer(etat: Memoire, boite: Pick<Boite, 'setItem'> = globalThis.localStorage) {
   const { pret, age, sets, extra, occ, trains, piste, persos, brouillon } = etat;
   try {
+    // L'âge d'office n'est pas écrit : un bac enregistré avant ce choix est réécrit à l'identique.
+    const choisi = age === DEFAUT.age ? undefined : age;
     boite.setItem(
       CLE,
-      JSON.stringify({ v: V, pret, age, sets, extra, occ, trains, piste, persos, brouillon }),
+      JSON.stringify({ v: V, pret, age: choisi, sets, extra, occ, trains, piste, persos, brouillon }),
     );
     return true;
   } catch {
