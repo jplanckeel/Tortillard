@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CIRCUITS, TRAINS } from '../shared/data.ts';
 import '../shared/geometry.ts';
 import { FORMES, portrait, rame } from '../src/modeles.ts';
-import { MAX_TRAINS, avancer, placer, quiTient, tour } from '../src/trafic.ts';
+import { MAX_TRAINS, avancer, placer, quiTient, surPiste, tour } from '../src/trafic.ts';
 import { ecart, train } from './aide.ts';
 
 for (const c of CIRCUITS)
@@ -47,4 +47,27 @@ test('chaque forme de train se dessine, avec ou sans wagons', () => {
       assert.equal(rame({ f, w }).length, w + 1);
       assert.ok(p.faces.length > 20 && [p.x, p.y, p.w, p.h].every(Number.isFinite), f);
     }
+});
+test('le train choisi dans la cabine roule toujours, et garde les autres quand c’est possible', () => {
+  const [a, b, d, e] = TRAINS.map((t) => t.id),
+    grand = CIRCUITS.find((c) => c.id === 'russes')!;
+  assert.deepEqual(surPiste(grand, TRAINS, [a, b], b, a), [a, b], 'déjà sur les rails');
+  assert.deepEqual(surPiste(grand, TRAINS, [a], b, a), [a, b], 'il reste de la place');
+  assert.deepEqual(surPiste(grand, TRAINS, [a, b, d], e, b), [a, e, d], 'il remplace celui que l’on quitte');
+  assert.deepEqual(surPiste(grand, TRAINS, [], a, 'c'), [a]);
+  assert.deepEqual(surPiste(grand, [], [], 'c', 'c'), [], 'sans collection, la locomotive d’office');
+  for (const c of CIRCUITS)
+    for (const x of TRAINS)
+      for (const y of TRAINS) {
+        const l = surPiste(c, TRAINS, [a, b, d], x.id, y.id),
+          ts = quiTient(
+            c,
+            l.map((id) => train(TRAINS.find((t) => t.id === id)!)),
+          );
+        assert.ok(
+          ts.some((t) => t.id === x.id),
+          `${c.flat} : ${x.n}`,
+        );
+        assert.equal(new Set(l).size, l.length);
+      }
 });

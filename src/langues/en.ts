@@ -387,6 +387,7 @@ export default {
   'Klaxon : {0}': 'Horn: {0}',
   'Trains sur le circuit, {0} au maximum': 'Trains on the track, {0} at most',
   'Commander : {0}': 'Control: {0}',
+  'Conduire : {0}': 'Drive: {0}',
   'Faire rouler : {0}': 'Run: {0}',
   Suivre: 'Follow',
   rouge: 'red',
