@@ -1198,6 +1198,16 @@ a:hover {
   border-radius: 32px;
   background: var(--blanc);
 }
+.cab-p .aig {
+  margin: 0 -16px 10px;
+}
+.cab-p .aig .sc {
+  padding: 3px 16px;
+}
+.tt .cab-p .aig button {
+  width: 76px;
+  height: 52px;
+}
 @container (min-width: 560px) and (max-height: 559px) {
   .cab {
     display: grid;
@@ -1224,7 +1234,7 @@ a:hover {
     padding: 0 4px;
     font-size: 14px;
   }
-  .cab-p svg {
+  .cab-p :is(.tel-s, .tel-b) svg {
     width: 18px;
   }
 }

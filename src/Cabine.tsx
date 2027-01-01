@@ -1,11 +1,11 @@
 import { useEffect, type CSSProperties } from 'react';
 import type { Vue } from './App.tsx';
-import { Commandes } from './Telecommande.tsx';
+import { Choix, Commandes } from './Telecommande.tsx';
 import { trad } from '../shared/langue.ts';
 
 // Cabine du train : la vitre laisse voir la scène, dessinée par cabine.ts, et le pupitre la commande.
 export default function Cabine({ v }: { v: Vue }) {
-  const { ton, fermer } = v.cabine as Exclude<Vue['cabine'], false>,
+  const { ton, fermer, abord } = v.cabine as Exclude<Vue['cabine'], false>,
     { t } = v.trains;
   // Écouté sur la page : toucher la vitre retire le focus des boutons.
   useEffect(() => {
@@ -28,6 +28,7 @@ export default function Cabine({ v }: { v: Vue }) {
       </div>
       <div className="cab-v" />
       <div className="cab-p sc">
+        {v.trains.liste.length > 1 && <Choix v={v.trains} abord={abord} />}
         <Commandes v={v.trains} />
         <div className="vit">
           <label htmlFor="tt-cab">{trad`Vitesse`}</label>

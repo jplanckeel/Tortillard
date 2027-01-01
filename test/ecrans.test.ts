@@ -77,6 +77,9 @@ for (const trains of [TRAINS, []])
     propre(html);
     const cabine = html.slice(html.indexOf('data-ecran="cabine"'));
     assert.match(cabine, /Descendre/);
+    // On change de train sans descendre, même quand trois trains roulent déjà.
+    for (const t of trains) assert.ok(cabine.includes(`aria-label="Conduire : ${t.n}"`), t.n);
+    assert.doesNotMatch(cabine.slice(0, cabine.indexOf('Sens de marche')), /disabled/);
     assert.ok(cabine.includes(trains[1]?.n ?? 'Locomotive'));
   });
 test('la fiche de chaque circuit porte son nom et ses missions', () => {

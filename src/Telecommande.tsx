@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Vue } from './App.tsx';
 import { Portrait } from './Trains.tsx';
 import { trad } from '../shared/langue.ts';
@@ -66,33 +67,54 @@ export function Commandes({ v }: { v: Vue['trains'] }) {
     </>
   );
 }
+// Trains de la collection : toucher un train le commande, ou fait monter à son bord dans la cabine.
+export function Choix({ v, abord }: { v: Vue['trains']; abord?: (id: string) => void }) {
+  const ligne = useRef<HTMLDivElement>(null),
+    actuel = v.t?.id;
+  // Une longue collection s'ouvre sur le train commandé.
+  useEffect(() => {
+    const l = ligne.current,
+      b = l?.querySelector<HTMLElement>('[aria-current]');
+    if (!l || !b) return;
+    const x = b.getBoundingClientRect().left - l.getBoundingClientRect().left;
+    if (x < 0 || x + b.offsetWidth > l.clientWidth) l.scrollLeft += x - (l.clientWidth - b.offsetWidth) / 2;
+  }, [actuel]);
+  return (
+    <div className="aig">
+      <div
+        ref={ligne}
+        className="sc"
+        role="group"
+        aria-label={trad`Trains sur le circuit, ${v.max} au maximum`}
+      >
+        {v.liste.map((q) => {
+          const on = v.piste.includes(q.id);
+          return (
+            <button
+              key={q.id}
+              aria-pressed={on}
+              aria-current={q.id === actuel ? 'true' : undefined}
+              disabled={!abord && !on && v.plein}
+              aria-label={
+                abord ? trad`Conduire : ${q.n}` : on ? trad`Commander : ${q.n}` : trad`Faire rouler : ${q.n}`
+              }
+              onClick={() => (abord || v.choisir)(q.id)}
+            >
+              <Portrait t={{ ...q, w: 0 }} />
+            </button>
+          );
+        })}
+      </div>
+      {!abord && v.trop && <small>{v.trop}</small>}
+    </div>
+  );
+}
 // Télécommande des trains qui roulent : choix du train, sens de marche, phares, klaxon et musique.
 export default function Telecommande({ v }: { v: Vue['trains'] }) {
   const { t } = v;
   return (
     <div className="tel">
-      {v.liste.length > 0 && (
-        <div className="aig">
-          <div className="sc" role="group" aria-label={trad`Trains sur le circuit, ${v.max} au maximum`}>
-            {v.liste.map((q) => {
-              const on = v.piste.includes(q.id);
-              return (
-                <button
-                  key={q.id}
-                  aria-pressed={on}
-                  aria-current={t && q.id === t.id ? 'true' : undefined}
-                  disabled={!on && v.plein}
-                  aria-label={on ? trad`Commander : ${q.n}` : trad`Faire rouler : ${q.n}`}
-                  onClick={() => v.choisir(q.id)}
-                >
-                  <Portrait t={{ ...q, w: 0 }} />
-                </button>
-              );
-            })}
-          </div>
-          {v.trop && <small>{v.trop}</small>}
-        </div>
-      )}
+      {v.liste.length > 0 && <Choix v={v} />}
       {t && (
         <>
           <div className="tel-t">

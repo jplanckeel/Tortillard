@@ -1,6 +1,7 @@
 // Circulation de plusieurs trains sur un même circuit : chacun a son allure, suit celui de devant
 // sans le toucher et laisse passer l'autre aux croisements et aux aiguillages.
-import type { Point, Pose } from '../shared/types.ts';
+import type { Point, Pose, Train } from '../shared/types.ts';
+import { longueur, rame } from './modeles.ts';
 
 // Ce que la circulation doit savoir du circuit.
 export type Parcours = Pick<Pose, 'path' | 'len'> & { tours?: number; seq?: Pose['seq'] };
@@ -58,6 +59,32 @@ export function quiTient<T extends { long: number }>(c: Parcours, trains: T[]): 
     l += t.long + 60;
     return true;
   });
+}
+// Liste des trains qui roulent une fois `id` ajouté. On essaie de garder tout le monde,
+// puis de lui donner la place de `quitte`, et sinon de le faire passer en premier : lui roule toujours.
+export function surPiste(
+  c: Parcours,
+  trains: Train[],
+  piste: string[],
+  id: string,
+  quitte: string,
+): string[] {
+  const connu = (x: string) => trains.find((t) => t.id === x);
+  if (!connu(id)) return piste;
+  const autres = piste.filter((x) => x !== id),
+    roule = (l: string[]) =>
+      l.length <= MAX_TRAINS &&
+      quiTient(
+        c,
+        l.flatMap((x) => connu(x) || []).map((t) => ({ id: t.id, long: longueur(rame(t)) })),
+      ).some((t) => t.id === id);
+  return (
+    [
+      piste.includes(id) ? piste : [...piste, id],
+      autres.map((x) => (x === quitte ? id : x)),
+      [id, ...autres.filter((x) => x !== quitte)],
+    ].find((l) => l.includes(id) && roule(l)) || [id]
+  );
 }
 // Points occupés par un train, du nez à la queue.
 const corps = (c: Parcours, t: Roulant) => {

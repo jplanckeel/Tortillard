@@ -15,7 +15,7 @@ import { defile, aDesFeux, longueur, rame } from './modeles.ts';
 import { KLAXONS, MUSIQUES, arreterMusique, jouer, klaxonner } from './sons.ts';
 import { ecouterVoix, lire, peutLire, taire } from './voix.ts';
 import { Historique } from './retour.ts';
-import { MAX_TRAINS, quiTient } from './trafic.ts';
+import { MAX_TRAINS, quiTient, surPiste } from './trafic.ts';
 import { RECU, adresse, circuitDemande, estPartage } from './lien.ts';
 import {
   empreinte,
@@ -609,6 +609,17 @@ export default class App extends Component<object, Etat> {
     const l = this.aPiloter(s);
     return l.find((q) => q.id === s.pilote) || l[0];
   }
+  // Monte à bord d'un train. S'il ne tient pas avec les autres, il prend la place de celui que l'on quitte.
+  aBord(id: string) {
+    const s = this.state,
+      quitte = this.pilote().id,
+      piste = surPiste(this.liste()[s.i], s.trains, s.piste, id, quitte);
+    if (s.air && s.air !== id && !piste.includes(s.air)) {
+      arreterMusique();
+      this.setState({ air: null });
+    }
+    this.go({ cabine: true, fol: 0, pilote: id, piste });
+  }
   ordonner(id: string, o: Ordre) {
     this.sc.user = 1;
     this.wake();
@@ -942,10 +953,11 @@ export default class App extends Component<object, Etat> {
         this.rouler('train');
       },
       playAnim: an,
-      monter: () => this.go({ cabine: true, fol: 0 }),
+      monter: () => this.aBord(this.pilote().id),
       cabine: s.cabine && {
         ton: this.pilote().c1 || c.loco,
         fermer: () => this.go({ cabine: false }),
+        abord: (id: string) => this.aBord(id),
       },
       speed: s.speed,
       setSpeed: (e: ChangeEvent<HTMLInputElement>) => {
