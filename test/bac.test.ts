@@ -20,6 +20,7 @@ test('le bac, les pièces d’occasion et les trains sont retrouvés après enre
   const b = boite(),
     d = {
       pret: true,
+      age: 2,
       sets: { cha: 0, gar: 1, vil: 1 },
       extra: { D: 2 },
       occ: [{ id: 'x', k: 'E', q: 3 }],

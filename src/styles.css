@@ -993,29 +993,133 @@ a:hover {
   font-size: 15px;
   font-weight: 700;
 }
-@container (max-width:739px) and (max-height:760px) {
-  .mis {
-    display: none !important;
-  }
+/* Missions : âge, lecture à voix haute et étapes */
+.ages {
+  display: flex;
+  gap: 8px;
 }
-@container (min-width: 560px) and (max-height: 559px) {
-  .mis {
-    display: none !important;
-  }
-}
-/* Cabine du conducteur : la vitre est un trou dans la carrosserie, App.aim() lit sa place. */
-.tt .bord {
-  position: absolute;
-  right: 0;
-  top: 58px;
-  pointer-events: auto;
+.tt .ages button {
+  flex: 1;
   height: 48px;
-  padding: 0 18px;
   border-radius: 24px;
+  background-color: var(--lilas-2);
   color: var(--encre);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tt .ages button[aria-pressed='true'] {
+  background-color: var(--encre);
+  color: var(--blanc);
+}
+.tt .ecoute,
+.tt .fait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 26px;
+  background-color: var(--blanc);
+  color: var(--encre);
+  font-size: 17px;
+  font-weight: 800;
+}
+.tt .mi .ecoute {
+  margin-top: 12px;
+}
+.tt .fait {
+  flex: 1;
+  background-color: var(--encre);
+  color: var(--blanc);
+}
+.mis {
+  padding: 16px;
+  border-radius: 26px;
+  background-color: var(--rose);
+}
+.mis-t {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mis h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.mis-n {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+}
+.mis p {
+  margin: 8px 0 14px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: ttUp 0.45s cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+}
+.mis-b {
+  display: flex;
+  gap: 8px;
+}
+.mis .ages button {
+  background-color: var(--blanc);
+}
+.jeu-o {
+  display: none;
+}
+.jeu-t {
+  margin-top: 14px;
+}
+/* Petit écran : la mission ou la télécommande, jamais les deux. */
+@container (max-width:739px) or (max-height:559px) {
+  .jeu-o {
+    display: flex;
+    gap: 22px;
+    margin: -8px 0 12px;
+  }
+  .tt .jeu-o button {
+    height: 44px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gris);
+  }
+  .tt .jeu-o button[aria-pressed='true'] {
+    color: var(--encre);
+    box-shadow: 0 4px 0 var(--rouge);
+  }
+  .jeu-t {
+    margin-top: 0;
+  }
+  .train .mis,
+  .mission .jeu-t {
+    display: none;
+  }
+}
+/* « À bord ! » : en haut sur grand écran, à côté de « Mission » et « Train » sur petit écran. */
+.tt .ej-b .bord {
   font-weight: 800;
   box-shadow: 0 4px 0 var(--encre);
 }
+@container (max-width:739px) or (max-height:559px) {
+  .tt .ej-b .bord {
+    display: none;
+  }
+  .tt .jeu-o .bord {
+    margin-left: auto;
+    padding: 0 18px;
+    border-radius: 22px;
+    background: var(--jaune);
+    color: var(--encre);
+    font-weight: 800;
+    box-shadow: 0 4px 0 var(--encre);
+  }
+}
+/* Cabine du conducteur : la vitre est un trou dans la carrosserie, App.aim() lit sa place. */
 .cab {
   position: absolute;
   inset: 0;
