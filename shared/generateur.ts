@@ -2,7 +2,7 @@
 // on ne garde que ce qui se referme, ne se chevauche pas et tient dans la place demandée.
 // Un circuit a le même format que dans l'atelier : une liste de { t, s, b }.
 import { analyser, aiguillage, compter, terminer } from './atelier.ts';
-import { NAMES, RAD, RAY, dim } from './data.ts';
+import { NAMES, RAD, RAY, angle, dim } from './data.ts';
 import type { Code, Pose, Quantites, Rail } from './types.ts';
 
 export interface Demande {
@@ -18,6 +18,7 @@ export interface Trouvaille {
   sig: string;
 }
 type Essai = Rail & { haut?: boolean };
+const SERRE = 2 * 15.4; // écart entre les deux trous d'un même côté de la double courbe
 
 // Nombre de rails visé pour chaque âge, dans l'ordre de l'écran : 2-3 ans, 4-5 ans, 6 ans et plus.
 const TAILLES = [
@@ -27,23 +28,42 @@ const TAILLES = [
 ];
 // Ces rails prennent la place d'un droit de même longueur : on cherche avec des droits, puis on échange.
 const JUMEAUX: Record<Code, Code[]> = { D: ['GA'], A: ['PN'], A1: ['P', 'PN1'] },
-  AIGUILLES = [
-    ['L', 'M', 'A'],
-    ['L1', 'M1', 'A'],
-    ['O1', 'P1', 'A1'],
+  // Départ et arrivée d'une voie, avec le droit que chacun remplace.
+  AIGUILLES: [de: Code, droit: Code, vers: Code, droit: Code][] = [
+    ['L', 'A', 'M', 'A'],
+    ['L1', 'A', 'M1', 'A'],
+    ['O1', 'A1', 'P1', 'A1'],
   ],
-  DROITS = ['D', 'A', 'A1', 'A2'],
+  // La queue du T coupe le circuit par le milieu. Vers un autre T ou une arrivée, il lui faut un adaptateur.
+  AVEC_T: typeof AIGUILLES = [
+    ['T', 'D', 'T', 'D'],
+    ['T', 'D', 'M', 'A'],
+    ['T', 'D', 'M1', 'A'],
+    ['T', 'D', 'P1', 'A1'],
+    ['L', 'A', 'T', 'D'],
+    ['L1', 'A', 'T', 'D'],
+    ['O1', 'A1', 'T', 'D'],
+  ],
+  DROITS = ['D', 'A', 'A1', 'A2', 'D4', 'A3'],
   COURBES = ['E', 'E1'];
+const paire = (st: Quantites, [a, , b]: Code[]) =>
+  a === b ? st[a] >= 2 && st.B2 > 0 : st[a] > 0 && st[b] > 0 && (a !== 'T' || st.B2 > 0);
 export const SOUHAITS: Record<Code, [nom: string, possible: (st: Quantites) => boolean]> = {
   N: ['Un pont', (st) => st.N >= 2],
-  L: ['Un aiguillage', (st) => AIGUILLES.some(([a, b]) => !!(st[a] && st[b]))],
+  L: ['Un aiguillage', (st) => AIGUILLES.some((q) => paire(st, q))],
   GA: ['La gare', (st) => st.GA > 0],
   H: ['Un croisement', (st) => st.H > 0],
+  XT: ['Une double courbe', (st) => st.XT > 0 && st.B2 > 0 && st.C2 > 0],
+  T: ['Un raccourci en T', (st) => AVEC_T.some((q) => paire(st, q))],
+  YB: ['Deux voies côte à côte', (st) => st.YB > 0 && st.YC > 0],
 };
-export const courbes = (st: Quantites) => COURBES.reduce((a, k) => a + (st[k] || 0), 0);
+// Deux demi-courbes valent une grande courbe.
+const demis = (st: Quantites) => Math.floor((st.EC || 0) / 2);
+export const courbes = (st: Quantites) => COURBES.reduce((a, k) => a + (st[k] || 0), demis(st));
 
 const fois = <T>(n: number, f: () => T) => Array.from({ length: n }, f);
-const signe = (p: Rail) => (RAY[p.t] ? p.s : 0);
+// Virage d'un rail, en huitièmes de tour.
+const signe = (p: Rail) => (RAY[p.t] ? (p.s * angle(p.t)) / 45 : 0);
 const total = (m: Rail[]) => m.reduce((a, p) => a + signe(p), 0);
 // Écart de fermeture, sans construire tout le circuit : la plupart des tirages s'arrêtent là.
 const chemin = (m: Rail[]) => {
@@ -53,7 +73,8 @@ const chemin = (m: Rail[]) => {
   for (const p of m) {
     const L = dim(p.t, {}),
       a = h * 45 * RAD,
-      [u, w] = RAY[p.t] ? [L * Math.SQRT1_2, p.s * L * (1 - Math.SQRT1_2)] : [L, 0];
+      b = angle(p.t) * RAD,
+      [u, w] = RAY[p.t] ? [L * Math.sin(b), p.s * L * (1 - Math.cos(b))] : [L, 0];
     x += u * Math.cos(a) - w * Math.sin(a);
     y += u * Math.sin(a) + w * Math.cos(a);
     h += signe(p);
@@ -83,7 +104,9 @@ export const empreinte = (m: Rail[]) => canon(m.map((p) => [p.t, signe(p)]));
 // Allure générale, sans la longueur des droits : deux circuits d'une même allure se ressemblent à l'œil.
 const allure = (m: Rail[]) =>
   canon(
-    m.filter((p) => RAY[p.t] || p.t === 'N' || p.t === 'H').map((p) => [p.t === 'E1' ? 'E' : p.t, signe(p)]),
+    m
+      .filter((p) => RAY[p.t] || ['N', 'H', 'XT', 'YB'].includes(p.t))
+      .map((p) => [p.t === 'E1' ? 'E' : p.t, signe(p)]),
   );
 
 // Le bâtiment de la gare est à gauche de son rail : aucun autre rail ne doit passer dessous.
@@ -120,15 +143,20 @@ export function inventer(
     bac: Quantites = Object.fromEntries(
       [...DROITS, ...COURBES, 'N', 'H'].map((k) => [
         k,
-        st(k) + (JUMEAUX[k] || []).reduce((a, j) => a + st(j), 0),
+        st(k) + (JUMEAUX[k] || []).reduce((a, j) => a + st(j), 0) + (k === 'E' ? demis(stock) : 0),
       ]),
     ),
     dispo = Object.values(bac).reduce((a, n) => a + n, 0),
     [bas, haut] = [Math.min(TAILLES[age][0], Math.floor(dispo * 0.7)), Math.min(TAILLES[age][1], dispo)],
-    paires = AIGUILLES.filter(([a, b]) => st(a) && st(b)),
+    paires = AIGUILLES.filter((q) => paire(stock, q)),
+    raccourcis = AVEC_T.filter((q) => paire(stock, q)),
+    peut = (k: Code) => SOUHAITS[k][1](stock),
     vus = new Set(sauf),
+    // Sans souhait contraire, un rail particulier du bac sert dans une partie des circuits.
+    envie = (k: Code, p: number) => peut(k) && (veut(k) || (age > 0 && !avec.length && alea() < p)),
     trouves: (Trouvaille & { forme: string; note: number })[] = [];
   if (courbes(stock) < 8) return [];
+  Object.assign(bac, { B2: st('B2'), C2: st('C2'), XT: st('XT'), YB: st('YB'), YC: st('YC') });
 
   // Tire `n` rails de voie, en tournant plutôt du côté `s`.
   const tirer = (n: number, reste: Quantites, s = 1, droiture = 0.38) => {
@@ -171,7 +199,111 @@ export function inventer(
     }
     if (total(p) !== 8 / k) return null;
     if (pont) p.splice(Math.floor(alea() * (p.length + 1)), 0, { t: 'N', s: 1 });
-    return fois(k, () => p.map((q) => ({ ...q }))).flat();
+    // Une chenille : quatre demi-courbes qui ondulent, de chaque côté.
+    if (k === 2 && st('EC') >= 8 && alea() < 0.35)
+      p.splice(Math.floor(alea() * (p.length + 1)), 0, ...[1, -1, -1, 1].map((s) => ({ t: 'EC', s })));
+    const l = fois(k, () => p.map((q) => ({ ...q })));
+    if (k === 2 && !pont && envie('YB', 0.45)) return ecarter(l[0], l[1]);
+    if (veut('YB')) return null;
+    return l.flat();
+  };
+  // Droits du bac dont la longueur fait `d` mm, à `jeu` près, trois au plus.
+  const jambe = (d: number, reste: Quantites, jeu = 6): Rail[] | null => {
+    const l: Code[][] = [[]];
+    for (const o of l)
+      if (o.length < 3)
+        for (const t of DROITS.slice(o.length ? DROITS.indexOf(o.at(-1)!) : 0))
+          if (o.filter((k) => k === t).length < reste[t]) l.push([...o, t]);
+    const bons = l.filter((o) => Math.abs(o.reduce((x, t) => x + dim(t, {}), 0) - d) < (o.length ? jeu : 15));
+    if (!bons.length) return null;
+    const o = hasard(bons);
+    o.forEach((t) => reste[t]--);
+    return o.map((t) => ({ t, s: 1 }));
+  };
+  const restant = (m: Rail[]) => {
+    const pris = compter(m);
+    return Object.fromEntries(Object.entries(bac).map(([k, q]) => [k, q - (pris[k] || 0)]));
+  };
+  // Les deux moitiés d'un circuit symétrique : l'une reçoit deux voies entre les branches en Y,
+  // l'autre des droits de même longueur, juste en face.
+  const ecarter = (a: Rail[], b: Rail[]): Rail[] | null => {
+    const reste = restant([...a, ...b]),
+      cote = [
+        { t: 'E', s: 1 },
+        { t: 'E', s: -1 },
+        { t: 'E', s: -1 },
+        { t: 'E', s: 1 },
+      ],
+      entre = fois(1 + Math.floor(alea() * 2), () => hasard(DROITS.filter((t) => reste[t] > 0)));
+    if (entre.includes(undefined as unknown as Code)) return null;
+    // La voie du dehors s'écarte en courbe si le bac le permet, sinon elle longe l'autre.
+    const large = reste.E >= 4 && alea() < 0.7,
+      milieu = large ? jambe(chemin(cote).x, reste, 9) : entre.map((t) => ({ t, s: 1 }));
+    if (!milieu) return null;
+    if (large) reste.E -= 4;
+    else entre.forEach((t) => reste[t]--);
+    if (Object.values(reste).some((q) => q < 0)) return null;
+    const L = -chemin(milieu.map((p) => ({ ...p, s: 1 }))).x,
+      voie = large ? cote : jambe(-L, reste),
+      face = jambe(2 * dim('YB', {}) - L, reste, 9),
+      i = Math.floor(alea() * (a.length + 1)),
+      // Le circuit tourne à gauche : la branche part vers la droite, à l'extérieur.
+      s = -1;
+    if (!voie || !face) return null;
+    return [
+      ...a.slice(0, i),
+      { t: 'YB', s, b: voie.map((p) => ({ ...p, s: RAY[p.t] ? p.s * s : 1 })) },
+      ...milieu,
+      { t: 'YC', s, b: [] },
+      ...a.slice(i),
+      ...b.slice(0, i),
+      ...face,
+      ...b.slice(i),
+    ];
+  };
+  // Un sablier : deux boucles qui passent chacune à leur tour sur la même double courbe.
+  // Chaque boucle est son propre reflet. Ses droits la ramènent pile en face de l'autre entrée.
+  const sablier = (): Rail[] | null => {
+    const reste = { ...bac };
+    if (!peut('XT')) return null;
+    const boucle = (s: number, adaptateur: Code): Rail[] | null => {
+      const bord: Rail[] = [];
+      for (let i = 0; i < 2; i++) {
+        const l = COURBES.filter((k) => reste[k] >= 2);
+        if (!l.length) return null;
+        const t = hasard(l);
+        reste[t] -= 2;
+        bord.push({ t, s: 1 });
+      }
+      if (alea() < 0.35) {
+        const l = DROITS.filter((k) => reste[k] >= 2);
+        if (l.length) {
+          const t = hasard(l);
+          reste[t] -= 2;
+          bord.splice(1 + Math.floor(alea() * 2), 0, { t, s: 1 });
+        }
+      }
+      const l = COURBES.filter((k) => reste[k] > 0);
+      if (!l.length) return null;
+      const t = hasard(l);
+      reste[t]--;
+      const tour = [...bord, { t, s: 1 }, ...bord.toReversed()].map((p) => ({ ...p })),
+        // La boucle part à 22,5° de l'axe du sablier et doit y revenir, `SERRE` mm de l'autre côté.
+        { x, y } = chemin(tour),
+        a = 22.5 * RAD,
+        haut = y * Math.cos(a) - x * Math.sin(a),
+        d = (haut - SERRE) / (2 * Math.sin(a)),
+        aller = jambe(d, reste, 13),
+        retour = jambe(d - dim(adaptateur, {}), reste, 13);
+      if (!aller || !retour) return null;
+      return [...aller, ...tour, ...retour, { t: adaptateur, s: 1 }].map((p) => ({
+        t: p.t,
+        s: RAY[p.t] ? s : 1,
+      }));
+    };
+    const a = boucle(1, 'C2'),
+      b = a && boucle(-1, 'B2');
+    return a && b && [{ t: 'XT', s: 1 }, ...a, ...b];
   };
   // Un huit : deux grandes boucles de sens contraire, qui se coupent sur un croisement ou sous un pont.
   const huit = () => {
@@ -196,19 +328,7 @@ export function inventer(
       }
       return [...demi, ...demi.toReversed()].map((q) => ({ ...q! }));
     };
-    // Du centre du huit au début de la boucle, il faut `d` mm de droits, à l'aller comme au retour.
-    const jambe = (d: number, reste: Quantites): Rail[] | null => {
-      const l: Code[][] = [[]];
-      for (const o of l)
-        if (o.length < 3)
-          for (const t of DROITS.slice(o.length ? DROITS.indexOf(o.at(-1)!) : 0))
-            if (o.filter((k) => k === t).length < reste[t]) l.push([...o, t]);
-      const bons = l.filter((o) => Math.abs(o.reduce((x, t) => x + dim(t, {}), 0) - d) < (o.length ? 6 : 15));
-      if (!bons.length) return null;
-      const o = hasard(bons);
-      o.forEach((t) => reste[t]--);
-      return o.map((t) => ({ t, s: 1 }));
-    };
+    // Du centre du huit au début de la boucle, il faut des droits, à l'aller comme au retour.
     const reste = { ...bac },
       a = lobe(1, reste),
       b = a && lobe(-1, reste);
@@ -235,20 +355,28 @@ export function inventer(
   };
 
   // Remplace deux droits par des aiguillages et relie la voie qui en part.
-  const aiguiller = (m: Rail[]): Rail[] | null => {
-    for (const [a, b, t] of paires) {
-      const sol: number[] = [];
+  const aiguiller = (m: Rail[], genres: typeof AIGUILLES): Rail[] | null => {
+    for (const [a, ta, b, tb] of genres) {
+      const sol: number[] = [],
+        enT = a === 'T' || b === 'T';
       let z = 0;
       m.forEach((p, i) => {
         if (p.t === 'N') z = 1 - z;
-        else if (!z && p.t === t) sol.push(i);
+        else if (!z) sol.push(i);
       });
-      const couples = sol.flatMap((i) => sol.filter((j) => j > i && j - i < 9).map((j) => [i, j]));
+      // Un raccourci peut relier deux rails éloignés, dans un sens ou dans l'autre.
+      const couples = sol
+        .filter((i) => m[i].t === ta)
+        .flatMap((i) =>
+          sol
+            .filter((j) => m[j].t === tb && (enT ? j !== i && (a !== b || j > i) : j > i && j - i < 9))
+            .map((j) => [i, j]),
+        );
       for (let k = 0; k < 3 && couples.length; k++) {
         const [i, j] = couples.splice(Math.floor(alea() * couples.length), 1)[0],
-          s = alea() < 0.5 ? 1 : -1,
+          s = enT || alea() < 0.5 ? 1 : -1,
           n = m.map((p, x): Rail => (x === i ? { t: a, s, b: [] } : x === j ? { t: b, s, b: [] } : p)),
-          r = terminer(n, i, bac, 35);
+          r = terminer(n, i, { ...bac, B2: st('B2') }, 35);
         if (r && r[i].b!.length + r[j].b!.length <= 9) return r;
       }
     }
@@ -259,6 +387,13 @@ export function inventer(
     const pris = compter(m),
       n = m.map((p): Essai => ({ ...p, ...(p.b && { b: p.b.map((q) => ({ ...q })) }) }));
     let gare = false;
+    // Deux demi-courbes à la place des grandes courbes qui manquent.
+    for (let q = (pris.E || 0) - st('E'); q > 0; q--) {
+      const i = n.findIndex((p) => p.t === 'E' && !p.haut);
+      if (i < 0) return null;
+      n.splice(i, 1, ...fois(2, () => ({ t: 'EC', s: n[i].s })));
+      pris.E--;
+    }
     for (const [t, l] of Object.entries(JUMEAUX))
       for (const j of l) {
         const places = n.filter((p) => p.t === t && !p.haut);
@@ -297,6 +432,7 @@ export function inventer(
       Math.max(0, zigzag - 4) * 1.5 +
       (zigzag ? 2 : 0) +
       besoin.filter((k) => ['GA', 'PN', 'PN1', 'H'].includes(k)).length * 1.2 +
+      (age ? besoin.filter((k) => ['XT', 'T', 'YB', 'EC'].includes(k)).length * 2 : 0) +
       (age && besoin.includes('N') ? 2 : 0) +
       (age && m.some((p) => aiguillage(p.t)) ? 3 : 0) +
       Math.min(1, c.espace.p / c.espace.l) * 2
@@ -306,14 +442,30 @@ export function inventer(
   while (performance.now() < fin && trouves.length < assez) {
     const d = alea(),
       huitPossible = bac.H > 0 || bac.N >= 2,
-      brut = (veut('H') || (huitPossible && d < 0.25) ? huit : d < 0.8 ? symetrique : libre)();
-    if (!brut || brut.length > haut + 4 || (brut[0].t !== 'H' && ecart(brut) > 20)) continue;
-    if (Object.entries(compter(brut)).some(([k, q]) => q > bac[k])) continue;
+      forme = envie('XT', 0.3)
+        ? sablier
+        : veut('YB')
+          ? symetrique
+          : veut('H') || (huitPossible && d < 0.25)
+            ? huit
+            : d < 0.8
+              ? symetrique
+              : libre,
+      brut: Rail[] | null = forme();
+    // Ces rails décalent la voie : seul l'atelier sait dire si la boucle se referme.
+    const decale = brut?.some((p) => ['H', 'XT', 'YB'].includes(p.t));
+    if (!brut || brut.length > haut + (veut('XT') ? 10 : 4) || (!decale && ecart(brut) > 20)) continue;
+    if (Object.entries(compter(brut)).some(([k, q]) => k !== 'EC' && q > bac[k])) continue;
     // On tourne toujours vers la gauche : le bâtiment de la gare se retrouve à l'intérieur.
     let m: Rail[] | null = total(brut) < 0 ? brut.map((p) => ({ ...p, s: RAY[p.t] ? -p.s : p.s })) : brut;
     if (vus.has(empreinte(m)) || !analyser(m).bon) continue;
     vus.add(empreinte(m));
-    if (paires.length && (veut('L') || (age && alea() < 0.5))) m = aiguiller(m) || (veut('L') ? null : m);
+    // Un circuit ne reçoit qu'une sorte de voie en plus, et jamais sur un sablier, où les tenons s'inversent.
+    const libreDeVoie = !brut.some((p) => p.t === 'XT' || p.b);
+    if ((veut('L') || veut('T')) && !libreDeVoie) continue;
+    if (libreDeVoie && envie('T', 0.35)) m = aiguiller(m, raccourcis) || (veut('T') ? null : m);
+    if (m && !m.some((p) => p.b) && libreDeVoie && paires.length && (veut('L') || (age && alea() < 0.5)))
+      m = aiguiller(m, paires) || (veut('L') ? null : m);
     m = m && vrais(reperer(m));
     if (!m) continue;
     m = m.map(({ t, s, b }) => (b ? { t, s, b: b.map((q) => ({ t: q.t, s: q.s })) } : { t, s }));
@@ -357,15 +509,17 @@ const QUI = [
 // Un nom qui parle de ce qu'on voit dans le circuit, jamais deux fois le même.
 export function nommer(m: Rail[], pris: string[] = [], alea = Math.random) {
   const a = (k: Code) => m.some((p) => p.t === k),
-    debut = a('H')
-      ? ['Le Croisement', 'Le Carrefour']
-      : a('N')
-        ? ['Le Pont', 'La Passerelle', 'Le Saut']
-        : m.some((p) => aiguillage(p.t))
-          ? ['Le Détour', 'La Bifurcation', 'Le Raccourci']
-          : a('GA')
-            ? ['La Gare', 'La Halte']
-            : ['Le Tour', 'La Boucle', 'La Balade', 'Le Virage'],
+    debut = a('XT')
+      ? ['Le Ruban', 'La Double Boucle']
+      : a('H')
+        ? ['Le Croisement', 'Le Carrefour']
+        : a('N')
+          ? ['Le Pont', 'La Passerelle', 'Le Saut']
+          : m.some((p) => aiguillage(p.t))
+            ? ['Le Détour', 'La Bifurcation', 'Le Raccourci']
+            : a('GA')
+              ? ['La Gare', 'La Halte']
+              : ['Le Tour', 'La Boucle', 'La Balade', 'Le Virage'],
     tous = debut.flatMap((d) => [...QUI, ...OU].map((q) => `${d} ${q}`)),
     libres = tous.filter((n) => !pris.includes(n)),
     l = libres.length ? libres : tous;
@@ -375,7 +529,8 @@ export function nommer(m: Rail[], pris: string[] = [], alea = Math.random) {
 export const atouts = (c: Pose) =>
   [
     c.need.N && 'pont',
-    ['L', 'L1', 'O1'].some((k) => c.need[k]) && 'aiguillage',
+    ['L', 'L1', 'O1', 'YB', 'T'].some((k) => c.need[k]) && 'aiguillage',
+    c.need.XT && 'double courbe',
     ...['H', 'GA', 'PN'].map((k) => c.need[k] && NAMES[k][0].toLowerCase()),
     c.need.PN1 && !c.need.PN && 'passage à niveau',
   ].filter(Boolean);

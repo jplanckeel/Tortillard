@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ACC } from '../shared/data.ts';
 import { analyser, versCircuit } from '../shared/atelier.ts';
 import { defauts } from '../shared/controle.ts';
-import { empreinte, inventer, nommer } from '../shared/generateur.ts';
+import { SOUHAITS, empreinte, inventer, nommer } from '../shared/generateur.ts';
 import type { Demande, Trouvaille } from '../shared/generateur.ts';
 import type { Quantites } from '../shared/types.ts';
 import { coffret, sur } from './aide.ts';
@@ -48,6 +48,35 @@ test('les souhaits et la place sont respectés', () => {
     croix = essai({ stock, avec: ['H'] }, 2);
   verifier(croix, stock);
   assert.ok(croix.every(({ m }) => m.some((p) => p.t === 'H')));
+});
+const EXTENSIONS: [nom: string, stock: Quantites, souhait: string, rails: string[]][] = [
+  ['double courbe', { ...coffret('b50', 'ava') }, 'XT', ['XT', 'B2', 'C2']],
+  ['T', { ...coffret('b50', 'ava') }, 'T', ['T']],
+  [
+    'branches LILLABO',
+    { D4: 5, D: 5, A: 5, A1: 5, A2: 2, B2: 2, C2: 2, E: 10, EC: 10, YB: 2, YC: 2 },
+    'YB',
+    ['YB', 'YC'],
+  ],
+];
+for (const [nom, stock, souhait, rails] of EXTENSIONS)
+  for (const age of [0, 1, 2])
+    test(`rails des extensions : ${nom}, âge ${age}`, () => {
+      assert.ok(SOUHAITS[souhait][1](stock) && !SOUHAITS[souhait][1](MAISON));
+      const l = essai({ stock, age, avec: [souhait] }, 3);
+      verifier(l, stock);
+      for (const { m } of l)
+        for (const k of rails)
+          assert.ok(
+            m.some((p) => p.t === k),
+            k,
+          );
+    });
+test('deux demi-courbes remplacent une grande courbe qui manque', () => {
+  const stock = { D: 2, A: 4, E: 4, EC: 8 },
+    l = essai({ stock }, 3);
+  verifier(l, stock);
+  assert.ok(l.every(({ m }) => m.some((p) => p.t === 'EC')));
 });
 test('« D’autres idées » ne repropose pas les mêmes circuits', () => {
   const a = essai({ stock: MAISON }),

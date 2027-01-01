@@ -78,7 +78,9 @@ const couleur = (p: RailPose, rouge?: boolean) =>
         ? '#FFF1DA'
         : p.t === 'P' || p.t === 'GA'
           ? '#C9C2D6'
-          : '#F0C48C';
+          : p.t === 'B2' || p.t === 'C2'
+            ? '#8FD3FF'
+            : '#F0C48C';
 
 // Cadre qui contient tout le circuit, jamais trop serré pour qu'un premier rail ne remplisse pas l'écran.
 const cadre = (a: at.Analyse) => {
@@ -521,6 +523,17 @@ export default function Atelier({
       );
     }, 60);
   };
+  const adapter = () => {
+    // Avec « Tous les rails », on essaie sans compter ceux du bac.
+    const n = at.adapter(m, tout ? { A1: 99, A2: 99, B2: 99, C2: 99 } : stock),
+      k = a.pareils[0].faut;
+    if (n) return changer(n);
+    dire(
+      tout || (stock[k] || 0) > (pris[k] || 0)
+        ? `Il n’y a pas de place pour l’${NAMES[k][0].toLowerCase()}. Ajoute un mini droit, puis réessaie.`
+        : `Il te manque un ${NAMES[k][0].toLowerCase()}. Choisis « Tous les rails » pour essayer quand même.`,
+    );
+  };
   // Glisser un rail vers le tapis : il va au bout de voie le plus proche du doigt.
   const saisir = (t: Code): DOMAttributes<HTMLButtonElement> => ({
     onPointerDown: (e) => {
@@ -580,7 +593,11 @@ export default function Atelier({
           ? [
               a.fautes.length
                 ? 'Un rail rouge n’est pas à la bonne hauteur'
-                : 'Les rails rouges se touchent : change ou retire l’un d’eux',
+                : a.pareils.length
+                  ? a.pareils[0].mal
+                    ? 'L’adaptateur rouge ne s’emboîte pas ici : change-le ou retire-le'
+                    : `Deux ${a.pareils[0].faut === 'C2' ? 'tenons' : 'trous'} se touchent : il faut un ${NAMES[a.pareils[0].faut][0].toLowerCase()}`
+                  : 'Les rails rouges se touchent : change ou retire l’un d’eux',
               '#FF9C86',
             ]
           : a.gene.length
@@ -595,9 +612,11 @@ export default function Atelier({
                 ]
               : dernier.z
                 ? ['En hauteur : ajoute une rampe pour redescendre', '#fff']
-                : a.gap < 40
-                  ? ['Presque ! Tourne encore pour arriver dans le bon sens', '#fff']
-                  : [`Le départ est à ${cm} cm`, '#fff'];
+                : a.c?.seq.at(-1)![0] === 'xt'
+                  ? ['Croisé ! Continue de l’autre côté de la double courbe', '#fff']
+                  : a.gap < 40
+                    ? ['Presque ! Tourne encore pour arriver dans le bon sens', '#fff']
+                    : [`Le départ est à ${cm} cm`, '#fff'];
   return (
     <section
       className="at"
@@ -765,20 +784,26 @@ export default function Atelier({
           {!liste.length && <p>Ton bac est vide. Touche « Tous les rails » pour essayer quand même.</p>}
         </div>
         <div className="at-f">
-          {(!a.bon || voie != null) && (
-            <button
-              className={a.bon ? 'leger' : 'gros'}
-              disabled={!m.length || !bout || cherche}
-              onClick={finir}
-            >
-              {cherche
-                ? 'Je cherche…'
-                : a.bon
-                  ? 'Relier la voie'
-                  : voie == null
-                    ? 'Fermer la boucle pour moi'
-                    : 'Relier cette voie pour moi'}
+          {a.pareils.length > 0 ? (
+            <button className="gros" onClick={adapter}>
+              Mettre l’adaptateur pour moi
             </button>
+          ) : (
+            (!a.bon || voie != null) && (
+              <button
+                className={a.bon ? 'leger' : 'gros'}
+                disabled={!m.length || !bout || cherche}
+                onClick={finir}
+              >
+                {cherche
+                  ? 'Je cherche…'
+                  : a.bon
+                    ? 'Relier la voie'
+                    : voie == null
+                      ? 'Fermer la boucle pour moi'
+                      : 'Relier cette voie pour moi'}
+              </button>
+            )
           )}
           {a.bon && (
             <button className="gros" onClick={() => setFin(true)}>
