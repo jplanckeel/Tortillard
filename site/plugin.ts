@@ -58,12 +58,11 @@ export default function site(): Plugin {
         });
       try {
         const { pages } = (await serveur.ssrLoadModule('/site/pages.tsx')) as typeof import('./pages.tsx'),
-          { affiche } = (await serveur.ssrLoadModule('/site/image.ts')) as typeof import('./image.ts'),
           { Resvg } = await import('@resvg/resvg-js'),
           p = pages({ site: url, css, mentions: legal });
         for (const [chemin, html] of Object.entries(p.indexees)) await ecrire(chemin + 'index.html', html);
         await ecrire('404.html', p.perdue);
-        for (const [chemin, c] of p.images) await ecrire(chemin, new Resvg(affiche(c)).render().asPng());
+        for (const [chemin, svg] of p.images) await ecrire(chemin, new Resvg(svg).render().asPng());
 
         const index = await readFile(join(sortie, 'index.html'), 'utf8'),
           complet = index

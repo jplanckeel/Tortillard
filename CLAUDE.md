@@ -72,6 +72,7 @@ docker compose up -d --build                                # http://127.0.0.1:8
 ## À savoir
 
 - « Inventer » (`src/Invention.tsx`) cherche de nouveaux circuits avec `shared/generateur.ts`, dans un worker, et les range dans `persos` avec `inv: true`.
+- Une nouvelle sorte de pièce (`NAMES`) doit être rangée dans une famille de `site/familles.ts` : `test/site.test.ts` échoue sinon. Pas de page par produit : Google sanctionne les pages en série presque vides.
 - L'application ne lit pas `catalogue/`, mais le guide public (`site/`) s'en sert ; les cotes utilisées sont dans `shared/data.ts`. `python3 catalogue/verifier-circuits.py` contrôle le catalogue. ESLint et Prettier ignorent ce dossier.
 - Les mentions légales (`/mentions-legales/`, `site/mentions.ts`) disent que rien n'est envoyé au serveur et qu'il n'y a ni cookie ni mesure d'audience : les mettre à jour si cela change. L'hébergeur et le contact sont des arguments du `Dockerfile`, que le déploiement automatique construit sans `compose.yaml`. L'identité de l'éditeur ne va jamais dans le dépôt, qui est public.
 - `nginx.conf` envoie une politique de sécurité (CSP) stricte : aucun script écrit dans une page, rien qui vienne d'un autre site. Elle ne s'applique ni avec `npm run dev` ni avec `npm run preview` : essayer toute nouvelle ressource avec l'image Docker.
